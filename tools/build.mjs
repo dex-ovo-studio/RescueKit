@@ -1,4 +1,3 @@
-import { build } from "esbuild";
 import { cpSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { config } from "./config.mjs";
@@ -29,6 +28,7 @@ if (variant !== "mini") {
     ["node_modules/typescript/bin/tsc", "--noEmit"],
     { stdio: "inherit" },
   );
+  const { build } = await import("esbuild");
   await build({
     entryPoints: ["apps/website/app.tsx"],
     bundle: true,

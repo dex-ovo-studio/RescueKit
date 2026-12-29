@@ -9,7 +9,7 @@
       <swiper circular="{{true}}" current="{{slide}}" duration="360" bindchange="slideChange" class="slider">
        <swiper-item wx:for="{{stories}}" wx:key="id">
         <button class="hero-hit" data-view="{{item.view}}" data-key="{{item.id}}" bindtap="open">
-         <image class="cover" mode="aspectFill" src="/assets/ridge.jpg"/>
+         <image class="cover" mode="aspectFill" src="/assets/{{item.image}}.jpg"/>
          <view class="shade"></view>
          <view class="hero-copy"><text class="kicker">{{item.tag}}</text><text class="headline">{{item.title}}</text></view>
         </button>
@@ -17,4 +17,24 @@
       </swiper>
       <view class="indicators"><view wx:for="{{stories}}" wx:key="id" class="dot {{slide===index?'current':''}}"></view></view>
     </view>
-</view></view></view>
+    <button wx:if="{{cfg.features.news && cfg.news.length}}" class="notice row" data-view="news" data-key="{{cfg.news[0].id}}" bindtap="open">
+     <text class="notice-label">{{cfg.nav.news}}</text><text class="single flex">{{cfg.news[0].title}}</text><text>›</text>
+    </button>
+   </view>
+   <view class="side-column">
+    <view class="sheet tools-home">
+     <view class="section"><text class="section-title">志愿服务</text></view>
+     <view class="grid">
+      <button wx:for="{{shortcuts}}" wx:key="id" class="tool" data-view="{{item.id}}" bindtap="open">
+       <view class="tool-mark mark-{{item.id}}"><view></view></view><text>{{item.title}}</text>
+      </button>
+     </view>
+    </view>
+    <view wx:if="{{cfg.features.events}}" class="sheet">
+     <view class="section"><text class="section-title">近期{{cfg.nav.events}}</text></view>
+     <include src="../../parts/events.wxml"/>
+    </view>
+   </view>
+  </view>
+  <text class="footnote">{{demo?'虚构演示 · ':''}}本平台不受理紧急求助</text>
+</view>

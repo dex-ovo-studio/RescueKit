@@ -1,0 +1,12 @@
+<view class="shell detail">
+ <image wx:if="{{about}}" class="team" src="/assets/training.jpg" mode="aspectFill"/>
+ <view class="sheet card">
+  <text class="title">{{title}}</text>
+  <text wx:if="{{meta}}" class="muted small">{{meta}}</text>
+  <text wx:if="{{description}}" class="paragraph">{{description}}</text>
+  <button class="line row" wx:for="{{items}}" wx:key="id" data-view="news" data-key="{{item.id}}" bindtap="open">
+   <view class="flex"><text class="line-title">{{item.title}}</text><text class="muted small">{{item.date}}</text></view><text>›</text>
+  </button>
+ </view>
+ <button wx:if="{{cfg.features.apply}}" class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>
+</view>

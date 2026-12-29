@@ -2,10 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createApp } from "../server/main.ts";
-import { config, validate } from "../tools/config.mjs";
+import { config as readConfig, validate } from "../tools/config.mjs";
 import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
+function config() {
+  const c = readConfig();
+  return {
+    ...c,
+    demo: true,
+    features: { ...c.features, apply: true, admin: true },
+  };
+}
 const key = randomBytes(32).toString("hex");
 const sample = {
   nickname: "北坡",

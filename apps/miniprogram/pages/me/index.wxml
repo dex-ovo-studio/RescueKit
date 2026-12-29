@@ -1,0 +1,19 @@
+<view class="shell detail">
+ <view class="sheet card">
+  <text class="title">{{cfg.nav.me}}</text>
+  <text class="muted small">{{connected?'使用回执查询，无需个人账号':'本机体验 · 仅保存最近一次选择'}}</text>
+  <view wx:if="{{cfg.features.apply}}">
+   <form wx:if="{{connected}}" bindsubmit="lookup">
+    <input name="receipt" maxlength="48" placeholder="输入申请回执"/>
+    <button class="primary" form-type="submit" disabled="{{busy}}">{{cfg.nav.status}}</button>
+   </form>
+   <view wx:if="{{item}}" class="summary">
+    <text class="line-title">{{item.direction}}</text><text class="small">{{states[item.state]}}</text>
+    <button class="link" bindtap="clear">{{connected?'隐藏结果':'清除本机记录'}}</button>
+   </view>
+   <button wx:else class="link" data-view="apply" bindtap="open">{{cfg.nav.apply}}　›</button>
+  </view>
+ </view>
+ <view wx:if="{{cfg.features.contact}}" class="sheet card"><text class="line-title">{{cfg.nav.contact}}</text><text user-select="{{true}}">{{cfg.contact}}</text></view>
+ <text class="footnote">本平台不受理紧急求助</text>
+</view>

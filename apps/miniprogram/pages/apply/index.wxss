@@ -1,0 +1,16 @@
+label {
+  display: block;
+  font-weight: 600;
+}
+.agree {
+  display: flex;
+  align-items: center;
+  margin: 15px 0;
+  font-size: 14px;
+  font-weight: 400;
+}
+.receipt {
+  display: block;
+  word-break: break-all;
+  margin-bottom: 20px;
+}
