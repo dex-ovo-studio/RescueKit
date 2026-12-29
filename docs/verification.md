@@ -7,6 +7,8 @@
 | `pnpm run test:browser` | Chromium with a fresh local service, temporary review key, synthetic records and external requests blocked. A separate fixture generates temporary WebM clips to check [optional video](website/rc.1.md) |
 | `pnpm run test:brand` | Rebuild a separate example with a different name, color, logo path, empty feeds, custom button labels and both intake modes |
 | `pnpm run test:wxml` | Optional official WCC/WCSC compilation plus a Chromium harness at seven widths |
+| `pnpm run build:mini-tour` | Optional local HTML walkthrough. Requires the unchanged public sample and official WCC/WCSC tools |
+| `pnpm run test:mini-tour` | Play through the generated walkthrough in an offline browser, with ten viewport sizes, two themes and two type sizes |
 | `pnpm run test:history` | [Offline historical examples](../examples/history/README.md), browser layout and Mini Program events. Optional local WCC/WCSC when configured. |
 | `pnpm run audit` | Offline checks for common credentials, excluded files, identifiers and image metadata. A Git checkout also scans reachable commits, tracked files and new non-ignored files. |
 
@@ -15,6 +17,14 @@ Set `BROWSER_PATH` to a Chrome or Chromium executable. The browser suite auto-de
 Set `CAPTURE=1` **only in a synthetic test checkout** to write the browser or WXML test captures into `docs/screenshots/`. Inspect every image before staging. A scan cannot establish consent, copyright or absence of all sensitive material.
 
 运行截图只使用合成资料。浏览器测试禁止对外请求。微信测试用官方编译器处理模板与样式，在 Chromium 中运行编译结果与页面脚本，并模拟原生控件。需要另外验证开发者工具、手机、网络域名、隐私授权和键盘行为。源码压缩包没有 Git 对象，历史检查须在完整仓库中执行。
+
+## Offline Mini Program tour / 小程序离线导览
+
+With the tools above and the reviewed public sample, run `pnpm run build:mini-tour` and then `pnpm run test:mini-tour`. Open `dist/guide/RescueKit-Mini.html` from disk. To test an official download after verifying its checksum, use `node tests/mini-tour.mjs /path/to/guide.html` from this checkout. The test compares the viewer script, three media files and license text, then opens all scenes without networking. Use the checkout that matches the release.
+
+The guide generator checks the sample configuration, licensed media, notices and rendered page inputs before it loads page code. Keep local customizations in a different checkout. Normal custom builds use `pnpm run build:mini` and do not require the tour. When the template changes, review the complete input diff and regenerated screens before updating the tested sample digest in `tools/mini-tour/build.mjs`.
+
+在干净的公开样例中生成导览，打开 HTML 即可离线查看。导览拒绝未经核对的配置与素材。定制小程序照常使用 `pnpm run build:mini`，无需更改导览的检查值。导览模拟原生控件和交互，不会调用微信或保存填写内容。
 
 ## Keyboard navigation / 键盘导航
 

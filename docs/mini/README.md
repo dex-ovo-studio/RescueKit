@@ -6,6 +6,7 @@ The Mini Program has a separate prerelease series. Website and Mini Program buil
 
 | Build | What changed / 变更 | Verification / 记录 |
 | --- | --- | --- |
+| [0.2.0-rc.6](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.6) | Downloadable offline tour · 离线交互导览 | [Report](rc.6.md) |
 | [0.2.0-rc.5](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.5) | Page transitions and interrupted forms · 返回与中断恢复 | [Report](rc.5.md) |
 | [0.2.0-rc.4](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.4) | Contrast, dark display and larger text · 深色、大字与对比度 | [Report](rc.4.md) |
 | [0.2.0-rc.3](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.3) | Activity and notice search · 活动与公告检索 | [Report](rc.3.md) |
@@ -14,10 +15,18 @@ The Mini Program has a separate prerelease series. Website and Mini Program buil
 
 <img src="../screenshots/mini-home.jpg" alt="Fictional sample in light mode" width="32%"> <img src="../screenshots/mini-night.jpg" alt="Same sample in dark mode with larger text" width="32%"> <img src="../screenshots/mini-apply.jpg" alt="Application in offline visitor mode" width="32%">
 
-## Try a build / 本机试用
+## Open the tour / 直接看导览
+
+[Download the offline HTML / 下载离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.6/RescueKit-Mini-0.2.0-rc.6-guide.html) · [Checksums / 校验值](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.6/SHA256SUMS.txt)
+
+Open the downloaded file in a current desktop browser. Choose an activity, filter notices, follow the application prompts and view the sample record. The controls move between examples and never accept text. Use Back or Escape to return. The file includes the sample media, captions and licenses. No service or WeChat account is required.
+
+保存文件后，核对 SHA-256，用新版浏览器打开。点左边的章节或画面中的按钮即可体验，手机上章节在顶部。点击空表的保存按钮查看纠错提示，再点输入框显示虚构资料。切换深色和大字，按 Esc 或“返回”回到上一步。导览只切换样例，关闭后没有保存记录。微信运行环境和真实投递仍需单独核对。
+
+## Try the native project / 运行原生工程
 
 1. Download the Mini Program ZIP and compare its SHA-256 with the matching entry in `SHA256SUMS.txt`. Extract to a new folder. Import the inner `miniprogram` directory in WeChat DevTools using visitor mode.
 2. Start with the fictional sample. Keep `miniOrigin` empty to stay offline. Use a fictional nickname and an example.org address. A local record does not send an application.
 3. For a custom build, edit the [public configuration](../customization/README.md), install with `pnpm install --frozen-lockfile`, then run `pnpm run build:mini`. Follow [verification instructions](../verification.md) before distribution.
 
-核对校验值并解压到空目录，用微信开发者工具以游客模式导入内层 `miniprogram`。使用虚构昵称和 example.org 邮箱，只在本机试用。定制时修改公开配置并重新构建。原生模拟器、真机、隐私授权和合法域名须单独核验。此模板不受理紧急求助。
+核对校验值并解压到空目录，用微信开发者工具以游客模式导入内层 `miniprogram`。使用虚构昵称和 example.org 邮箱，只在本机试用。定制时修改公开配置并重新构建。如遇[游客工程导入失败](https://github.com/dex-ovo-studio/RescueKit/issues/6)，可先看上方导览。原生模拟器、真机、隐私授权和合法域名须单独核验。此模板不受理紧急求助。

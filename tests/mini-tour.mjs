@@ -19,7 +19,7 @@ for (const changed of [
   );
 }
 
-const file = "dist/guide/RescueKit-Mini.html";
+const file = process.argv[2] ?? "dist/guide/RescueKit-Mini.html";
 const url = pathToFileURL(file).href;
 const html = read(file, "utf8");
 const scripts = Array.from(html.matchAll(/<script>(.*?)<\/script>/gs), (match) => match[1]);
@@ -69,8 +69,12 @@ try {
     [280, 520],
     [320, 640],
     [390, 812],
+    [391, 680],
+    [759, 720],
+    [760, 550],
     [768, 1024],
     [844, 390],
+    [881, 544],
     [1280, 900],
   ];
   let count = 0;
@@ -110,6 +114,12 @@ try {
               throw Error("Unexpected preview state " + id);
             if (document.documentElement.scrollWidth > innerWidth + 1)
               throw Error("Overflow " + id + " " + innerWidth);
+            for (const label of document.querySelectorAll("#back, #next, nav button")) {
+              const range = document.createRange();
+              range.selectNodeContents(label.firstChild);
+              if (range.getClientRects().length !== 1)
+                throw Error("Wrapped control " + label.id + " at " + innerWidth + " on " + id);
+            }
             for (const el of document.querySelectorAll("button, [role=button]")) {
               const box = el.getBoundingClientRect();
               if (
