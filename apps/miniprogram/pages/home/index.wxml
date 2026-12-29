@@ -8,7 +8,7 @@
     <view class="hero">
       <swiper circular="{{true}}" current="{{slide}}" duration="360" bindchange="slideChange" class="slider">
        <swiper-item wx:for="{{stories}}" wx:key="id">
-        <button class="hero-hit" data-view="{{item.view}}" data-key="{{item.id}}" bindtap="open">
+        <button class="hero-hit" data-view="{{item.view}}" data-key="{{item.key}}" bindtap="open">
          <image class="cover" mode="aspectFill" src="/assets/{{item.image}}.jpg"/>
          <view class="shade"></view>
          <view class="hero-copy"><text class="kicker">{{item.tag}}</text><text class="headline">{{item.title}}</text></view>
