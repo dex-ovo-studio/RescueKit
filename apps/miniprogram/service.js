@@ -48,12 +48,22 @@ async function apply({ nickname, email, direction, consent }) {
       consent,
     });
   const local = { direction, state: "local" };
-  wx.setStorageSync(storageKey, local);
+  try {
+    wx.setStorageSync(storageKey, local);
+  } catch {
+    throw Error("保存失败，请检查本机存储空间");
+  }
   return local;
 }
 async function status(receipt) {
   if (!cfg.features.apply) throw Error("申请已关闭");
-  if (!connected) return wx.getStorageSync(storageKey) || null;
+  if (!connected) {
+    try {
+      return wx.getStorageSync(storageKey) || null;
+    } catch {
+      throw Error("读取失败，请重新打开本页");
+    }
+  }
   if (!/^[a-f0-9]{48}$/.test(receipt)) throw Error("请检查回执");
   const r = await service("status", { receipt });
   return { state: r.state, direction: r.direction };
