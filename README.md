@@ -6,9 +6,9 @@
 
 A website, a native WeChat Mini Program and an optional application queue for rescue associations, community groups and volunteer teams. One public configuration supplies both clients. Visitors can learn about a team, read notices, choose a volunteer role and check an application with a private receipt.
 
-**0.1.0-rc.1 · Pre-release** · [Apache License 2.0](LICENSE)
+**Starter 0.1.0-rc.1 · Pre-release** · [Apache License 2.0](LICENSE)
 
-[Mini Program builds and verification](docs/mini/README.md)
+[Website prerelease and verification](docs/website/rc.1.md) · [Mini Program builds and verification](docs/mini/README.md)
 
 Use fictional data in the demo. This project does not handle emergency calls or dispatch.
 

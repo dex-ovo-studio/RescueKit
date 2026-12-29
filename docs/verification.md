@@ -4,9 +4,9 @@
 | --- | --- |
 | `pnpm run build` | Type checking, website bundle, Mini Program package preparation and Node tests |
 | `pnpm test` | API and Mini Program tests after a build |
-| `pnpm run test:browser` | Chromium with a fresh local service, temporary review key, synthetic records and external requests blocked |
+| `pnpm run test:browser` | Chromium with a fresh local service, temporary review key, synthetic records and external requests blocked. A separate fixture generates temporary WebM clips to check [optional video](website/rc.1.md) |
 | `pnpm run test:brand` | Rebuild a separate example with a different name, color, logo path, empty feeds, custom button labels and both intake modes |
-| `pnpm run test:wxml` | Optional official WCC/WCSC compilation plus a Chromium harness at three widths |
+| `pnpm run test:wxml` | Optional official WCC/WCSC compilation plus a Chromium harness at seven widths |
 | `pnpm run test:history` | [Offline historical examples](../examples/history/README.md), browser layout and Mini Program events. Optional local WCC/WCSC when configured. |
 | `pnpm run audit` | Offline checks for common credentials, excluded files, identifiers and image metadata. A Git checkout also scans reachable commits, tracked files and new non-ignored files. |
 
