@@ -27,7 +27,14 @@ Page({
     }
   },
   clear() {
-    if (!connected) wx.removeStorageSync(storageKey);
+    if (!connected) {
+      try {
+        wx.removeStorageSync(storageKey);
+      } catch {
+        wx.showToast({ title: "本机记录清除失败，请重试", icon: "none" });
+        return;
+      }
+    }
     this.setData({ item: null });
   },
 });

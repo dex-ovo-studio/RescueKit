@@ -16,6 +16,14 @@ Set `CAPTURE=1` **only in a synthetic test checkout** to write the browser or WX
 
 运行截图只使用合成资料。浏览器测试禁止对外请求。微信测试用官方编译器处理模板与样式，在 Chromium 中运行编译结果与页面脚本，并模拟原生控件。需要另外验证开发者工具、手机、网络域名、隐私授权和键盘行为。源码压缩包没有 Git 对象，历史检查须在完整仓库中执行。
 
+## Offline storage / 本机记录
+
+After building the Mini Program, run `node --test tests/mini-storage.test.mjs`. The test adapter simulates failures when saving, reading and clearing a local record. It also checks that hiding a connected result leaves local data intact. These tests use synthetic inputs and do not contact WeChat.
+
+For a separate native check, use a visitor copy with `miniOrigin` empty and `demo` enabled. Submit a fictional name and `demo@example.org`, choose a direction and confirm consent. Reopen the personal page, clear the local record, leave and reopen the page again. The record should stay cleared and no remote receipt should appear. Record the commit and simulator or OS version separately for each run. Keep identifiers, screenshots containing account details and raw logs out of reports.
+
+构建后运行 `node --test tests/mini-storage.test.mjs` 可模拟本机读写和清除失败。另在独立游客工程中用虚构资料保存一次申请。在「我的」中清除本机记录，退出再进入，确认记录没有恢复。若清除失败，应保留记录并提示重试。请分别记录模拟器和真机的版本与实际结果，未验证的环境保留待测状态。
+
 ## HTTP contract
 
 All operations use POST, JSON and the public `apiPath` prefix. Do not use query strings for credentials or receipts. The service has no credentialed browser cookies. Errors contain an `error` string. Responses are non-cacheable.
