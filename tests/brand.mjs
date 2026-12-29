@@ -46,7 +46,11 @@ try {
     miniOrigin: "",
     demo: true,
   });
-  cfg.nav.about = "关于志愿社";
+  Object.assign(cfg.nav, {
+    about: "关于志愿社",
+    apply: "报名志愿服务",
+    status: "查看申请结果",
+  });
   Object.assign(cfg.features, {
     apply: false,
     admin: false,
@@ -78,7 +82,11 @@ try {
     ),
   );
   run(process.execPath, ["tests/browser.mjs"], options);
-  console.log("Rebrand, empty feeds and information-only mode OK");
+  cfg.features.apply = true;
+  writeFileSync(join(dir, "configs/brand.json"), JSON.stringify(cfg));
+  run(process.execPath, ["tools/build.mjs", "web"], options);
+  run(process.execPath, ["tests/browser.mjs"], options);
+  console.log("Rebrand, empty feeds and both intake modes OK");
 } finally {
   // This unique directory is created by this test. The modules junction is never traversed.
   rmSync(dir, { force: true, recursive: true, maxRetries: 3 });

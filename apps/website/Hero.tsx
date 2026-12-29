@@ -12,13 +12,13 @@ export function Hero() {
         {cfg.features.apply && (
           <div className="buttons">
             <button onClick={() => (location.hash = "apply")}>
-              申请加入 <ArrowRight size={18} />
+              {cfg.nav.apply} <ArrowRight size={18} />
             </button>
             <button
               className="glass"
               onClick={() => (location.hash = "status")}
             >
-              <ClipboardList size={18} /> 查询进度
+              <ClipboardList size={18} /> {cfg.nav.status}
             </button>
           </div>
         )}
