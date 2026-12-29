@@ -19,6 +19,10 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 | `apiPath`, `miniOrigin` | Same-origin API prefix, e.g. `/api`, and optional bare HTTPS origin for WeChat / 官网同源前缀与小程序服务域名 |
 | `demo` | Default true restricts email to example.org. Offline Mini Program always uses demo validation. / 演示开关无法代替上线审查 |
 
+The website hero reads `nav.apply` and `nav.status` for its two buttons. With `features.apply` off, both buttons are hidden. Keep the labels short and distinct. Test the two destinations after changing them.
+
+官网首页主图上的两个按钮分别使用 `nav.apply` 和 `nav.status`。例如，将这两项改成「报名志愿服务」和「查看申请结果」，重新构建后，点击按钮应分别进入申请表和回执查询页。关闭 `features.apply` 会同时隐藏这两个按钮。
+
 ## Example / 示例
 
 This is a partial change. Merge the fields into the existing object. Keep other required keys. Save a licensed replacement PNG as `configs/media/club.png` first.

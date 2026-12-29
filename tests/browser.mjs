@@ -74,6 +74,11 @@ try {
   await p.goto(root);
   await p.getByRole("heading", { name: cfg.name }).waitFor();
   await snap("website");
+  const hero = p.locator(".hero");
+  assert.deepEqual(
+    await hero.getByRole("button").allInnerTexts(),
+    cfg.features.apply ? [cfg.nav.apply, cfg.nav.status] : [],
+  );
   assert.equal(
     await p
       .locator("header .brand")
@@ -108,7 +113,17 @@ try {
   if (cfg.features.events && !cfg.events.length)
     await p.getByText("暂无活动", { exact: true }).waitFor();
   if (cfg.features.apply) {
-    await btn("申请加入").click();
+    await hero
+      .getByRole("button", { name: cfg.nav.status, exact: true })
+      .click();
+    await p.locator("[name=receipt]").waitFor();
+    assert.equal(new URL(p.url()).hash, "#status");
+    await visit("home");
+    await hero
+      .getByRole("button", { name: cfg.nav.apply, exact: true })
+      .click();
+    await p.locator("[name=nickname]").waitFor();
+    assert.equal(new URL(p.url()).hash, "#apply");
     await p.locator("[name=nickname]").fill("山风");
     await p.locator("[name=email]").fill("wind@example.org");
     await p.locator("select").selectOption(cfg.directions[0]);
