@@ -1,17 +1,52 @@
 import { build } from "esbuild";
-import { cpSync,readFileSync,mkdirSync,writeFileSync } from "node:fs";
+import { cpSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-execFileSync(
-  process.execPath,
-  ["node_modules/typescript/bin/tsc", "--noEmit"],
-  { stdio: "inherit" },
-);
-await build({
-  entryPoints: ["apps/website/app.tsx"],
-  bundle: true,
-  minify: true,
-  target: "es2020",
-  outfile: "dist/website/app.js",
-  jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
-});
+import { config } from "./config.mjs";
+const cfg = config();
+const variant = process.argv[2] || "all";
+if (!["web", "mini", "all"].includes(variant))
+  throw Error("Unknown build target");
+function media(dir) {
+  mkdirSync(dir, { recursive: true });
+  for (const [name, file] of [
+    ["mark.png", cfg.logo],
+    ["ridge.jpg", cfg.hero],
+    ["training.jpg", cfg.teamImage],
+  ]) {
+    const data = readFileSync("configs/media/" + file);
+    if (
+      name.endsWith("png")
+        ? data.readUInt32BE(0) !== 0x89504e47
+        : data.readUInt16BE(0) !== 0xffd8
+    )
+      throw Error("Invalid media " + file);
+    writeFileSync(dir + "/" + name, data);
+  }
+}
+if (variant !== "mini") {
+  execFileSync(
+    process.execPath,
+    ["node_modules/typescript/bin/tsc", "--noEmit"],
+    { stdio: "inherit" },
+  );
+  await build({
+    entryPoints: ["apps/website/app.tsx"],
+    bundle: true,
+    external: ["/ridge.jpg"],
+    minify: true,
+    legalComments: "external",
+    target: "es2020",
+    outfile: "dist/website/app.js",
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+  });
+  media("dist/website");
+  cpSync("apps/website/index.html", "dist/website/index.html");
+  cpSync("THIRD_PARTY_NOTICES.txt", "dist/website/THIRD_PARTY_NOTICES.txt");
+  writeFileSync("dist/website/theme.css", ":root{--brand:" + cfg.color + "}");
+  writeFileSync("dist/runtime.json", JSON.stringify(cfg));
+}
+if (variant !== "web") {
+  const { buildMini } = await import("./mini.mjs");
+  buildMini(cfg, media);
+}

@@ -1,0 +1,361 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ArrowRight,
+  ChevronRight,
+  Mail,
+  Menu,
+  X,
+  CheckCircle2,
+  Copy,
+  ShieldCheck,
+} from "lucide-react";
+import cfg from "../../configs/brand.json" with { type: "json" };
+import { Hero } from "./Hero.tsx";
+import { Admin } from "./admin.tsx";
+import { Form, flash, time } from "./common.tsx";
+import { api, states, type Progress } from "./api.ts";
+import "./base.css";
+import "./site.css";
+
+const { features: f, nav: n } = cfg;
+function Header({ page }: { page: string }) {
+  const [menu, setMenu] = useState(false);
+  const links = ["home", "about", "news", "events", "contact"] as const;
+  return (
+    <>
+      <div className="bar">
+        <div className="wrap">
+          <span>
+            <ShieldCheck size={15} />{" "}
+            {cfg.demo ? "虚构演示 · 仅限模拟资料" : "志愿者服务"}
+          </span>
+          <span>本平台不受理紧急求助</span>
+        </div>
+      </div>
+      <header>
+        <div className="wrap">
+          <a href="#home" className="brand" onClick={() => setMenu(false)}>
+            <img alt="" src="/mark.png" />
+            <span>
+              {cfg.name}
+              <small>{cfg.english}</small>
+            </span>
+          </a>
+          <button
+            className="mobile"
+            aria-label="菜单"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+          <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
+            {links
+              .filter((x) => x === "home" || f[x])
+              .map((x) => (
+                <a
+                  className="link"
+                  key={x}
+                  href={"#" + x}
+                  aria-current={page === x ? "page" : undefined}
+                >
+                  {n[x]}
+                </a>
+              ))}
+            {f.apply && (
+              <a className="cta" href="#apply">
+                {n.apply} <ArrowRight size={16} />
+              </a>
+            )}
+          </nav>
+        </div>
+      </header>
+    </>
+  );
+}
+function Title({ eyebrow, title }: { eyebrow: string; title: string }) {
+  return (
+    <>
+      <div className="eyebrow">
+        <i />
+        {eyebrow}
+      </div>
+      <h2>{title}</h2>
+    </>
+  );
+}
+function Home() {
+  return (
+    <main>
+      <Hero />
+      {f.about && (
+        <section id="about" className="wrap block cols about">
+          <div>
+            <Title eyebrow="OUR TEAM" title={n.about} />
+            <p className="lead">{cfg.intro}</p>
+            <div className="tags">
+              {cfg.directions.map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </div>
+            {f.apply && (
+              <a className="next" href="#join">
+                了解志愿者招募 <ArrowRight size={17} />
+              </a>
+            )}
+          </div>
+          <figure>
+            <img src="/training.jpg" alt="志愿者一同学习读图的插画" />
+          </figure>
+        </section>
+      )}
+      {(f.news || f.events) && (
+        <section className="updates">
+          <div className="wrap block cols">
+            {f.news && (
+              <div id="news">
+                <Title eyebrow="NOTICES" title={n.news} />
+                {cfg.news.map((x) => (
+                  <details key={x.id}>
+                    <summary>
+                      <span>
+                        <small>{x.date}</small>
+                        <strong>{x.title}</strong>
+                      </span>
+                      <ChevronRight size={19} />
+                    </summary>
+                    <p>{x.detail}</p>
+                  </details>
+                ))}
+                {!cfg.news.length && <p>暂无公告</p>}
+              </div>
+            )}
+            {f.events && (
+              <div id="events">
+                <Title eyebrow="CALENDAR" title={n.events} />
+                {cfg.events.map((x) => (
+                  <details key={x.id}>
+                    <summary>
+                      <div className="date">
+                        <b>{x.day}</b>
+                        {x.month} 月
+                      </div>
+                      <span>
+                        <strong>{x.name}</strong>
+                        <small>
+                          {x.time} · {x.place} · {x.status}
+                        </small>
+                      </span>
+                      <ChevronRight size={19} />
+                    </summary>
+                    <p>{x.detail}</p>
+                  </details>
+                ))}
+                {!cfg.events.length && <p>暂无活动</p>}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+      {f.apply && (
+        <section className="wrap block cols" id="join">
+          <div>
+            <Title eyebrow="JOIN THE TEAM" title="志愿者招募" />
+            <p className="lead">{cfg.recruit}</p>
+            <a className="cta" href="#apply">
+              {n.apply} <ArrowRight size={17} />
+            </a>
+          </div>
+          <div>
+            {[
+              ["01", "提交意向", "选择服务方向"],
+              ["02", "保存回执", "请妥善保管查询凭据"],
+              ["03", n.status, "查看审核结果"],
+            ].map(([no, x, sub]) => (
+              <div className="step" key={no}>
+                <b>{no}</b>
+                <strong>{x}</strong>
+                <small>{sub}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}
+function Apply() {
+  const [receipt, save] = useState("");
+  return (
+    <main className="panel">
+      <Title eyebrow="VOLUNTEER" title={receipt ? "申请已提交" : n.apply} />
+      {receipt ? (
+        <>
+          <p>
+            <CheckCircle2 size={19} />{" "}
+            请保存以下回执，离开后无法再次显示。持有者可查询进度。
+          </p>
+          <code className="receipt">{receipt}</code>
+          <div className="buttons">
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(receipt);
+                  flash("已复制");
+                } catch {
+                  flash("请选中回执后手动复制");
+                }
+              }}
+            >
+              <Copy size={17} />
+              复制回执
+            </button>
+            <a href="#status">{n.status}</a>
+          </div>
+        </>
+      ) : (
+        <>
+          <p>{cfg.recruit}</p>
+          <Form
+            send={async (data) => {
+              const r = await api<{ receipt: string }>("apply", {
+                ...data,
+                consent: data.consent === "on",
+              });
+              save(r.receipt);
+            }}
+          >
+            <div className="grid">
+              <label>
+                昵称
+                <input
+                  name="nickname"
+                  placeholder={cfg.demo ? "例如 小杉" : "你的称呼"}
+                  maxLength={32}
+                  required
+                />
+              </label>
+              <label>
+                联系邮箱
+                <input
+                  name="email"
+                  placeholder={
+                    cfg.demo ? "volunteer@example.org" : "用于接收联系"
+                  }
+                  type="email"
+                  maxLength={120}
+                  required
+                />
+              </label>
+            </div>
+            <label>
+              服务方向
+              <select name="direction" required defaultValue="">
+                <option value="" disabled>
+                  请选择
+                </option>
+                {cfg.directions.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <p className="info">{cfg.privacy}</p>
+            <label className="check">
+              <input type="checkbox" required name="consent" />
+              我已阅读并同意以上说明
+            </label>
+            <div className="buttons">
+              <button>
+                提交申请 <ArrowRight size={17} />
+              </button>
+              <a href="#status">已有回执</a>
+            </div>
+          </Form>
+        </>
+      )}
+    </main>
+  );
+}
+function Status() {
+  const [item, setItem] = useState<Progress>();
+  return (
+    <main className="panel">
+      <Title eyebrow="APPLICATION" title={n.status} />
+      <Form
+        send={async (v) => {
+          setItem(undefined);
+          setItem(await api<Progress>("status", v));
+        }}
+      >
+        <label>
+          申请回执
+          <input
+            name="receipt"
+            autoComplete="off"
+            placeholder="粘贴提交后收到的 48 位回执"
+            required
+            maxLength={48}
+            onChange={() => setItem(undefined)}
+          />
+        </label>
+        <button>查询</button>
+      </Form>
+      {item && (
+        <div className="info" role="status">
+          <strong>{states[item.state]}</strong>
+          <p>
+            {item.direction} · {time(item.created)}
+          </p>
+        </div>
+      )}
+    </main>
+  );
+}
+function App() {
+  const route = () => location.hash.slice(1) || "home";
+  const [page, go] = useState(route);
+  useEffect(() => {
+    const change = () => go(route());
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    document.title = cfg.name;
+    const el = document.getElementById(page);
+    if (el) el.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [page]);
+  return (
+    <>
+      <Header page={page} />
+      {f.apply && page === "apply" ? (
+        <Apply />
+      ) : f.apply && page === "status" ? (
+        <Status />
+      ) : f.apply && f.admin && page === "admin" ? (
+        <Admin />
+      ) : (
+        <Home />
+      )}
+      <footer id="contact">
+        <div className="wrap">
+          <strong>{cfg.name}</strong>
+          {f.contact && (
+            <a href={"mailto:" + cfg.contact}>
+              <Mail size={17} /> {cfg.contact}
+            </a>
+          )}
+          {f.apply && f.admin && <a href="#admin">管理后台</a>}
+          <small>本平台不受理紧急求助</small>
+        </div>
+      </footer>
+    </>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <>
+    <div id="toast" role="alert" />
+    <App />
+  </>,
+);

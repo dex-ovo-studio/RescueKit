@@ -8,7 +8,18 @@ export function flash(msg: string) {
   clearTimeout(timer);
   timer = setTimeout(() => (el.textContent = ""), 4500);
 }
-export function Form({ send, children, cls = "" }: {send:(data:Record<string,FormDataEntryValue>,form:HTMLFormElement)=>Promise<void>,children:React.ReactNode,cls?:string}) {
+export function Form({
+  send,
+  children,
+  cls = "",
+}: {
+  send: (
+    data: Record<string, FormDataEntryValue>,
+    form: HTMLFormElement,
+  ) => Promise<void>;
+  children: React.ReactNode;
+  cls?: string;
+}) {
   let [busy, set] = useState(false);
   return (
     <form
@@ -22,7 +33,7 @@ export function Form({ send, children, cls = "" }: {send:(data:Record<string,For
         try {
           await send(obj, form);
         } catch (e) {
-          flash(e instanceof Error?e.message:"请稍后再试");
+          flash(e instanceof Error ? e.message : "请稍后再试");
         } finally {
           set(false);
         }
