@@ -15,9 +15,13 @@
       <text class="receipt" user-select="{{true}}">{{result.receipt}}</text>
       <text class="tip">长按选中并妥善保存。离开本页后回执将隐藏，持有回执的人都能查询进度。</text>
     </block>
+    <block wx:elif="{{waitingReceipt}}">
+      <text class="tip">申请在离开页面后提交成功。请在关闭本页前查看并保存回执。</text>
+      <button class="primary" bindtap="reveal">查看本次回执</button>
+    </block>
     <text wx:elif="{{connected}}" class="tip">回执已隐藏。查询进度时请使用已保存的回执。</text>
     <text wx:else class="tip">演示申请未发送。你可以查看或清除这条记录。</text>
-    <button class="primary" data-view="me" bindtap="open">{{connected?cfg.nav.status:'查看本机记录'}}</button>
+    <button wx:if="{{!waitingReceipt}}" class="primary" data-view="me" bindtap="open">{{connected?cfg.nav.status:'查看本机记录'}}</button>
   </view>
 
   <form wx:else bindsubmit="submit" class="sheet card">

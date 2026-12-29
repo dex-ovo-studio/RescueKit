@@ -23,6 +23,7 @@ Page({
     uncertain: false,
     busy: false,
     result: null,
+    waitingReceipt: false,
     notice: connected
       ? cfg.privacy
       : "请使用虚构昵称和 example.org 邮箱。本机只保留最近一次服务方向，不保存昵称或邮箱。",
@@ -31,13 +32,24 @@ Page({
   onLoad() {
     wx.setNavigationBarTitle({ title: cfg.nav.apply });
   },
+  onShow() {
+    this.backgrounded = false;
+  },
   onHide() {
+    this.backgrounded = true;
     if (!this.data.result) return;
     if (connected) this.setData({ result: { state: this.data.result.state } });
     else this.setData({ result: null, choice: -1, consent: false });
   },
   onUnload() {
     this.unloaded = true;
+    this.unseen = null;
+  },
+  reveal() {
+    if (this.backgrounded || this.unloaded || !this.unseen) return;
+    const result = this.unseen;
+    this.unseen = null;
+    this.setData({ result, waitingReceipt: false });
   },
   next() {
     this.setData({ focus: "email" });
@@ -99,7 +111,17 @@ Page({
     this.setData({ busy: true, errors: {}, issue: "", focus: "" });
     try {
       const response = await apply(fields);
-      if (!this.unloaded) this.setData({ result: response, busy: false });
+      if (this.unloaded) return;
+      // A request can finish after the user switches away. Keep an unseen receipt
+      // out of the hidden view. Only the same page can reveal it, once, on tap.
+      if (connected && this.backgrounded) {
+        this.unseen = response;
+        this.setData({
+          result: { state: response.state },
+          waitingReceipt: true,
+          busy: false,
+        });
+      } else this.setData({ result: response, busy: false });
     } catch (err) {
       if (this.unloaded) return;
       this.setData({

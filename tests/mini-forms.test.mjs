@@ -128,6 +128,38 @@ test("pending and completed submissions ignore extra taps and disclose a receipt
   assert.equal(storage.size, 0);
 });
 
+test("a receipt received in the background is never rendered before an explicit reveal", async () => {
+  for (const leave of ["hide", "unload"]) {
+    const calls = [];
+    const { load, storage } = session(online, (request) => calls.push(request));
+    const page = load("apply");
+    page.choose(event(0));
+    const pending = page.submit(form);
+    page.onHide();
+    if (leave === "unload") page.onUnload();
+    calls[0].success(response);
+    await pending;
+    page.reveal();
+    assert.equal(JSON.stringify(page.data).includes(receipt), false);
+    assert.equal(storage.size, 0);
+    if (leave === "unload") {
+      assert.equal(page.unseen, null);
+      continue;
+    }
+    assert.equal(page.data.waitingReceipt, true);
+    page.onShow();
+    assert.equal(JSON.stringify(page.data).includes(receipt), false);
+    page.reveal();
+    assert.equal(page.data.result.receipt === receipt, true);
+    assert.equal(page.data.waitingReceipt, false);
+    page.onHide();
+    page.onShow();
+    page.reveal();
+    assert.equal(JSON.stringify(page.data).includes(receipt), false);
+    assert.equal(calls.length, 1);
+  }
+});
+
 test("ambiguous submissions require an explicit return to the form and a new submit", async () => {
   for (const failure of [
     (q) => q.fail({ errMsg: "private detail" }),

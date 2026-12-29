@@ -262,6 +262,34 @@ try {
       await drawPage("apply", form);
       await submit();
       assert.equal(await p.locator(".receipt").count(), 1);
+      const calls = [];
+      const delayed = session(named, (q) => calls.push(q)).load("apply");
+      delayed.choose({ detail: { value: "0" } });
+      const pending = delayed.submit({
+        detail: {
+          value: {
+            nickname: "小河",
+            email: "sample@example.org",
+            consent: ["yes"],
+          },
+        },
+      });
+      delayed.onHide();
+      calls[0].success({
+        statusCode: 200,
+        data: { receipt, state: "pending" },
+      });
+      await pending;
+      delayed.onShow();
+      await drawPage("apply", delayed);
+      assert.equal(await p.locator(".receipt").count(), 0);
+      assert.equal(await p.locator("[data-view=me]").count(), 0);
+      await trigger(delayed, "[bindtap=reveal]", "bindtap");
+      await drawPage("apply", delayed);
+      assert.equal(await p.locator(".receipt").count(), 1);
+      delayed.onHide();
+      await drawPage("apply", delayed);
+      assert.equal(await p.locator(".receipt").count(), 0);
       form.onHide();
       await drawPage("apply", form);
     }

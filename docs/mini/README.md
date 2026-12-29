@@ -6,6 +6,7 @@ The Mini Program has a separate prerelease series. The website and service keep 
 
 | Build | What changed / 变更 | Verification / 记录 |
 | --- | --- | --- |
+| [0.2.0-rc.2](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.2) | Form recovery and records · 表单纠错与回执 | [Report](rc.2.md) |
 | [0.2.0-rc.1](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.1) | Home and return paths · 首页与进度入口 | [Report](rc.1.md) |
 
 ## Try a build / 本机试用

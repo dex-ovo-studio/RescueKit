@@ -26,9 +26,17 @@ Run `pnpm run test:browser` after building. At 844 × 390, open the menu with En
 
 After building the Mini Program, run `node --test tests/mini-storage.test.mjs`. The test adapter simulates failures when saving, reading and clearing a local record. It also checks that hiding a connected result leaves local data intact. These tests use synthetic inputs and do not contact WeChat.
 
-For a separate native check, use a visitor copy with `miniOrigin` empty and `demo` enabled. Submit a fictional name and `demo@example.org`, choose a direction and confirm consent. Reopen the personal page, clear the local record, leave and reopen the page again. The record should stay cleared and no remote receipt should appear. Record the commit and simulator or OS version separately for each run. Keep identifiers, screenshots containing account details and raw logs out of reports.
+For a separate native check, use a visitor copy with `miniOrigin` empty and `demo` enabled. Submit a fictional name and `demo@example.org`, choose a direction and confirm consent. Reopen the personal page, choose to clear the local record, confirm removal, leave and reopen the page again. The record should stay cleared and no remote receipt should appear. Record the commit and simulator or OS version separately for each run. Keep identifiers, screenshots containing account details and raw logs out of reports.
 
-构建后运行 `node --test tests/mini-storage.test.mjs` 可模拟本机读写和清除失败。另在独立游客工程中用虚构资料保存一次申请。在「我的」中清除本机记录，退出再进入，确认记录没有恢复。若清除失败，应保留记录并提示重试。请分别记录模拟器和真机的版本与实际结果，未验证的环境保留待测状态。
+构建后运行 `node --test tests/mini-storage.test.mjs` 可模拟本机读写和清除失败。另在独立游客工程中用虚构资料保存一次申请。在「我的」中选择清除，先取消一次确认记录仍在，再确认清除并退出。重新进入时，确认记录没有恢复。若清除失败，应保留记录并提示重试。请分别记录模拟器和真机的版本与实际结果，未验证的环境保留待测状态。
+
+## Recovery and receipts / 纠错与回执
+
+Run `node --test tests/mini-forms.test.mjs` after building. Check the blank form, an invalid address, failed local reads, an uncertain submission and a late response. A lost response may follow a successful write. Check with the organization before returning to the form. There is no automatic resend or server cancellation.
+
+Save a connected receipt before leaving the page. If it arrives while the page is hidden, return to that page and tap to reveal it. Closing the page discards an unseen receipt. A status lookup only uses the receipt typed or pasted for this request. Hiding a result clears the view and ignores late replies.
+
+空表提交时逐项查看纠错提示。若提交结果未确认，先向组织核实，确认未提交后再返回填写。回执只在申请成功后展示一次，切到后台时才收到的回执需回原页点按查看。关闭页面会丢弃未查看的回执。在线查询的“隐藏结果”只清理本次显示，不能撤销申请。发版前请使用合成响应演练以上步骤。
 
 ## HTTP contract
 
