@@ -1,5 +1,10 @@
 # Changelog
 
+## Website 0.2.0-rc.2
+
+- Improved the contrast of the team name and location on the home page. Still images and optional video share the same shading so the labels stay readable during playback and fallback.
+- Added rendered contrast checks at the phone and desktop breakpoint, including bright video, reduced motion, data saving and failed playback. [Run the demo and review the checks](docs/website/rc.2.md)
+
 ## Website 0.2.0-rc.1
 
 - The website now links to the first notice and event below the hero. Each link opens its own item and moves keyboard focus to its summary. The desktop and mobile menus also offer receipt lookup when applications are enabled.

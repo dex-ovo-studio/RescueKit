@@ -101,10 +101,12 @@ nav .link[aria-current]:after {
 .hero {
   position: relative;
   isolation: isolate;
-  background:
-    linear-gradient(90deg, #081f35ac, transparent 65%),
-    linear-gradient(0deg, #061d3677, transparent 25%),
-    url(/ridge.jpg) center 48% / cover;
+  /* Keep the name and bottom caption legible as the image and film alternate. */
+  --hero-shade:
+    linear-gradient(90deg, #081f35c0, #081f35ba max(47%, 330px), transparent 70%),
+    linear-gradient(0deg, #061d36d9, #061d36ad 12%, transparent 28%);
+  --cover-position: center 48%;
+  background: var(--hero-shade), url(/ridge.jpg) var(--cover-position) / cover;
   color: white;
 }
 .heroFilm,
@@ -127,9 +129,7 @@ nav .link[aria-current]:after {
   opacity: 1;
 }
 .heroFilm video.playing:not([hidden]) + .filmShade {
-  background:
-    linear-gradient(90deg, #071d34eb, #071d34bb 56%, #071d3426),
-    linear-gradient(0deg, #071d34d9, transparent 28%);
+  background: var(--hero-shade);
 }
 .hero .heroPlayback {
   position: absolute;
@@ -440,9 +440,6 @@ main:focus-visible {
   }
 }
 @media (max-width: 640px) {
-  .heroFilm video.playing:not([hidden]) + .filmShade {
-    background: linear-gradient(0deg, #061e35f5, #061e35c9 60%, #061e3526);
-  }
   .bar {
     letter-spacing: 0;
     font-size: 11px;
@@ -465,9 +462,14 @@ main:focus-visible {
     padding: 10px 0;
   }
   .hero {
-    background:
-      linear-gradient(0deg, #081e34f5 0%, #0a213ccc 28%, transparent 70%),
-      url(/ridge.jpg) 76% 50% / cover;
+    --hero-shade: linear-gradient(
+      0deg,
+      #081e34f5,
+      #0a213ccc 28%,
+      #0a213cba 54%,
+      transparent 76%
+    );
+    --cover-position: 76% 50%;
   }
   .hero .wrap {
     padding: 190px 0 38px;
