@@ -1,5 +1,5 @@
 <view class="event-list">
-  <button class="row event" wx:for="{{cfg.events}}" wx:key="id"
+  <button class="row event" wx:for="{{events}}" wx:key="id"
           data-view="event" data-key="{{item.id}}" bindtap="open">
     <view class="date">
       <text class="month">{{item.month}} 月</text>
@@ -12,5 +12,5 @@
     <text class="state">{{item.status}}</text>
     <view class="arrow" aria-hidden="true"></view>
   </button>
-  <view wx:if="{{!cfg.events.length}}" class="empty">近期暂无活动</view>
+  <view wx:if="{{!events.length && !query}}" class="empty">近期暂无活动</view>
 </view>

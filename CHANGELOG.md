@@ -1,5 +1,10 @@
 # Changelog
 
+## Mini 0.2.0-rc.3
+
+- The home page previews up to three activities. Open the full agenda or notice list to search locally and browse more entries without losing your place on return.
+- Missing content, disabled sections, empty feeds and searches with no matches have separate states. [Report](docs/mini/rc.3.md)
+
 ## Mini 0.2.0-rc.2
 
 - The form shows individual corrections and keeps an uncertain submission locked until the volunteer checks with the organization and explicitly returns to editing.
