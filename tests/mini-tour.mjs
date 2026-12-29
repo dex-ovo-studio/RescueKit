@@ -144,15 +144,18 @@ try {
           step("about", ".hero-hit");
           step("empty", "#preview .secondary");
           step("apply", "#preview .primary");
+          if (get(".leave-hint")) throw Error("Unexpected warning before edits");
           step("errors", "wx-form .primary");
           if (document.querySelectorAll(".error").length !== 4) throw Error("Field errors");
           step("sample", "wx-input");
+          if (!get(".leave-hint")?.textContent.includes("离开")) throw Error("Missing fallback text");
           if (get(".error")) throw Error("Stale error");
           step("missing", "wx-form .primary");
           step("agreed", ".agree");
           step("sample", ".agree");
           step("agreed", ".agree");
           step("saved", "wx-form .primary");
+          if (get(".leave-hint")) throw Error("Unexpected warning after local confirmation");
           step("me", "#preview .primary");
           step("confirm", "#preview .secondary");
           step("me", ".confirm .secondary");

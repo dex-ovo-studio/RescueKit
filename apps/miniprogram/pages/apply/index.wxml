@@ -16,7 +16,7 @@
       <text class="tip">长按选中并妥善保存。离开本页后回执将隐藏，持有回执的人都能查询进度。</text>
     </block>
     <block wx:elif="{{waitingReceipt}}">
-      <text class="tip">申请在离开页面后提交成功。请在关闭本页前查看并保存回执。</text>
+      <text class="tip">申请已提交。你在等待时离开过本页，请在关闭前查看并保存回执。</text>
       <button class="primary" bindtap="reveal">查看本次回执</button>
     </block>
     <text wx:elif="{{connected}}" class="tip">回执已隐藏。查询进度时请使用已保存的回执。</text>
@@ -68,6 +68,7 @@
       </checkbox-group>
       <text wx:if="{{errors.consent}}" class="error" aria-role="alert">{{errors.consent}}</text>
     </view>
+    <text wx:if="{{leaveHint && !uncertain}}" class="tip leave-hint">{{leaveHint}}</text>
     <text wx:if="{{issue}}" class="error issue" aria-role="alert">{{issue}}</text>
     <block wx:if="{{uncertain}}">
       <text wx:if="{{cfg.features.contact}}" class="tip" user-select="{{true}}">{{cfg.contact}}</text>

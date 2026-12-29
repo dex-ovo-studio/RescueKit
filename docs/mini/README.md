@@ -1,11 +1,14 @@
 # RescueKit Mini
 
+[Common errors and recovery / 常见问题与处理](troubleshooting.md) · [Build checks / 本地验证](../verification.md)
+
 The Mini Program has a separate prerelease series. Website and Mini Program builds are versioned separately. Each Mini build includes the four native pages, fictional sample configuration, licensed media and attribution files. The source archive includes the repository at the same revision so you can rebuild it.
 
 小程序独立提供预发布版。网站和小程序分别维护版本。每个小程序包附带演示配置、许可与素材声明，源码包可用于重建。
 
 | Build | What changed / 变更 | Verification / 记录 |
 | --- | --- | --- |
+| [0.2.0-rc.7](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.7) | Leave warnings and interrupted submissions · 离开提醒与提交核对 | [Report](rc.7.md) |
 | [0.2.0-rc.6](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.6) | Downloadable offline tour · 离线交互导览 | [Report](rc.6.md) |
 | [0.2.0-rc.5](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.5) | Page transitions and interrupted forms · 返回与中断恢复 | [Report](rc.5.md) |
 | [0.2.0-rc.4](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.4) | Contrast, dark display and larger text · 深色、大字与对比度 | [Report](rc.4.md) |
@@ -17,7 +20,7 @@ The Mini Program has a separate prerelease series. Website and Mini Program buil
 
 ## Open the tour / 直接看导览
 
-[Download the offline HTML / 下载离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.6/RescueKit-Mini-0.2.0-rc.6-guide.html) · [Checksums / 校验值](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.6/SHA256SUMS.txt)
+[Download the offline HTML / 下载离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.7/RescueKit-Mini-0.2.0-rc.7-guide.html) · [Checksums / 校验值](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.7/SHA256SUMS.txt)
 
 Open the downloaded file in a current desktop browser. Choose an activity, filter notices, follow the application prompts and view the sample record. The controls move between examples and never accept text. Use Back or Escape to return. The file includes the sample media, captions and licenses. No service or WeChat account is required.
 
