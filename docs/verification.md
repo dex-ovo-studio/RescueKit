@@ -16,6 +16,12 @@ Set `CAPTURE=1` **only in a synthetic test checkout** to write the browser or WX
 
 运行截图只使用合成资料。浏览器测试禁止对外请求。微信测试用官方编译器处理模板与样式，在 Chromium 中运行编译结果与页面脚本，并模拟原生控件。需要另外验证开发者工具、手机、网络域名、隐私授权和键盘行为。源码压缩包没有 Git 对象，历史检查须在完整仓库中执行。
 
+## Keyboard navigation / 键盘导航
+
+Run `pnpm run test:browser` after building. At 844 × 390, open the menu with Enter and tab to a link. Escape should close it and return focus to the menu button. Reopen it and tab past the final link. The next control should receive focus with the menu closed. On a fresh application page, Tab then Enter should focus the main content and keep `#apply` in the address bar. The next Tab should reach the nickname field.
+
+在窄屏用键盘打开菜单，按 Esc 应收起菜单并将焦点交回菜单按钮。用 Tab 或 Shift+Tab 移出菜单和按钮时，菜单也应收起。首次打开申请页后，按 Tab 选中「跳到正文」，按 Enter 保留当前页面，再按 Tab 应到达昵称输入框。浏览器自动检查不覆盖真机与读屏软件。
+
 ## Offline storage / 本机记录
 
 After building the Mini Program, run `node --test tests/mini-storage.test.mjs`. The test adapter simulates failures when saving, reading and clearing a local record. It also checks that hiding a connected result leaves local data intact. These tests use synthetic inputs and do not contact WeChat.

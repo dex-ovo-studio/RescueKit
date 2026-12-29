@@ -262,6 +262,23 @@ article strong {
   max-width: 90%;
   box-shadow: 0 8px 40px #102b4120;
 }
+.skipContent {
+  position: fixed;
+  top: -12em;
+  left: 12px;
+  z-index: 4;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: white;
+  color: #132d44;
+  font-weight: 600;
+}
+.skipContent:focus {
+  top: 12px;
+}
+main:focus-visible {
+  outline-offset: -3px;
+}
 :focus-visible {
   outline: 3px solid #ec991b;
   outline-offset: 3px;

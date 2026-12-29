@@ -104,6 +104,95 @@ try {
       await btn("菜单").click();
     }
   }
+  // Keep keyboard focus out of the navigation overlay once it is dismissed.
+  const press = (name) => p.keyboard.press(name);
+  const focused = (selector) =>
+    p.evaluate((s) => document.activeElement.matches(s), selector);
+  const menu = btn("菜单");
+  const nav = p.locator("nav");
+  await p.setViewportSize({ width: 844, height: 390 });
+  await menu.focus();
+  await press("Enter");
+  await nav.waitFor();
+  await press("Tab");
+  assert.ok(await focused("nav a"));
+  await press("Escape");
+  await nav.waitFor({ state: "hidden" });
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  assert.ok(await focused("button.mobile"));
+  await press("Enter");
+  await nav.locator("a").last().focus();
+  await press("Tab");
+  await nav.waitFor({ state: "hidden" });
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  if (cfg.features.apply) {
+    assert.ok(await focused(".hero button"));
+    assert.ok(
+      await p.evaluate(() => {
+        const button = document.activeElement;
+        const box = button.getBoundingClientRect();
+        return button.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          ),
+        );
+      }),
+      "The menu must not cover the next keyboard target",
+    );
+  }
+  await menu.focus();
+  await press("Enter");
+  await press("Shift+Tab");
+  assert.ok(await focused("header .brand"));
+  await nav.waitFor({ state: "hidden" });
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+
+  await menu.click();
+  await nav.waitFor();
+  await p.locator(".bar").click();
+  await nav.waitFor({ state: "hidden" });
+
+  await menu.click();
+  await nav.waitFor();
+  await p.setViewportSize({ width: 1024, height: 768 });
+  await p.waitForFunction(() => !document.querySelector("nav.open"));
+  await p.setViewportSize({ width: 390, height: 844 });
+  await nav.waitFor({ state: "hidden" });
+
+  const skip = async (route, next) => {
+    await p.goto("about:blank");
+    await p.goto(root + "/" + (route ? "#" + route : ""));
+    await p.locator("main").waitFor();
+    const initialUrl = p.url();
+    await press("Tab");
+    assert.ok(await focused('a[href="#main-content"]'));
+    assert.ok(
+      await p.evaluate(
+        () => document.activeElement.getBoundingClientRect().top >= 0,
+      ),
+    );
+    await press("Enter");
+    assert.equal(p.url(), initialUrl);
+    assert.ok(await focused("main"));
+    if (next) {
+      await press("Tab");
+      assert.ok(await focused(next));
+    }
+  };
+  if (cfg.features.apply) {
+    await skip("apply", "[name=nickname]");
+    assert.equal(
+      await nav.locator('[href="#apply"]').getAttribute("aria-current"),
+      "page",
+    );
+    await skip("status", "[name=receipt]");
+    if (cfg.features.admin) await skip("admin", "[name=key]");
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await skip("", cfg.features.apply ? ".hero button" : null);
+  await p.goto(root);
+  await p.locator("main").waitFor();
   if (cfg.features.news && cfg.news.length) {
     await p.locator("summary").first().click();
     await p.locator("details[open]").waitFor();
