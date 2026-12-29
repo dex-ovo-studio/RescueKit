@@ -42,7 +42,9 @@ if (variant !== "mini") {
   });
   media("dist/website");
   cpSync("apps/website/index.html", "dist/website/index.html");
-  cpSync("THIRD_PARTY_NOTICES.txt", "dist/website/THIRD_PARTY_NOTICES.txt");
+  for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) {
+    cpSync(file, "dist/website/" + file);
+  }
   writeFileSync("dist/website/theme.css", ":root{--brand:" + cfg.color + "}");
   writeFileSync("dist/runtime.json", JSON.stringify(cfg));
 }

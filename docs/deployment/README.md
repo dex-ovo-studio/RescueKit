@@ -2,13 +2,13 @@
 
 ## Static website / 纯展示站
 
-Set `features.apply` and `features.admin` to false. Run `pnpm install --frozen-lockfile` followed by `pnpm run build:web`. Publish only `dist/website/` at the origin root. Keep the license notices alongside the JavaScript. Serve the index at `/`, JavaScript as JavaScript and CSS as CSS. Hash navigation requires no SPA rewrite. Subdirectory hosting requires adapting asset URLs.
+Set `features.apply` and `features.admin` to false. Run `pnpm install --frozen-lockfile` followed by `pnpm run build:web`. Publish only `dist/website/` at the origin root. Keep the license, NOTICE and third-party notices alongside the JavaScript. Serve the index at `/`, JavaScript as JavaScript and CSS as CSS. Hash navigation requires no SPA rewrite. Subdirectory hosting requires adapting asset URLs.
 
 关闭申请和审核功能，按上述命令构建。仅将 `dist/website/` 放在独立站点根目录。保留第三方声明。不要把仓库、数据库或 `dist/` 整体映射到公网。
 
 ## Website and API / 官网与服务
 
-Build once in a clean checkout. A runtime needs Node 24.14+ on 24.x, `package.json`, `server/main.ts`, `dist/runtime.json`, `dist/website/`, the license and third-party notices. Run `node server/main.ts` in that root. Node strips the TypeScript annotations. No runtime npm install is required for this build.
+Build once in a clean checkout. A runtime needs Node 24.14+ on 24.x, `package.json`, `server/main.ts`, `dist/runtime.json`, `dist/website/`, the license, NOTICE and third-party notices. Run `node server/main.ts` in that root. Node strips the TypeScript annotations. No runtime npm install is required for this build.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

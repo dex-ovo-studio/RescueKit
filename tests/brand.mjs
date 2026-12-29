@@ -22,6 +22,8 @@ try {
     "tests",
     "package.json",
     "tsconfig.json",
+    "LICENSE",
+    "NOTICE",
     "THIRD_PARTY_NOTICES.txt",
   ])
     cpSync(item, join(dir, item), { recursive: true });

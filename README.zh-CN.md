@@ -6,7 +6,9 @@
 
 面向公益组织、民间救援队和志愿者团队的官网、原生微信小程序及志愿申请管理工具。两端读取同一份公开配置。公众可以了解团队、查阅公告与活动、提交志愿意向，并用私人回执查询进度。
 
-**当前为 0.1.0-rc.1 本地候选版，尚未公开发布。** 代码和素材须经权利与许可确认后才能分发。演示组织和数据均属虚构，请勿输入真实个人信息。本项目不受理紧急求助，也不承担救援调度。
+**0.1.0-rc.1 预发布版** · [Apache License 2.0](LICENSE)
+
+演示组织和数据均属虚构，请勿输入真实个人信息。本项目不受理紧急求助，也不承担救援调度。
 
 ![桌面官网运行画面](docs/screenshots/website.jpg)
 
@@ -27,7 +29,7 @@
 
 ## 快速开始
 
-准备 Node.js 24.x，版本至少 24.14，以及 pnpm 11.25.0。机器有 npm 时可用 `npm install --global pnpm@11.25.0` 安装指定版本。在源码根目录运行以下命令。
+使用预构建包可直接查看[发行包使用指南](docs/RELEASE.md)。从源码开始，请准备 Node.js 24.x，版本至少 24.14，以及 pnpm 11.25.0。机器有 npm 时可用 `npm install --global pnpm@11.25.0` 安装指定版本。在源码根目录运行以下命令。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -64,12 +66,12 @@ pnpm run demo
 | `server/` | HTTP 服务、SQLite 存储 |
 | `configs/` | 公共配置与演示素材 |
 | `tools/`、`tests/` | 构建、本地体验、检查及回归 |
-| `docs/`、`.github/` | 使用说明、截图、发布草案、工作流和协作模板 |
+| `docs/`、`.github/` | 使用说明、截图、发布说明、工作流和协作模板 |
 
 ## 维护、安全与许可
 
 当前支持单审核密钥和单机 SQLite。没有实名核验、邮件发送、账号恢复、数据到期清理和高可用保障。小程序只有明确配置联机后才与官网共享申请。上线前需自行完成隐私、身份管理和运维评估。
 
-请按[贡献指南](CONTRIBUTING.md)提交改进。涉及安全或隐私的问题请按[安全报告](SECURITY.md)私下反馈。另见[变更记录](CHANGELOG.md)和[发布说明草案](docs/RELEASE.md)。
+请按[贡献指南](CONTRIBUTING.md)提交改进。涉及安全或隐私的问题请按[安全报告](SECURITY.md)私下反馈。另见[变更记录](CHANGELOG.md)和[发布说明](docs/RELEASE.md)。
 
-**开源许可待定。** 当前[权利说明](LICENSE)未授予项目自有部分的开源许可。[第三方声明](THIRD_PARTY_NOTICES.txt)及[依赖清单](docs/dependencies.md)继续适用。
+RescueKit 采用 [Apache License 2.0](LICENSE)。分发时请遵守许可条件，保留 [NOTICE](NOTICE)、[第三方声明](THIRD_PARTY_NOTICES.txt)和适用的版权信息。详见[依赖清单](docs/dependencies.md)。

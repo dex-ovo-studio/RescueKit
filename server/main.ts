@@ -60,6 +60,8 @@ const assets: Record<string, string> = {
   "/mark.png": "image/png",
   "/ridge.jpg": "image/jpeg",
   "/training.jpg": "image/jpeg",
+  "/LICENSE": "text/plain; charset=utf-8",
+  "/NOTICE": "text/plain; charset=utf-8",
   "/THIRD_PARTY_NOTICES.txt": "text/plain; charset=utf-8",
   "/app.js.LEGAL.txt": "text/plain; charset=utf-8",
 };

@@ -6,7 +6,9 @@
 
 A website, a native WeChat Mini Program and an optional application queue for rescue associations, community groups and volunteer teams. One public configuration supplies both clients. Visitors can learn about a team, read notices, choose a volunteer role and check an application with a private receipt.
 
-**0.1.0-rc.1 is an unpublished review candidate.** Redistribution awaits rights and license approval. The fictional demo is for testing. Do not submit personal data or use this software for emergency calls or dispatch.
+**0.1.0-rc.1 · Pre-release** · [Apache License 2.0](LICENSE)
+
+Use fictional data in the demo. This project does not handle emergency calls or dispatch.
 
 ![The desktop demo shows the team introduction and volunteer actions](docs/screenshots/website.jpg)
 
@@ -27,7 +29,7 @@ The website uses React 19, TypeScript, Lucide and esbuild. The Mini Program uses
 
 ## Run locally
 
-Use Node.js 24.14 or newer on the 24.x line and pnpm 11.25.0. From a clean source checkout or unpacked source archive, run the following commands in the repository root. If needed, install pnpm with `npm install --global pnpm@11.25.0`.
+Use Node.js 24.14 or newer on the 24.x line and pnpm 11.25.0. For a prebuilt demo, see the [release guide](docs/RELEASE.md). From a clean source checkout or unpacked source archive, run the following commands in the repository root. If needed, install pnpm with `npm install --global pnpm@11.25.0`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -70,6 +72,6 @@ Left to right, the mobile website, Mini Program home and Mini Program applicatio
 
 This candidate supports one reviewer key and one SQLite instance. It has no account recovery, delivery service, identity proof, retention automation or high availability. The two clients share data only when explicitly connected. No production readiness or response-time commitment is implied.
 
-Read [CONTRIBUTING](CONTRIBUTING.md) before proposing changes. Follow [SECURITY](SECURITY.md) for private disclosures. See [changes](CHANGELOG.md) and [draft release notes](docs/RELEASE.md).
+Read [CONTRIBUTING](CONTRIBUTING.md) before proposing changes. Follow [SECURITY](SECURITY.md) for private disclosures. See [changes](CHANGELOG.md) and [release notes](docs/RELEASE.md).
 
-**License pending.** The current [rights notice](LICENSE) grants no open-source license for project-specific work. [Third-party notices](THIRD_PARTY_NOTICES.txt) and [dependency inventory](docs/dependencies.md) remain applicable.
+RescueKit is available under the [Apache License 2.0](LICENSE). Retain [NOTICE](NOTICE), [third-party notices](THIRD_PARTY_NOTICES.txt) and applicable attribution when redistributing. See the [dependency inventory](docs/dependencies.md).
