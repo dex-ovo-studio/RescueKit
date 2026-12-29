@@ -1,0 +1,30 @@
+# Verification and API / 验证与接口
+
+| Command | Scope |
+| --- | --- |
+| `pnpm run build` | Type checking, website bundle, Mini Program package preparation and Node tests |
+| `pnpm test` | API and Mini Program tests after a build |
+| `pnpm run test:browser` | Chromium with a fresh local service, temporary review key, synthetic records and external requests blocked |
+| `pnpm run test:wxml` | Optional official WCC/WCSC compilation plus a Chromium harness at three widths |
+| `pnpm run audit` | Offline checks for common credentials, excluded files, identifiers and image metadata. A Git checkout also scans reachable commits, tracked files and new non-ignored files. |
+
+Set `BROWSER_PATH` to a Chrome or Chromium executable. The browser suite auto-detects common desktop paths. The WXML test also needs `WX_COMPILER_DIR` pointing to the local directory containing the official `wcc` and `wcsc` executables, or those executables on PATH. These tools are not redistributed. The WXML test renders compiler output with emulated components. It does not reproduce the WeChat native runtime.
+
+Set `CAPTURE=1` **only in a synthetic test checkout** to write the browser or WXML test captures into `docs/screenshots/`. Inspect every image before staging. A scan cannot establish consent, copyright or absence of all sensitive material.
+
+运行截图只使用合成资料。浏览器测试禁止对外请求。微信测试用官方编译器处理模板与样式，在 Chromium 中运行编译结果与页面脚本，并模拟原生控件。需要另外验证开发者工具、手机、网络域名、隐私授权和键盘行为。源码压缩包没有 Git 对象，历史检查须在完整仓库中执行。
+
+## HTTP contract
+
+All operations use POST, JSON and the public `apiPath` prefix. Do not use query strings for credentials or receipts. The service has no credentialed browser cookies. Errors contain an `error` string. Responses are non-cacheable.
+
+| Relative operation | Input | Success |
+| --- | --- | --- |
+| `apply` | `nickname`, `email`, configured `direction`, `consent: true` | `receipt` shown once and `state` |
+| `status` | `receipt` | `state`, `direction`, `created` in Unix milliseconds |
+| `review/list` | Optional `before` numeric ID, exclusive | Up to 50 newest rows and `more`. Use the last ID for the next batch. |
+| `review/decide` | Numeric `id`, `state` equal to `accepted` or `declined` | `ok` true. Only pending requests may change. |
+
+Reviewer operations require an Authorization header with the Bearer scheme and a server-side key. Missing or disabled features return 404, rejected input 400, invalid authorization 401, mismatched origin 403, an already decided record 409, oversized input 413, incorrect content type 415 and rate exhaustion 429. There is no automatic retry of submissions. Keep receipts private.
+
+审核只接受待处理记录，无法二次改判。申请时只返回一次回执，库中只保存其摘要。持回执可查状态、方向与时间。后台列表含昵称和邮箱，需要独立管理密钥。示例不提供实名、重复申请防护、回执补发或消息通知。

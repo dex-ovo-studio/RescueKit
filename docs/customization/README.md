@@ -1,0 +1,43 @@
+# Make it your own / 品牌与栏目定制
+
+The single source for both clients is [configs/brand.json](../../configs/brand.json). Edit it in UTF-8, then rebuild. No environment file is loaded automatically. All its values, even hidden sections, can be inspected in a client build. Use public content only.
+
+两端读取同一份 UTF-8 JSON。每次改动后重新构建，需要 API 时重启服务。所有字段都可从客户端读取，包括关闭的栏目。请勿放入个人资料、内部地址和凭证。
+
+| Fields | Meaning / 用法 |
+| --- | --- |
+| `name`, `english`, `motto`, `region` | Display name, Latin wordmark, slogan and service area / 名称、副标题、口号与服务区域 |
+| `color` | Six-digit CSS hex color / 六位十六进制主色，需保证白字对比度 |
+| `logo`, `hero`, `teamImage` | Filenames under `configs/media/`. Square PNG and two JPGs. Use letters, digits, hyphens or underscores. / 方形标志、宽幅主图、横版介绍图 |
+| `intro`, `recruit`, `privacy` | Introduction, application guidance and consent notice / 组织介绍、申请指引、资料用途与同意说明 |
+| `contact` | Public contact email / 对外邮箱 |
+| `directions` | Unique nonempty role names up to 40 characters / 可申请方向 |
+| `nav` | Navigation labels / 首页、介绍、公告、活动、加入、查询、联络和个人中心 |
+| `features` | Boolean flags for `about`, `news`, `events`, `apply`, `contact`, `admin` / 各栏目开关 |
+| `news` | Objects with unique `id`, `title`, `date`, `detail`. First entry is featured. / 第一条显示在通知栏 |
+| `events` | Unique `id`, `month`, `day`, `time`, `name`, `place`, `status`, `detail` strings / 活动按配置顺序显示 |
+| `apiPath`, `miniOrigin` | Same-origin API prefix, e.g. `/api`, and optional bare HTTPS origin for WeChat / 官网同源前缀与小程序服务域名 |
+| `demo` | Default true restricts email to example.org. Offline Mini Program always uses demo validation. / 演示开关无法代替上线审查 |
+
+## Example / 示例
+
+This is a partial change. Merge the fields into the existing object. Keep other required keys. Save a licensed replacement PNG as `configs/media/club.png` first.
+
+```json
+{
+  "name": "溪谷志愿社",
+  "english": "VALLEY VOLUNTEERS",
+  "color": "#016458",
+  "logo": "club.png",
+  "motto": "从身边的小事做起",
+  "contact": "club@example.org",
+  "apiPath": "/volunteer",
+  "miniOrigin": ""
+}
+```
+
+For an information-only site set `features.apply` and `features.admin` to false. Set `news` or `events` to an empty array for an empty feed. Do not remove keys. If you want to rearrange the navigation, edit the link order in `apps/website/app.tsx` and the shortcuts in `apps/miniprogram/pages/home/index.js`.
+
+这是局部修改示例，请保留其余键。纯展示站关闭申请和审核。空列表使用空数组。为避免窄屏截断，请在 320 像素宽度复核导航和长标题。主图重要人物应靠右，标题区域在左。小程序构建对源码和素材总量设置 2 MiB 检查，最终包体以微信开发者工具为准。
+
+Use `pnpm run build` and `pnpm run test:browser` after editing. Review disabled states, image rights, links, colors, privacy text and narrow layouts before adoption.

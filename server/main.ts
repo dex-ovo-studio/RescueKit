@@ -178,6 +178,13 @@ export function createApp({
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     try {
       if (!url.startsWith("/") || url.startsWith("//")) reject(400, "无效路径");
+      if (
+        !origin &&
+        !/^(?:localhost|127\.0\.0\.1)(?::[0-9]{1,5})?$/.test(
+          req.headers.host || "",
+        )
+      )
+        reject(403, "请使用本机地址");
       const path = url.split("?")[0];
       if (req.method === "GET" && Object.hasOwn(assets, path)) {
         const file = path === "/" ? "/index.html" : path;

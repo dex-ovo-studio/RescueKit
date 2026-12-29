@@ -1,0 +1,33 @@
+name: Bug report / 故障报告
+description: Report a reproducible problem with synthetic data / 用虚构数据复现问题
+body:
+  - type: markdown
+    attributes:
+      value: "For security or privacy issues, follow SECURITY.md. Do not attach credentials, personal records, receipts or real identifiers. 涉及隐私或安全的内容请按 SECURITY.md 私下报告。"
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit / 版本或提交号
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / 模块
+      options:
+        - Website
+        - Mini Program
+        - Review and API
+        - Configuration or documentation
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected and actual results / 步骤、预期与实际结果
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, Node, browser or developer tools version / 环境版本

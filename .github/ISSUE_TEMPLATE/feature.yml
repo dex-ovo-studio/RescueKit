@@ -1,0 +1,16 @@
+name: Feature idea / 功能建议
+description: Describe a reusable volunteer workflow / 描述可复用的公益场景
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who needs this and what gets in their way? / 谁遇到了什么问题？
+      description: Use fictional examples. 请勿填写真实人员、组织或事件资料。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired result and privacy considerations / 期望结果及隐私考虑
+    validations:
+      required: true
