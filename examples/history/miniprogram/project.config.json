@@ -1,0 +1,6 @@
+{
+  "projectname": "RescueKit-History",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "setting": { "es6": true, "urlCheck": true, "minified": true }
+}

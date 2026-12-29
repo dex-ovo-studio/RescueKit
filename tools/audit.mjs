@@ -111,7 +111,7 @@ if (existsSync(".git")) {
     scan(file, read(file));
   }
 } else console.log("No .git directory; history and index checks skipped.");
-for (const folder of ["dist/website", "dist/miniprogram"])
+for (const folder of ["dist/website", "dist/miniprogram", "dist/history"])
   if (existsSync(folder)) directory(folder);
 if (existsSync("dist/runtime.json"))
   scan("runtime.json", read("dist/runtime.json"), true);

@@ -26,5 +26,8 @@ jobs:
       - run: pnpm run test:brand
         env:
           BROWSER_PATH: /usr/bin/google-chrome
+      - run: pnpm run test:history
+        env:
+          BROWSER_PATH: /usr/bin/google-chrome
       - run: pnpm run audit
       - run: git diff --check

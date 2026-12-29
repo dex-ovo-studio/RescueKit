@@ -2,6 +2,8 @@
 
 RescueKit brings together two early, private volunteer coordination prototypes. It starts a new history. The website adapts the first 0.1.0-alpha React layout, hero, form primitives, two-column recruitment flow and the pinned build toolchain. The native Mini Program adapts an early public-service archive with a wordmark, story carousel, notice strip and event rows. That archive carries no independently verifiable Mini Program commit ID. Its website reference must not be attributed to the client.
 
+The [offline examples](../examples/history/README.md) preserve the early recruitment screen and public Mini Program home as a separate source import. The page controls open local sample content. No archived API, deployment or original Git data is needed.
+
 The maintainer keeps the source paths, content hashes and rights checklist outside the public tree. No original commit objects, personnel records, deployments, emblems or team photographs are included. The API, storage and review policy are new. The template handles expressions of interest. It does not coordinate emergency responses.
 
 The sample organization and events are fictional. The two landscape illustrations were generated for this project with OpenAI image generation. They do not document real incidents. The shield was drawn for this repository. The project uses system fonts. The bundled client notices are in [THIRD_PARTY_NOTICES.txt](../THIRD_PARTY_NOTICES.txt).

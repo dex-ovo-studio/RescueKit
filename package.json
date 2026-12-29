@@ -10,6 +10,8 @@
     "build": "node tools/build.mjs && node --test tests/*.test.mjs",
     "build:web": "node tools/build.mjs web",
     "build:mini": "node tools/build.mjs mini",
+    "build:history": "node examples/history/build.mjs",
+    "test:history": "tsc -p examples/history && node examples/history/build.mjs && node examples/history/check.mjs",
     "start": "node server/main.ts",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",

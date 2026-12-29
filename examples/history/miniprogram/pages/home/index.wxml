@@ -1,0 +1,40 @@
+<view class="shell home">
+  <view class="mast row">
+    <image class="crest" src="/assets/mark.png" mode="aspectFit"/>
+    <view class="wordmark flex"><text class="org-name">{{model.name}}</text><text class="org-en">{{model.english}}</text></view>
+  </view>
+  <view class="columns">
+    <view class="lead-column">
+      <view class="hero">
+        <swiper circular="{{true}}" current="{{slide}}" duration="360" bindchange="slideChange" class="slider">
+          <swiper-item wx:for="{{model.stories}}" wx:key="id">
+            <button class="hero-hit" data-view="story" data-key="{{item.id}}" bindtap="open">
+              <image class="cover" mode="aspectFill" src="/assets/{{item.image}}"/>
+              <view class="shade"></view>
+              <view class="hero-copy"><text class="kicker">{{item.tag}}</text><text class="headline">{{item.title}}</text></view>
+            </button>
+          </swiper-item>
+        </swiper>
+        <view class="indicators"><view wx:for="{{model.stories}}" wx:key="id" class="dot {{slide===index?'current':''}}"></view></view>
+      </view>
+      <button class="notice row" data-view="message" data-key="{{model.latest.id}}" bindtap="open">
+        <text class="notice-label">通知</text><text class="single flex">{{model.latest.title}}</text><text>›</text>
+      </button>
+    </view>
+    <view class="side-column">
+      <view class="sheet tools-home">
+        <view class="section row"><text class="section-title">常用服务</text></view>
+        <view class="grid">
+          <button wx:for="{{model.quick}}" wx:key="id" class="tool" data-view="{{item.id}}" bindtap="open">
+            <text>{{item.title}}</text>
+          </button>
+        </view>
+      </view>
+      <view class="sheet">
+        <view class="section row"><text class="section-title">近期活动</text></view>
+        <include src="../../parts/events.wxml"/>
+      </view>
+    </view>
+  </view>
+  <text class="footnote">RescueKit · 本机演示，不受理紧急求助</text>
+</view>

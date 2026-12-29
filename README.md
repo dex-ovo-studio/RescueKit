@@ -14,7 +14,7 @@ Use fictional data in the demo. This project does not handle emergency calls or 
 
 ## Where it came from
 
-The project adapts early public-facing interfaces from a separately operated volunteer-service system. Its original deployment, identities, integrations and operating procedures remain private. The new API and storage work independently. No prior users, usage numbers or endorsements are attributed to RescueKit. [Source notes](docs/ORIGINS.md)
+The project adapts early public-facing interfaces from a separately operated volunteer-service system. Its original deployment, identities, integrations and operating procedures remain private. The new API and storage work independently. No prior users, usage numbers or endorsements are attributed to RescueKit. [Source notes](docs/ORIGINS.md) · [Run the two sanitized early layouts offline](examples/history/README.md)
 
 ## What you can run
 
