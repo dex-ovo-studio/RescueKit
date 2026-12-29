@@ -56,9 +56,11 @@ Run `node --test tests/mini-navigation.test.mjs` after a build. From the persona
 
 Run `node --test tests/mini-forms.test.mjs` after building. Check the blank form, an invalid address, failed local reads, an uncertain submission and a late response. A lost response may follow a successful write. Check with the organization before returning to the form. There is no automatic resend or server cancellation.
 
-Save a connected receipt before leaving the page. If it arrives while the page is hidden, return to that page and tap to reveal it. Closing the page discards an unseen receipt. A status lookup only uses the receipt typed or pasted for this request. Hiding a result clears the view and ignores late replies.
+Run `node --test tests/mini-leave.test.mjs` after a build. Check the native warning separately in a test copy. Try a blank page, one field, two fields cleared, a selected direction and a saved local exercise. Leave warnings depend on host support and cannot recover an abandoned draft or prevent the operating system from closing the app.
 
-空表提交时逐项查看纠错提示。若提交结果未确认，先向组织核实，确认未提交后再返回填写。回执只在申请成功后展示一次，切到后台时才收到的回执需回原页点按查看。关闭页面会丢弃未查看的回执。在线查询的“隐藏结果”只清理本次显示，不能撤销申请。发版前请使用合成响应演练以上步骤。
+Save a connected receipt before leaving the page. If you switched away during a pending request, return to that page and tap to reveal the receipt. This applies even if you return before the reply arrives. Closing the page discards an unseen receipt. A status lookup only uses the receipt typed or pasted for this request. Hiding a result clears the view and ignores late replies.
+
+空表提交时逐项查看纠错提示。若提交结果未确认，先向组织核实，确认未提交后再返回填写。填写时在支持的微信环境中尝试启用离开提醒，旧环境会在页内说明未保存内容的处理方式。没有持久草稿。回执只在申请成功后展示一次，若提交途中切到后台，即使先返回再收到回复，也需在原页点按查看。关闭页面会丢弃未查看的回执。在线查询的“隐藏结果”只清理本次显示，不能撤销申请。发版前请使用合成响应演练以上步骤。
 
 ## HTTP contract
 

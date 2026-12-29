@@ -235,6 +235,7 @@ try {
     await drawPage("apply", form);
     assert.equal(form.data.choice, 0);
     assert.equal(form.data.consent, false);
+    assert.match(await p.locator(".leave-hint").innerText(), /离开本页/);
     assert.equal(
       await p.getByText("请重新核对资料并勾选同意。", { exact: true }).count(),
       1,
@@ -257,39 +258,48 @@ try {
       await drawPage("apply", form);
       await submit();
       assert.equal(await p.locator(".receipt").count(), 1);
-      const calls = [];
-      const delayed = session(named, (q) => calls.push(q)).load("apply");
-      delayed.choose({ detail: { value: "0" } });
-      const pending = delayed.submit({
-        detail: {
-          value: {
-            nickname: "小河",
-            email: "sample@example.org",
-            consent: ["yes"],
+      for (const returnsFirst of [false, true]) {
+        const calls = [];
+        const delayed = session(named, (q) => calls.push(q)).load("apply");
+        delayed.choose({ detail: { value: "0" } });
+        const pending = delayed.submit({
+          detail: {
+            value: {
+              nickname: "小河",
+              email: "sample@example.org",
+              consent: ["yes"],
+            },
           },
-        },
-      });
-      delayed.onHide();
-      calls[0].success({
-        statusCode: 200,
-        data: { receipt, state: "pending" },
-      });
-      await pending;
-      delayed.onShow();
-      await drawPage("apply", delayed);
-      assert.equal(await p.locator(".receipt").count(), 0);
-      assert.equal(await p.locator("[data-view=me]").count(), 0);
-      await trigger(delayed, "[bindtap=reveal]", "bindtap");
-      await drawPage("apply", delayed);
-      assert.equal(await p.locator(".receipt").count(), 1);
-      delayed.onHide();
-      await drawPage("apply", delayed);
-      assert.equal(await p.locator(".receipt").count(), 0);
+        });
+        await drawPage("apply", delayed);
+        assert.match(await p.locator(".leave-hint").innerText(), /核对申请结果/);
+        assert.equal(await p.locator(".receipt").count(), 0);
+        delayed.onHide();
+        if (returnsFirst) delayed.onShow();
+        calls[0].success({
+          statusCode: 200,
+          data: { receipt, state: "pending" },
+        });
+        await pending;
+        if (!returnsFirst) delayed.onShow();
+        await drawPage("apply", delayed);
+        assert.equal(await p.locator(".receipt").count(), 0);
+        assert.equal(await p.locator("[data-view=me]").count(), 0);
+        assert.equal(calls.length, 1);
+        assert.equal(await p.locator(".leave-hint").count(), 0);
+        await trigger(delayed, "[bindtap=reveal]", "bindtap");
+        await drawPage("apply", delayed);
+        assert.equal(await p.locator(".receipt").count(), 1);
+        delayed.onHide();
+        await drawPage("apply", delayed);
+        assert.equal(await p.locator(".receipt").count(), 0);
+      }
       form.onHide();
       form.onShow();
       await drawPage("apply", form);
     }
     assert.equal(await p.locator(".receipt").count(), 0);
+    assert.equal(await p.locator(".leave-hint").count(), 0);
     assert.equal(await p.locator("[data-view=me]").count(), 1);
 
     const nextButton = await p

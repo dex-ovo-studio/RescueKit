@@ -13,6 +13,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.7
+
+- A supported WeChat host can warn before the visitor leaves unfinished work. An inline note explains unsaved changes when the API is unavailable. The form keeps no persistent draft.
+- Returning to a connected submission after switching away now requires one tap to view the receipt, regardless of when the reply arrives. [Report](docs/mini/rc.7.md)
+
 ## Mini 0.2.0-rc.6
 
 - Download a self-contained guide to 21 states of the four Mini Program pages. It uses the fictional sample and accepts no personal input. [Open the guide](docs/mini/README.md)

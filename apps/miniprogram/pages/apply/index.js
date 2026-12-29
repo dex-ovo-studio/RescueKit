@@ -10,6 +10,84 @@ const {
 
 const agreed = (value) => Array.isArray(value) && value.includes("yes");
 const locked = ({ busy, uncertain, result }) => busy || uncertain || !!result;
+const editable = (page) =>
+  cfg.features.apply && !page.away && !page.unloaded && !locked(page.data);
+const hasWork = (page) =>
+  page.hasNickname ||
+  page.hasEmail ||
+  page.data.choice >= 0 ||
+  page.data.consent;
+
+// Do not mirror either text field in page data or storage. A host warning
+// belongs to the visible page that requested it. Ignore older callbacks.
+function syncLeave(page, refresh = false) {
+  if (!cfg.features.apply || page.away || page.unloaded) return;
+  const d = page.data;
+  const message =
+    connected && (d.busy || d.uncertain || d.waitingReceipt)
+      ? "离开前请核对申请结果，及时保存回执。"
+      : !d.result && hasWork(page)
+        ? "离开本页会清空未提交的内容。"
+        : "";
+  const previous = page.warning;
+  if (
+    previous?.message === message &&
+    (!refresh || (!message && !previous.armed))
+  )
+    return;
+  const hint = (text) => {
+    if (page.data.leaveHint !== text) page.setData({ leaveHint: text });
+  };
+  page.warning = null;
+  hint("");
+  if (!message) {
+    if (previous?.armed) {
+      // Retry a rejected cleanup on the next visit to this same page, never
+      // from a callback that might arrive after a different edit or page.
+      const clearing = (page.warning = {
+        message: "",
+        armed: false,
+        pending: true,
+      });
+      const failed = () => {
+        if (page.warning !== clearing || page.unloaded) return;
+        clearing.armed = true;
+        clearing.pending = false;
+      };
+      const success = () => {
+        if (page.warning === clearing && !page.unloaded)
+          clearing.pending = false;
+      };
+      try {
+        wx.disableAlertBeforeUnload({ success, fail: failed });
+      } catch {
+        failed();
+      }
+    }
+    return;
+  }
+  const guard = (page.warning = { message, armed: false });
+  const fallback = () => {
+    if (page.warning !== guard || page.away || page.unloaded) return;
+    // A failed refresh does not revoke a previous registration.
+    guard.armed = !!(previous?.armed || previous?.pending);
+    hint(message);
+  };
+  try {
+    if (
+      typeof wx.enableAlertBeforeUnload !== "function" ||
+      typeof wx.disableAlertBeforeUnload !== "function" ||
+      (typeof wx.canIUse === "function" &&
+        (!wx.canIUse("enableAlertBeforeUnload") ||
+          !wx.canIUse("disableAlertBeforeUnload")))
+    )
+      return fallback();
+    guard.armed = true;
+    wx.enableAlertBeforeUnload({ message, fail: fallback });
+  } catch {
+    fallback();
+  }
+}
 
 const screen = {
   data: {
@@ -25,6 +103,7 @@ const screen = {
     busy: false,
     result: null,
     waitingReceipt: false,
+    leaveHint: "",
     reconfirm: false,
     notice: connected
       ? cfg.privacy
@@ -36,14 +115,17 @@ const screen = {
   },
   onShow() {
     this.backgrounded = false;
+    syncLeave(this, true);
   },
   onHide() {
     this.backgrounded = true;
+    if (this.data.busy && connected) this.interrupted = true;
     if (!this.data.result) {
       // Never reapply an earlier checkbox event on return.
-      if (this.data.consent || this.data.busy) {
+      this.revoked = true;
+      if (hasWork(this) || this.data.busy) {
         this.setData({ consent: false, reconfirm: true, focus: "" });
-      }
+      } else if (this.data.focus) this.setData({ focus: "" });
       return;
     }
     if (connected) this.setData({ result: { state: this.data.result.state } });
@@ -51,6 +133,7 @@ const screen = {
   },
   onUnload() {
     this.unloaded = true;
+    this.warning = null;
     this.unseen = null;
   },
   reveal() {
@@ -58,17 +141,26 @@ const screen = {
     const result = this.unseen;
     this.unseen = null;
     this.setData({ result, waitingReceipt: false });
+    syncLeave(this);
   },
   next() {
+    if (!editable(this)) return;
     this.setData({ focus: "email" });
   },
   blur(e) {
+    if (!editable(this)) return;
     if (this.data.focus === e.currentTarget.id) this.setData({ focus: "" });
   },
   // Keep free text in the native inputs, including during a retry.
   edit(e) {
+    if (!editable(this)) return;
     const field = e.currentTarget.id;
     const value = e.detail.value;
+    if (typeof value !== "string") return;
+    if (field === "nickname") this.hasNickname = !!value;
+    else if (field === "email") this.hasEmail = !!value;
+    else return;
+    syncLeave(this);
     this.review(field, field === "email" ? value.trim() : value);
   },
   review(field, value) {
@@ -80,7 +172,7 @@ const screen = {
     this.setData({ errors });
   },
   choose(e) {
-    if (locked(this.data)) return;
+    if (!editable(this)) return;
     const value = e.detail.value;
     if (
       typeof value !== "number" &&
@@ -91,19 +183,23 @@ const screen = {
     if (!Number.isInteger(choice) || !cfg.directions[choice]) return;
     this.setData({ choice });
     this.review("direction", cfg.directions[choice]);
+    syncLeave(this);
   },
   agree(e) {
-    if (this.away || locked(this.data)) return;
+    if (!editable(this)) return;
     const consent = agreed(e.detail.value);
     this.revoked = !consent;
     this.setData({ consent, reconfirm: !consent && this.data.reconfirm });
     this.review("consent", consent);
+    syncLeave(this);
   },
   resume() {
-    if (this.data.uncertain) this.setData({ uncertain: false, issue: "" });
+    if (this.away || !this.data.uncertain) return;
+    this.setData({ uncertain: false, issue: "" });
+    syncLeave(this);
   },
   async submit(e) {
-    if (this.away || !cfg.features.apply || locked(this.data)) return;
+    if (!editable(this)) return;
     const v = e.detail.value;
     const fields = {
       nickname: v.nickname,
@@ -111,19 +207,25 @@ const screen = {
       direction: cfg.directions[this.data.choice],
       consent: !this.revoked && !this.data.reconfirm && agreed(v.consent),
     };
+    this.hasNickname = !!fields.nickname;
+    this.hasEmail = !!v.email;
     const errors = applicationErrors(fields);
     if (Object.keys(errors).length) {
       const focus = errors.nickname ? "nickname" : errors.email ? "email" : "";
       this.setData({ errors, focus, issue: "" });
+      syncLeave(this);
       return;
     }
+    this.interrupted = false;
     this.setData({ busy: true, errors: {}, issue: "", focus: "" });
+    syncLeave(this);
     try {
       const response = await apply(fields);
       if (this.unloaded) return;
-      // A request can finish after the user switches away. Keep an unseen receipt
-      // out of the hidden view. Only the same page can reveal it, once, on tap.
-      if (connected && this.backgrounded) {
+      this.hasNickname = this.hasEmail = false;
+      // A return before the reply must behave like a return after the reply.
+      // Keep the unseen receipt outside the view until the visitor asks for it.
+      if (connected && this.interrupted) {
         this.unseen = response;
         this.setData({
           result: { state: response.state },
@@ -141,6 +243,8 @@ const screen = {
         reconfirm: !!err.uncertain || this.data.reconfirm,
       });
       if (!connected) wx.showToast({ title: err.message, icon: "none" });
+    } finally {
+      syncLeave(this);
     }
   },
 };
