@@ -1,37 +1,14 @@
 // Optional integration check. Run with the official WCC / WCSC on PATH.
-import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { join } from "node:path";
 import { readFileSync as read, mkdirSync } from "node:fs";
 import { setImmediate as settle } from "node:timers/promises";
-import vm from "node:vm";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { compileMini } from "./mini-compiled.mjs";
 import { checkDisplay } from "./mini-display.mjs";
 import { session } from "./mini-runtime.mjs";
-const root = "dist/miniprogram",
-  dir = process.env.WX_COMPILER_DIR || "";
-const pages = JSON.parse(read(root + "/app.json")).pages;
-const command = (cmd, args) =>
-  execFileSync(
-    join(dir, cmd + (process.platform === "win32" ? ".exe" : "")),
-    args,
-    { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 },
-  );
-const ctx = { console, window: {} };
-vm.runInNewContext(
-  command("wcc", [
-    ...pages.map((f) => "./" + f + ".wxml"),
-    "./parts/events.wxml",
-  ]),
-  ctx,
-);
-// WCC checks arrays against its own realm. Passing host arrays loses picker options.
-const parse = vm.runInContext("JSON.parse", ctx);
-const css = (f) =>
-  command("wcsc", ["./" + f + ".wxss"]).replaceAll("%%HERESUFFIX%%", "");
-const common = css("app");
-const compiled = new Map(pages.map((p) => [p, css(p)]));
+const root = "dist/miniprogram";
+const { common, compiled, draw } = compileMini();
 const source = session();
 const widths = [280, 320, 375, 430, 768, 1024, 390];
 const browser = await chromium.launch({
@@ -59,8 +36,7 @@ try {
   }
   async function drawPage(name, controller, capture = false) {
     const base = "pages/" + name + "/index";
-    const draw = ctx.$gwx("./" + base + ".wxml");
-    const tree = draw(parse(JSON.stringify(controller.data)));
+    const tree = draw(base, controller.data);
     assert.equal(tree.tag, "wx-page");
     function checkBindings(node) {
       if (!node.tag) return;
