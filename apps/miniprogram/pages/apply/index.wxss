@@ -1,16 +1,51 @@
-label {
+.application form { display: block; }
+.field { margin-top: 16px; }
+.field input, .field .pick { margin: 6px 0 0; }
+.field .pick {
+  display: flex;
+  gap: 12px;
+  padding-block: 10px;
+  line-height: 1.5;
+}
+.pick .arrow { transform: rotate(135deg); margin-bottom: 4px; }
+.field .invalid { border-color: var(--accent); }
+.error {
   display: block;
+  margin-top: 4px;
+  font-size: 14px;
   font-weight: 600;
+  color: var(--accent);
+}
+.privacy {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .agree {
   display: flex;
+  gap: 6px;
   align-items: center;
-  margin: 15px 0;
-  font-size: 14px;
-  font-weight: 400;
+  min-height: 48px;
+  margin-top: 4px;
+  font-size: 15px;
 }
+.agree checkbox { flex: none; }
+.issue { margin-top: 12px; }
+.application .primary, .application .secondary { margin-top: 12px; }
+.selection {
+  margin: 20px 0;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  gap: 16px;
+}
+.selection .muted { flex: none; }
+.selection .line-title { text-align: right; }
 .receipt {
   display: block;
   word-break: break-all;
-  margin-bottom: 20px;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  background: var(--field);
+  font: 16px/1.6 monospace;
 }

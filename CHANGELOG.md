@@ -1,5 +1,11 @@
 # Changelog
 
+## Mini 0.2.0-rc.2
+
+- The form shows individual corrections and keeps an uncertain submission locked until the volunteer checks with the organization and explicitly returns to editing.
+- Local record removal now asks for confirmation. Connected results can be hidden without removing local records. A receipt arriving in the background needs a separate tap to reveal.
+- [Reproduction and verification](docs/mini/rc.2.md)
+
 ## Mini 0.2.0-rc.1
 
 - A returning volunteer can reach status lookup directly from home or a detail page. The offline build labels this action as a device record. Intake controls follow the shared feature flag.
