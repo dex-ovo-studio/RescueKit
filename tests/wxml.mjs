@@ -1,7 +1,9 @@
 // Optional integration check. Run with the official WCC / WCSC on PATH.
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { readFileSync as read, mkdirSync } from "node:fs";
+import { setImmediate as settle } from "node:timers/promises";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -23,6 +25,8 @@ vm.runInNewContext(
   ]),
   ctx,
 );
+// WCC checks arrays against its own realm. Passing host arrays loses picker options.
+const parse = vm.runInContext("JSON.parse", ctx);
 const css = (f) =>
   command("wcsc", ["./" + f + ".wxss"]).replaceAll("%%HERESUFFIX%%", "");
 const common = css("app");
@@ -46,12 +50,30 @@ try {
     slide = 0,
     client = source,
   ) {
-    const base = "pages/" + name + "/index";
     const controller = client.load(name, opts);
     if (slide) controller.slideChange({ detail: { current: slide } });
+    await settle();
+    await drawPage(name, controller, capture);
+    return controller;
+  }
+  async function drawPage(name, controller, capture = false) {
+    const base = "pages/" + name + "/index";
     const draw = ctx.$gwx("./" + base + ".wxml");
-    const tree = draw(JSON.parse(JSON.stringify(controller.data)));
+    const tree = draw(parse(JSON.stringify(controller.data)));
     assert.equal(tree.tag, "wx-page");
+    function checkBindings(node) {
+      if (!node.tag) return;
+      for (const [key, value] of Object.entries(node.attr || {}))
+        if (key.startsWith("bind"))
+          assert.equal(typeof controller[value], "function", base + " " + key);
+      if (node.tag === "wx-picker" && name === "apply")
+        assert.deepEqual(
+          Array.from(node.attr.range),
+          controller.data.cfg.directions,
+        );
+      for (const child of node.children || []) checkBindings(child);
+    }
+    checkBindings(tree);
     const assets = {};
     for (const file of ["mark.png", "ridge.jpg", "training.jpg"])
       assets["/assets/" + file] =
@@ -72,12 +94,27 @@ try {
           const el = document.createElement(node.tag);
           for (const [k, v] of Object.entries(node.attr || {}))
             if (
-              ["class", "mode", "data-key", "data-view", "bindtap"].includes(k)
+              k.startsWith("bind") ||
+              [
+                "class",
+                "mode",
+                "data-key",
+                "data-view",
+                "name",
+                "formType",
+                "confirmType",
+                "password",
+              ].includes(k)
             )
               el.setAttribute(k, v);
           if (node.tag === "wx-image")
             el.style.backgroundImage = "url(" + assets[node.attr.src] + ")";
-          if (node.tag === "wx-input") el.textContent = node.attr.placeholder;
+          if (node.tag === "wx-input") {
+            const placeholder = document.createElement("span");
+            placeholder.className = node.attr.placeholderClass || "";
+            placeholder.textContent = node.attr.placeholder;
+            el.append(placeholder);
+          }
           const children =
             node.tag === "wx-swiper"
               ? [node.children[node.attr.current]]
@@ -97,14 +134,16 @@ try {
         ),
         base + " overflow at " + width,
       );
-      const small = await p.locator("wx-button").evaluateAll((items) =>
-        items
-          .filter((el) => {
-            const box = el.getBoundingClientRect();
-            return box.height < 43.95 || box.width < 43.95;
-          })
-          .map((el) => el.className),
-      );
+      const small = await p
+        .locator("wx-button, wx-input, wx-picker, .agree")
+        .evaluateAll((items) =>
+          items
+            .filter((el) => {
+              const box = el.getBoundingClientRect();
+              return box.height < 43.95 || box.width < 43.95;
+            })
+            .map((el) => el.className),
+        );
       assert.deepEqual(small, [], base + " small control at " + width);
     }
     if (capture && process.env.CAPTURE === "1") {
@@ -114,7 +153,13 @@ try {
         quality: 92,
       });
     }
-    return controller;
+  }
+  async function trigger(page, selector, binding, value) {
+    const method = await p
+      .locator(selector)
+      .getAttribute(binding, { timeout: 2000 });
+    assert.equal(typeof page[method], "function");
+    await page[method]({ detail: { value } });
   }
   const home = await render("home", {}, true);
   await p.getByText(cfg.name, { exact: true }).waitFor();
@@ -147,6 +192,8 @@ try {
     const named = {
       miniOrigin: online ? "https://example.org" : "",
       name: "溪谷志愿服务与自然教育协作社",
+      directions: ["社区科普".repeat(10)],
+      demo: true,
       nav: { ...cfg.nav, apply: "报名志愿服务", status: "查看申请结果" },
       features: {
         ...cfg.features,
@@ -158,7 +205,18 @@ try {
       news: [],
       events: [],
     };
-    const client = session(named);
+    const receipt = randomBytes(24).toString("hex");
+    let first = true;
+    const client = session(named, (request) => {
+      if (first) {
+        first = false;
+        return request.fail({});
+      }
+      const data = request.url.endsWith("/apply")
+        ? { receipt, state: "pending" }
+        : { state: "accepted", direction: named.directions[0] };
+      request.success({ statusCode: 200, data });
+    });
     const caption = online ? named.nav.status : "本机记录";
     for (const [name, options] of [
       ["home", {}],
@@ -177,12 +235,75 @@ try {
         assert.equal(client.nav.at(-1), "/pages/" + route + "/index");
       }
     }
+    const form = await render("apply", {}, false, 0, client);
+    const nickname = "wx-input[name=nickname]";
+    assert.equal(await p.locator(nickname).getAttribute("confirmType"), "next");
+    await trigger(form, nickname, "bindconfirm");
+    assert.equal(form.data.focus, "email");
+    await trigger(form, "wx-form", "bindsubmit", {});
+    await drawPage("apply", form);
+    assert.equal(await p.locator(".error").count(), 4);
+    await trigger(form, "wx-picker", "bindchange", "0");
+    const submit = async () => {
+      assert.equal(await p.locator("[formType=submit]").count(), 1);
+      await trigger(form, "wx-checkbox-group", "bindchange", ["yes"]);
+      await trigger(form, "wx-form", "bindsubmit", {
+        nickname: "小河",
+        email: "sample@example.org",
+        consent: ["yes"],
+      });
+      await drawPage("apply", form);
+    };
+    await submit();
+    if (online) {
+      assert.equal(await p.locator("[formType=submit]").count(), 0);
+      assert.match(await p.locator(".error").innerText(), /核实/);
+      await trigger(form, ".secondary", "bindtap");
+      await drawPage("apply", form);
+      await submit();
+      assert.equal(await p.locator(".receipt").count(), 1);
+      form.onHide();
+      await drawPage("apply", form);
+    }
+    assert.equal(await p.locator(".receipt").count(), 0);
+    assert.equal(await p.locator("[data-view=me]").count(), 1);
+
+    const me = await render("me", {}, false, 0, client);
+    if (online) {
+      const input = "wx-input[name=receipt]";
+      assert.equal(await p.locator(input).getAttribute("password"), "true");
+      assert.equal(
+        await p.locator(input).getAttribute("confirmType"),
+        "search",
+      );
+      await trigger(me, "wx-form", "bindsubmit", { receipt: "" });
+      await drawPage("me", me);
+      assert.equal(await p.locator(".error").count(), 1);
+      assert.equal(await p.locator("[data-view=apply]").count(), 0);
+      await trigger(me, input, "bindconfirm", receipt);
+    }
+    await drawPage("me", me);
+    assert.equal(
+      await p.locator(".selection .line-title").innerText(),
+      named.directions[0],
+    );
+    await trigger(me, ".secondary", "bindtap");
+    await drawPage("me", me);
+    if (online) {
+      assert.equal(await p.locator("wx-input[name=receipt]").count(), 1);
+    } else {
+      await trigger(me, ".confirm .primary", "bindtap");
+      await drawPage("me", me);
+      assert.equal(await p.locator("[data-view=apply]").count(), 1);
+    }
+    assert.equal(await p.locator(".selection").count(), 0);
     named.features.apply = false;
     const disabled = session(named);
-    for (const name of ["home", "detail", "me"]) {
+    for (const name of ["home", "detail", "me", "apply"]) {
       await render(name, { view: "about" }, false, 0, disabled);
       assert.equal(await p.locator("[data-view=apply]").count(), 0);
       assert.equal(await p.getByText(caption, { exact: true }).count(), 0);
+      assert.equal(await p.locator("wx-form").count(), 0);
     }
     await render("home", {}, false, 0, disabled);
     assert.equal(await p.locator(".profile[data-view=me]").count(), 1);
@@ -190,7 +311,7 @@ try {
   await render("apply", {}, true);
   await render("me");
   console.log(
-    "WCC + WCSC, 4 views × 7 widths, alternate labels, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
+    "WCC + WCSC, 4 views × 7 widths, alternate labels, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
   );
 } finally {
   await browser.close();

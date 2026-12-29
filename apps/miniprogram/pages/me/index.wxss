@@ -1,9 +1,31 @@
-.summary {
-  padding: 18px;
-  background: #f4f6f9;
-  border-radius: 10px;
-  margin: 18px 0 0;
+.records form { display: block; }
+.records label { margin-top: 20px; }
+.records input { margin: 6px 0 0; }
+.records .invalid { border-color: var(--accent); }
+.error {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
 }
-.link {
-  padding: 12px 0 0;
+.records .primary, .records .secondary { margin-top: 16px; }
+.records .link { width: 100%; gap: 12px; margin-top: 12px; }
+.records .link .arrow { color: inherit; }
+.state {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  margin: 12px 0;
 }
+.selection {
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  gap: 16px;
+}
+.selection .muted { flex: none; }
+.selection .line-title { text-align: right; }
+.confirm { margin-top: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.actions button { flex: 1 1 100px; margin-top: 0; }
+.contact { display: block; margin-top: 4px; color: var(--muted); }

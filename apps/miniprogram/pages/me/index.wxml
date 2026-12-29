@@ -1,19 +1,59 @@
-<view class="shell detail">
- <view class="sheet card">
-  <text class="title">{{cfg.nav.me}}</text>
-  <text wx:if="{{cfg.features.apply}}" class="muted small">{{connected?'使用回执查询，无需个人账号':'本机体验 · 仅保存最近一次选择'}}</text>
-  <view wx:if="{{cfg.features.apply}}">
-   <form wx:if="{{connected}}" bindsubmit="lookup">
-    <input name="receipt" maxlength="48" placeholder="输入申请回执"/>
-    <button class="primary" form-type="submit" disabled="{{busy}}">{{cfg.nav.status}}</button>
-   </form>
-   <view wx:if="{{item}}" class="summary">
-    <text class="line-title">{{item.direction}}</text><text class="small">{{states[item.state]}}</text>
-    <button class="link" bindtap="clear">{{connected?'隐藏结果':'清除本机记录'}}</button>
-   </view>
-   <button wx:else class="link" data-view="apply" bindtap="open">{{cfg.nav.apply}}　›</button>
+<view class="shell detail records">
+  <view wx:if="{{cfg.features.apply}}" class="sheet card">
+    <text class="title">{{connected?'申请进度':'本机记录'}}</text>
+    <form wx:if="{{connected && visible && !item}}" bindsubmit="lookup">
+      <text class="tip">无需账号。请使用提交申请时保存的回执。</text>
+      <label class="line-title" for="receipt">申请回执</label>
+      <input id="receipt" name="receipt" maxlength="128" password="{{true}}" placeholder="粘贴 48 位回执"
+             confirm-type="search" cursor-spacing="56" placeholder-class="muted" disabled="{{busy}}" bindconfirm="lookup" bindinput="edit"
+             class="{{issue?'invalid':''}}" aria-label="申请回执，请粘贴 48 位回执"/>
+      <text wx:if="{{issue}}" class="error" aria-role="alert">{{issue}}</text>
+      <button class="primary" form-type="submit" disabled="{{busy}}" loading="{{busy}}">
+        {{busy?'正在查询':cfg.nav.status}}
+      </button>
+      <button wx:if="{{!busy && !issue}}" class="link row" data-view="apply" bindtap="open">
+        <text>{{cfg.nav.apply}}</text>
+        <view class="arrow" aria-hidden="true"></view>
+      </button>
+    </form>
+    <view wx:elif="{{item}}" class="result">
+      <text class="state">{{states[item.state]}}</text>
+      <view class="row selection">
+        <text class="muted">服务方向</text>
+        <text class="line-title">{{item.direction}}</text>
+      </view>
+      <button wx:if="{{connected}}" class="secondary" bindtap="clear">隐藏结果</button>
+    </view>
+    <block wx:elif="{{!connected}}">
+      <text wx:if="{{busy}}" class="tip">正在读取本机记录</text>
+      <block wx:elif="{{!issue}}">
+        <text class="tip">{{cleared?'本机记录已清除。':'还没有本机记录。保存演示申请后，可在这里查看最近一次选择的服务方向。'}}</text>
+        <button class="primary" data-view="apply" bindtap="open">{{cfg.nav.apply}}</button>
+      </block>
+    </block>
+
+    <view wx:if="{{!connected && (item || issue)}}">
+      <text wx:if="{{issue}}" class="error" aria-role="alert">{{issue}}</text>
+      <view wx:if="{{confirming}}" class="confirm">
+        <text class="tip">确定清除这条本机记录吗？清除后无法恢复。</text>
+        <view class="actions">
+          <button class="secondary" bindtap="cancelClear">保留记录</button>
+          <button class="primary" bindtap="clear">{{item && issue?'重试清除':'确认清除'}}</button>
+        </view>
+      </view>
+      <block wx:else>
+        <button wx:if="{{!item}}" class="primary" bindtap="lookup">重新读取</button>
+        <button class="secondary" bindtap="confirmClear">清除本机记录</button>
+      </block>
+    </view>
   </view>
- </view>
- <view wx:if="{{cfg.features.contact}}" class="sheet card"><text class="line-title">{{cfg.nav.contact}}</text><text user-select="{{true}}">{{cfg.contact}}</text></view>
- <text class="footnote">本平台不受理紧急求助</text>
+  <view wx:else class="sheet card">
+    <text class="title">{{cfg.nav.me}}</text>
+    <text class="tip">申请暂未开放</text>
+  </view>
+  <view wx:if="{{cfg.features.contact}}" class="sheet card">
+    <text class="line-title">{{cfg.nav.contact}}</text>
+    <text class="contact" user-select="{{true}}">{{cfg.contact}}</text>
+  </view>
+  <text class="footnote">本平台不受理紧急求助</text>
 </view>

@@ -1,22 +1,76 @@
-<view class="shell detail">
- <view wx:if="{{!cfg.features.apply}}" class="sheet card">申请已关闭</view>
- <view wx:elif="{{result}}" class="sheet card">
-  <text class="title">{{connected?'已提交申请':'已在本机保存'}}</text>
-  <text class="paragraph">{{connected?'请妥善保存回执。持有者可查进度，离开后不再显示。':'本机演示不会发送申请。'}}</text>
-  <text wx:if="{{result.receipt}}" class="receipt" user-select="{{true}}">{{result.receipt}}</text>
-  <button class="primary" data-view="me" bindtap="open">{{cfg.nav.me}}</button>
- </view>
- <form wx:else bindsubmit="submit">
-  <view class="sheet card">
-   <text class="title">{{cfg.nav.apply}}</text>
-   <text class="paragraph">{{connected?cfg.recruit:'选择感兴趣的志愿方向，体验申请流程。资料不会提交到组织后台。'}}</text>
-   <label>昵称<input name="nickname" maxlength="32" placeholder="{{demo?'虚构昵称':'你的称呼'}}"/></label>
-   <label>联系邮箱<input name="email" maxlength="120" placeholder="{{demo?'volunteer@example.org':'用于接收联系'}}"/></label>
-   <text class="line-title">服务方向</text>
-   <picker range="{{cfg.directions}}" bindchange="choose"><view class="pick">{{choice===-1?'请选择':cfg.directions[choice]}}　⌄</view></picker>
-   <text class="tip">{{notice}}</text>
-   <checkbox-group name="consent"><label class="agree"><checkbox value="yes"/>已阅读并同意说明</label></checkbox-group>
-   <button class="primary" form-type="submit" disabled="{{busy}}">{{connected?'提交申请':'保存演示申请'}}</button>
+<view class="shell detail application">
+  <view wx:if="{{!cfg.features.apply}}" class="sheet card">
+    <text class="title">申请暂未开放</text>
+    <text class="tip" wx:if="{{cfg.features.contact}}" user-select="{{true}}">{{cfg.contact}}</text>
   </view>
- </form>
+
+  <view wx:elif="{{result}}" class="sheet card">
+    <text class="title">{{connected?'申请已提交':'已保存本机记录'}}</text>
+    <view class="selection row">
+      <text class="muted">服务方向</text>
+      <text class="line-title">{{cfg.directions[choice]}}</text>
+    </view>
+    <block wx:if="{{result.receipt}}">
+      <text class="line-title">申请回执</text>
+      <text class="receipt" user-select="{{true}}">{{result.receipt}}</text>
+      <text class="tip">长按选中并妥善保存。离开本页后回执将隐藏，持有回执的人都能查询进度。</text>
+    </block>
+    <text wx:elif="{{connected}}" class="tip">回执已隐藏。查询进度时请使用已保存的回执。</text>
+    <text wx:else class="tip">演示申请未发送。你可以查看或清除这条记录。</text>
+    <button class="primary" data-view="me" bindtap="open">{{connected?cfg.nav.status:'查看本机记录'}}</button>
+  </view>
+
+  <form wx:else bindsubmit="submit" class="sheet card">
+    <text class="title">{{cfg.nav.apply}}</text>
+    <text class="tip">{{connected?cfg.recruit:'本机演示，不会向组织发送申请。'}}</text>
+
+    <view class="field">
+      <label class="line-title" for="nickname">昵称</label>
+      <input id="nickname" name="nickname" maxlength="32" placeholder="{{demo?'请填写虚构昵称':'怎么称呼你'}}"
+             confirm-type="next" confirm-hold="{{true}}" cursor-spacing="56" focus="{{focus==='nickname'}}" placeholder-class="muted"
+             bindconfirm="next" bindblur="blur" bindinput="edit" disabled="{{busy || uncertain}}"
+             class="{{errors.nickname?'invalid':''}}" aria-label="昵称，{{errors.nickname || '限 32 个字符'}}"/>
+      <text wx:if="{{errors.nickname}}" class="error" aria-role="alert">{{errors.nickname}}</text>
+    </view>
+    <view class="field">
+      <label class="line-title" for="email">联系邮箱</label>
+      <input id="email" name="email" maxlength="120" placeholder="{{demo?'volunteer@example.org':'请输入邮箱地址'}}"
+             confirm-type="done" cursor-spacing="56" focus="{{focus==='email'}}" placeholder-class="muted"
+             bindblur="blur" bindinput="edit" disabled="{{busy || uncertain}}"
+             class="{{errors.email?'invalid':''}}" aria-label="联系邮箱，{{errors.email || (demo?'请使用 example.org 邮箱':'必填')}}"/>
+      <text wx:if="{{errors.email}}" class="error" aria-role="alert">{{errors.email}}</text>
+    </view>
+    <view class="field">
+      <text class="line-title">服务方向</text>
+      <picker range="{{cfg.directions}}" value="{{choice===-1?0:choice}}" bindchange="choose"
+              disabled="{{busy || uncertain}}" aria-label="服务方向，{{choice===-1?'请选择':cfg.directions[choice]}}">
+        <view class="pick row {{errors.direction?'invalid':''}}">
+          <text class="{{choice===-1?'muted':''}}">{{choice===-1?'请选择':cfg.directions[choice]}}</text>
+          <view class="arrow" aria-hidden="true"></view>
+        </view>
+      </picker>
+      <text wx:if="{{errors.direction}}" class="error" aria-role="alert">{{errors.direction}}</text>
+    </view>
+
+    <view class="privacy">
+      <text class="line-title">资料使用说明</text>
+      <text class="tip">{{notice}}</text>
+      <checkbox-group name="consent" bindchange="agree">
+        <label class="agree">
+          <checkbox value="yes" color="{{cfg.color}}" checked="{{consent}}" disabled="{{busy || uncertain}}" aria-label="我已阅读并同意以上说明"/>
+          <text>我已阅读并同意以上说明</text>
+        </label>
+      </checkbox-group>
+      <text wx:if="{{errors.consent}}" class="error" aria-role="alert">{{errors.consent}}</text>
+    </view>
+    <text wx:if="{{issue}}" class="error issue" aria-role="alert">{{issue}}</text>
+    <block wx:if="{{uncertain}}">
+      <text wx:if="{{cfg.features.contact}}" class="tip" user-select="{{true}}">{{cfg.contact}}</text>
+      <button class="secondary" bindtap="resume">已核实未提交，返回填写</button>
+    </block>
+    <button wx:else class="primary" form-type="submit" disabled="{{busy}}" loading="{{busy}}">
+      {{busy?(connected?'正在提交':'正在保存'):(connected?'提交申请':'保存演示申请')}}
+    </button>
+  </form>
+  <text class="footnote">本平台不受理紧急求助</text>
 </view>
