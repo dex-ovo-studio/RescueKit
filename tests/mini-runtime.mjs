@@ -47,5 +47,5 @@ export function session(overrides = {}, request) {
     current.onShow?.();
     return current;
   }
-  return { service, load, nav, alerts, storage };
+  return { service, load, nav, alerts, storage, wx };
 }

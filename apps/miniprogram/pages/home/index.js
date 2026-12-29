@@ -1,4 +1,4 @@
-const { cfg, connected, demo, open } = require("../../service");
+const { withDisplay, cfg, connected, demo, open } = require("../../service");
 const { nav: n, features: f } = cfg;
 
 // Keep the display key separate from the configured route ID.
@@ -32,7 +32,7 @@ const shortcuts = [
   .filter(([id]) => id === "me" || f[id])
   .map(([id, title]) => ({ id, title }));
 
-Page({
+const screen = {
   data: {
     cfg: { name: cfg.name, english: cfg.english, nav: n, features: f },
     connected,
@@ -57,4 +57,5 @@ Page({
   nextStory() {
     this.setData({ slide: (this.data.slide + 1) % stories.length });
   },
-});
+};
+Page(withDisplay(screen));

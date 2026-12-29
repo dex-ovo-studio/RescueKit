@@ -1,4 +1,4 @@
-const { cfg, open, connected, demo } = require("../../service");
+const { withDisplay, cfg, open, connected, demo } = require("../../service");
 const pageSize = 10;
 
 // Match only public material. Never send a query to the API or use it in a route.
@@ -34,7 +34,7 @@ function detail(row, activity) {
   };
 }
 
-Page({
+const screen = {
   data: {
     cfg: { nav: cfg.nav, features: cfg.features },
     connected,
@@ -101,7 +101,9 @@ Page({
     const visible = rows.slice(0, limit);
     const entries = activity
       ? { events: visible.map(({ detail, ...row }) => row) }
-      : { items: visible.map(({ id, title, date }) => ({ id, title, date })) };
+      : {
+          items: visible.map(({ id, title, date }) => ({ id, title, date })),
+        };
     this.setData({
       ...entries,
       query,
@@ -123,4 +125,5 @@ Page({
       this.data.items.length + this.data.events.length + pageSize,
     );
   },
-});
+};
+Page(withDisplay(screen));

@@ -1,4 +1,5 @@
 const {
+  withDisplay,
   cfg,
   connected,
   demo,
@@ -10,7 +11,7 @@ const {
 const agreed = (value) => Array.isArray(value) && value.includes("yes");
 const locked = ({ busy, uncertain, result }) => busy || uncertain || !!result;
 
-Page({
+const screen = {
   data: {
     cfg,
     connected,
@@ -133,4 +134,5 @@ Page({
       if (!connected) wx.showToast({ title: err.message, icon: "none" });
     }
   },
-});
+};
+Page(withDisplay(screen));

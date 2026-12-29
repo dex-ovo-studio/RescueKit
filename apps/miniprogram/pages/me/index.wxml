@@ -1,4 +1,4 @@
-<view class="shell detail records">
+<view class="shell detail records {{typeScale}}">
   <view wx:if="{{cfg.features.apply}}" class="sheet card">
     <text class="title">{{connected?'申请进度':'本机记录'}}</text>
     <form wx:if="{{connected && visible && !item}}" bindsubmit="lookup">

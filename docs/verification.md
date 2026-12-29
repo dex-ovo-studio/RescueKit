@@ -30,6 +30,12 @@ For a separate native check, use a visitor copy with `miniOrigin` empty and `dem
 
 构建后运行 `node --test tests/mini-storage.test.mjs` 可模拟本机读写和清除失败。另在独立游客工程中用虚构资料保存一次申请。在「我的」中选择清除，先取消一次确认记录仍在，再确认清除并退出。重新进入时，确认记录没有恢复。若清除失败，应保留记录并提示重试。请分别记录模拟器和真机的版本与实际结果，未验证的环境保留待测状态。
 
+## Display checks / 显示检查
+
+After a build, run `node --test tests/mini-appearance.test.mjs` for the generated themes, foreground contrast and text-size fallback. With the official compilers installed, `pnpm run test:wxml` also exercises light and dark appearances, three text sizes, simulated safe insets, keyboard focus and form errors. These checks use Chromium controls. In WeChat, repeat the test with a device in portrait and landscape. Change text size, return to the page and check your selection before submitting.
+
+离线模板检查覆盖明暗两种显示、三档字号、横竖屏和模拟安全区。请另在微信内检查系统导航栏、输入法、复选框、横屏旋转以及从设置返回后的文字尺寸。不能据此认定已通过真机验收。
+
 ## Recovery and receipts / 纠错与回执
 
 Run `node --test tests/mini-forms.test.mjs` after building. Check the blank form, an invalid address, failed local reads, an uncertain submission and a late response. A lost response may follow a successful write. Check with the organization before returning to the form. There is no automatic resend or server cancellation.

@@ -1,4 +1,5 @@
 const {
+  withDisplay,
   cfg,
   connected,
   demo,
@@ -8,7 +9,7 @@ const {
   open,
 } = require("../../service");
 
-Page({
+const screen = {
   data: {
     cfg,
     connected,
@@ -97,4 +98,5 @@ Page({
       cleared: !connected,
     });
   },
-});
+};
+Page(withDisplay(screen));

@@ -1,5 +1,10 @@
 # Changelog
 
+## Mini 0.2.0-rc.4
+
+- The Mini Program follows system appearance and rechecks the host text-size setting on return. Primary buttons keep the selected brand fill with a readable foreground. Inline accents are adjusted for contrast.
+- Added compiled checks for landscape safe areas, larger text, focus and dark form fields. [Report](docs/mini/rc.4.md)
+
 ## Mini 0.2.0-rc.3
 
 - The home page previews up to three activities. Open the full agenda or notice list to search locally and browse more entries without losing your place on return.

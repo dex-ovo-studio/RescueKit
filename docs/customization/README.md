@@ -35,6 +35,12 @@ The website hero reads `nav.apply` and `nav.status` for its two buttons. With `f
 
 官网首页主图上的两个按钮分别使用 `nav.apply` 和 `nav.status`。例如，将这两项改成「报名志愿服务」和「查看申请结果」，重新构建后，点击按钮应分别进入申请表和回执查询页。关闭 `features.apply` 会同时隐藏这两个按钮。
 
+### Mini Program display / 小程序显示
+
+The native builder keeps the configured primary fill, chooses dark or light button text, and derives a readable inline accent for each theme. The example theme does not need more configuration fields. Check your own artwork and the website separately, especially if you choose a very light brand color. The generated `theme.json` controls navigation colors and must stay with the Mini Program.
+
+小程序使用系统深浅色和文字大小。大字模式会调整日期、按钮和活动列表。重新换色后请检查小程序与网站各自的实际效果，尤其是图片上方文字和原生复选框。小程序的颜色调整只适用于该端，官网仍需保证白色按钮文字清楚。请保留生成的 `theme.json`。
+
 The Mini Program keeps the first three configured events on the home page. Open the full list to search by name, date, time, place, status or description. For notices, search by title, date or text. Separate multiple terms with spaces. Results preserve the configuration order and appear ten at a time. Queries stay on the list page. Closing the page discards them. Use two digits for the configured month and day.
 
 小程序首页展示配置顺序中的前三项活动。点击“全部活动”可按活动名、日期、时间、地点、状态或正文查找。公告支持标题、日期和正文检索。用空格分开关键词，例如“01/16 读图”。列表每次显示十条。打开详情再返回时保留本次检索，退出列表后清除。建议月份与日期都填写两位数字。
