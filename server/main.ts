@@ -1,11 +1,19 @@
-import { createServer, type IncomingMessage } from "node:http";
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 import { readFileSync, mkdirSync } from "node:fs";
+import { lstat, open } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
-type Config = typeof import("../configs/brand.json");
+type Config = typeof import("../configs/brand.json") & {
+  heroVideo?: { wide: string; portrait?: string };
+};
 type Options = {
   cfg: Config;
   dbPath: string;
@@ -65,6 +73,65 @@ const assets: Record<string, string> = {
   "/THIRD_PARTY_NOTICES.txt": "text/plain; charset=utf-8",
   "/app.js.LEGAL.txt": "text/plain; charset=utf-8",
 };
+
+function byteRange(header: string, size: number) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(header);
+  if (!match || (!match[1] && !match[2])) return;
+  const start = match[1]
+    ? Number(match[1])
+    : Math.max(0, size - Number(match[2]));
+  const end =
+    match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (start <= end) return { start, end };
+}
+
+async function serveVideo(
+  req: IncomingMessage,
+  res: ServerResponse,
+  path: string,
+  mime: string,
+) {
+  const file = "dist/website" + path;
+  const info = await lstat(file).catch(() => null);
+  if (!info?.isFile()) reject(404, "未找到资源");
+  const handle = await open(file, "r").catch(() => reject(404, "未找到资源"));
+  try {
+    const { size, dev, ino } = await handle.stat();
+    if (dev !== info.dev || ino !== info.ino) reject(404, "未找到资源");
+    // Range applies only to GET. HEAD describes the complete resource.
+    const header = req.method === "GET" ? req.headers.range : undefined;
+    const range =
+      header === undefined
+        ? { start: 0, end: size - 1 }
+        : byteRange(header, size);
+    res.setHeader("Content-Type", mime);
+    res.setHeader("Accept-Ranges", "bytes");
+    if (!range) {
+      res.statusCode = 416;
+      res.setHeader("Content-Range", "bytes */" + size);
+      res.setHeader("Content-Length", 0);
+      res.end();
+      return;
+    }
+    const { start, end } = range;
+    if (header !== undefined) {
+      res.statusCode = 206;
+      res.setHeader("Content-Range", "bytes " + start + "-" + end + "/" + size);
+    }
+    res.setHeader("Content-Length", end - start + 1);
+    if (req.method === "HEAD" || !size) {
+      res.end();
+      return;
+    }
+    await pipeline(
+      handle.createReadStream({ start, end, autoClose: false }),
+      res,
+    );
+  } finally {
+    await handle.close();
+  }
+}
+
 export function createApp({
   cfg,
   dbPath,
@@ -81,6 +148,13 @@ export function createApp({
     (!origin?.startsWith("https://") || !adminKey || !cfg.features.admin)
   )
     throw Error("Live mode requires HTTPS origin, admin feature and admin key");
+  const videos = new Map<string, string>();
+  for (const variant of ["wide", "portrait"] as const) {
+    const source = cfg.heroVideo?.[variant];
+    const ext =
+      typeof source === "string" && /^[\w-]+\.(mp4|webm)$/.exec(source)?.[1];
+    if (ext) videos.set("/intro-" + variant + "." + ext, "video/" + ext);
+  }
   const db = new DatabaseSync(dbPath);
   db.exec(
     "CREATE TABLE IF NOT EXISTS requests (id INTEGER PRIMARY KEY, digest BLOB UNIQUE NOT NULL, nickname TEXT NOT NULL, email TEXT NOT NULL, direction TEXT NOT NULL, created INTEGER NOT NULL, state TEXT NOT NULL DEFAULT 'pending') STRICT",
@@ -188,6 +262,11 @@ export function createApp({
       )
         reject(403, "请使用本机地址");
       const path = url.split("?")[0];
+      const video = videos.get(path);
+      if (video && (req.method === "GET" || req.method === "HEAD")) {
+        await serveVideo(req, res, path, video);
+        return;
+      }
       if (req.method === "GET" && Object.hasOwn(assets, path)) {
         const file = path === "/" ? "/index.html" : path;
         let data;
@@ -205,6 +284,10 @@ export function createApp({
       const data = await dispatch(req, path.slice(cfg.apiPath.length + 1));
       res.end(JSON.stringify(data));
     } catch (err) {
+      if (res.destroyed || res.headersSent) {
+        res.destroy();
+        return;
+      }
       const known = err instanceof RequestError;
       res.statusCode = known ? err.status : 500;
       res.end(

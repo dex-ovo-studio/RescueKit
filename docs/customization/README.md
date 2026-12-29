@@ -9,6 +9,7 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 | `name`, `english`, `motto`, `region` | Display name, Latin wordmark, slogan and service area / 名称、副标题、口号与服务区域 |
 | `color` | Six-digit CSS hex color / 六位十六进制主色，需保证白字对比度 |
 | `logo`, `hero`, `teamImage` | Filenames under `configs/media/`. Square PNG and two JPGs. Use letters, digits, hyphens or underscores. / 方形标志、宽幅主图、横版介绍图 |
+| `heroVideo` | Optional local website clips. See below. / 可选官网横竖版短片，见下文 |
 | `intro`, `recruit`, `privacy` | Introduction, application guidance and consent notice / 组织介绍、申请指引、资料用途与同意说明 |
 | `contact` | Public contact email / 对外邮箱 |
 | `directions` | Unique nonempty role names up to 40 characters / 可申请方向 |
@@ -18,6 +19,25 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 | `events` | Unique `id`, `month`, `day`, `time`, `name`, `place`, `status`, `detail` strings / 活动按配置顺序显示 |
 | `apiPath`, `miniOrigin` | Same-origin API prefix, e.g. `/api`, and optional bare HTTPS origin for WeChat / 官网同源前缀与小程序服务域名 |
 | `demo` | Default true restricts email to example.org. Offline Mini Program always uses demo validation. / 演示开关无法代替上线审查 |
+
+## Optional website video / 官网可选短片
+
+Keep `hero` as the still image. For an optional silent loop, place your approved files under `configs/media/` and add this top-level member to `configs/brand.json`.
+
+保留 `hero` 静态主图。需要背景视频时，将有权公开的短片放在 `configs/media/`，在品牌配置的顶层增加以下字段。
+
+```json
+"heroVideo": { "wide": "coast.mp4", "portrait": "coast-tall.webm" }
+```
+
+- Use a short, silent MP4 or WebM, at most 12 MiB per file. Remove private metadata and clear the rights to all footage. Keep the same filename rules as images. The filenames are public. The optional portrait crop is used on portrait screens up to 720 CSS pixels wide.
+- Run `pnpm run build:web`. Serve the whole website export or restart the bundled service with the matching build. The browser requests only the relevant clip. It uses the still image if playback fails, reduced motion is enabled or the browser reports data saving. Visitors can play or pause the film. All important text and links stay outside the video.
+- Remove the entire `heroVideo` member and rebuild to return to stills. Replace the previous export as a unit, removing any retired film from the host. The Mini Program receives neither the files nor the setting.
+- The public demo has no film. Leave clips out of Git. The repository audit deliberately flags unreviewed video binaries in custom builds. Run the public checks against the demo configuration, and review your site's media separately before distributing it.
+
+每个文件不超过 12 MiB，使用无声 MP4 或 WebM，文件名只用英文字母、数字、下划线和连字符，扩展名小写。文件名公开可见。请先清除私密元数据，确认画面可公开。`portrait` 可省略，适用于宽度不超过 720 CSS 像素的竖屏。
+
+运行 `pnpm run build:web` 后，静态站替换整个导出目录，使用配套服务时同时重启。浏览器只请求当前画幅。减少动态效果、浏览器标记省流量或视频播放失败时保留主图，可手动播放。移除整个 `heroVideo` 字段并重新构建即可恢复纯图片，记得移除服务器的旧片。小程序不包含此字段或短片。公开仓使用无视频样例，审计会标记自定义构建中的视频文件，需另行检查素材再分发。
 
 ## Visitor shortcuts / 访客常用入口
 

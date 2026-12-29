@@ -14,7 +14,7 @@
     "test:history": "tsc -p examples/history && node examples/history/build.mjs && node examples/history/check.mjs",
     "start": "node server/main.ts",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/hero-browser.mjs",
     "audit": "node tools/audit.mjs",
     "demo": "node tools/demo.mjs",
     "test:wxml": "node tests/wxml.mjs",

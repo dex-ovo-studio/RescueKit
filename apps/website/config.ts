@@ -6,7 +6,8 @@ type Activity = Record<
   "id" | "day" | "month" | "time" | "name" | "place" | "status" | "detail",
   string
 >;
-type Brand = Omit<typeof brand, "news" | "events"> & {
+type Brand = Omit<typeof brand, "news" | "events" | "heroVideo"> & {
+  heroVideo?: { wide: string; portrait?: string };
   news: Notice[];
   events: Activity[];
 };

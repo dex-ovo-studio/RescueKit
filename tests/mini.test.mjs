@@ -5,7 +5,7 @@ import { once } from "node:events";
 import { readFileSync as read } from "node:fs";
 import { config } from "../tools/config.mjs";
 import { createApp } from "../server/main.ts";
-import { session } from "./mini-runtime.mjs";
+import { mobileBrand, session } from "./mini-runtime.mjs";
 const cfg = config();
 const defaults = {
   demo: true,
@@ -38,10 +38,8 @@ test("build matches shared brand; each registered page has markup, logic and sty
     "touristappid",
   );
   assert.match(read(root + "app.wxss", "utf8"), new RegExp(cfg.color, "i"));
-  assert.deepEqual(
-    JSON.parse(read(root + "brand.js", "utf8").split(" = ")[1]),
-    cfg,
-  );
+  const { heroVideo, ...mobile } = cfg;
+  assert.deepEqual(mobileBrand(), mobile);
 });
 test("home → detail, offline application, personal record and local clearing", async () => {
   const { load, service, alerts, nav, storage } = session(defaults);

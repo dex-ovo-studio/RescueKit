@@ -22,10 +22,22 @@ function words(o, keys) {
       fail(k);
 }
 export function validate(c) {
+  const withVideo = !!c && Object.hasOwn(c, "heroVideo");
   shape(
     c,
-    "name english motto region color logo hero teamImage contact intro recruit directions nav features apiPath miniOrigin demo privacy news events",
+    "name english motto region color logo hero teamImage contact intro recruit directions nav features apiPath miniOrigin demo privacy news events" +
+      (withVideo ? " heroVideo" : ""),
   );
+  if (withVideo) {
+    const clips = c.heroVideo;
+    shape(
+      clips,
+      clips && Object.hasOwn(clips, "portrait") ? "wide portrait" : "wide",
+    );
+    for (const name of Object.values(clips))
+      if (typeof name !== "string" || !/^[\w-]+\.(mp4|webm)$/.test(name))
+        fail("heroVideo");
+  }
   words(c, "name english motto region contact intro recruit privacy");
   shape(c.nav, "home about news events apply status contact me");
   words(c.nav, "home about news events apply status contact me");

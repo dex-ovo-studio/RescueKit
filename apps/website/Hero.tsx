@@ -1,8 +1,10 @@
 import { ArrowRight, ClipboardList, MapPin } from "lucide-react";
 import cfg from "./config.ts";
+import { BackgroundFilm } from "./BackgroundFilm.tsx";
 export function Hero() {
   return (
     <section className="hero">
+      {cfg.heroVideo && <BackgroundFilm clips={cfg.heroVideo} />}
       <div className="wrap">
         <div className="eyebrow gold">
           <i /> {cfg.english}

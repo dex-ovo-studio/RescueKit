@@ -19,6 +19,8 @@ test-results/
 *.tar*
 *.bundle
 project.private.config.json
+configs/media/*.mp4
+configs/media/*.webm
 .DS_Store
 Thumbs.db
 .vscode/
