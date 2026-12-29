@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
+  CalendarDays,
   ChevronRight,
   Mail,
+  Megaphone,
   Menu,
   X,
   CheckCircle2,
@@ -52,7 +54,14 @@ function Header({ page }: { page: string }) {
     );
     return () => controller.abort();
   }, [menu]);
-  const links = ["home", "about", "news", "events", "contact"] as const;
+  const links = [
+    "home",
+    "about",
+    "news",
+    "events",
+    "contact",
+    "status",
+  ] as const;
   return (
     <>
       <a
@@ -104,12 +113,13 @@ function Header({ page }: { page: string }) {
             onClick={() => setMenu(false)}
           >
             {links
-              .filter((x) => x === "home" || f[x])
+              .filter((x) => x === "home" || f[x === "status" ? "apply" : x])
               .map((x) => (
                 <a
                   className="link"
                   key={x}
                   href={"#" + x}
+                  onClick={x === "status" ? revisit : undefined}
                   aria-current={page === x ? "page" : undefined}
                 >
                   {n[x]}
@@ -119,6 +129,7 @@ function Header({ page }: { page: string }) {
               <a
                 className="cta"
                 href="#apply"
+                onClick={revisit}
                 aria-current={page === "apply" ? "page" : undefined}
               >
                 {n.apply} <ArrowRight size={16} />
@@ -141,10 +152,74 @@ function Title({ eyebrow, title }: { eyebrow: string; title: string }) {
     </>
   );
 }
+function showDestination(id: string, changed = false) {
+  const target = document.getElementById(id);
+  if (target instanceof HTMLDetailsElement) {
+    target.open = true;
+    target.querySelector("summary")?.focus({ preventScroll: true });
+  }
+  if (target) target.scrollIntoView();
+  else {
+    if (changed && f.apply && (id === "status" || id === "apply"))
+      document.getElementById("main-content")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+function revisit(e: React.MouseEvent<HTMLAnchorElement>) {
+  // Reopening the same link emits no hashchange. Preserve native modified clicks.
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (location.hash !== e.currentTarget.hash) return;
+  e.preventDefault();
+  showDestination(location.hash.slice(1), true);
+}
+
+function Headlines() {
+  const news = f.news && cfg.news[0];
+  const event = f.events && cfg.events[0];
+  if (!news && !event) return null;
+  return (
+    <section className="headlines" aria-label="首页速览">
+      <div className="wrap">
+        {[
+          news && {
+            id: "news/" + news.id,
+            label: n.news,
+            icon: Megaphone,
+            title: news.title,
+            date: news.date,
+          },
+          event && {
+            id: "events/" + event.id,
+            label: n.events,
+            icon: CalendarDays,
+            title: event.name,
+            date: event.month + " 月 " + event.day + " 日",
+          },
+        ].map(
+          (item) =>
+            item && (
+              <a href={"#" + item.id} key={item.id} onClick={revisit}>
+                <strong>
+                  <item.icon size={18} aria-hidden />
+                  {item.label}
+                </strong>
+                <span>{item.title}</span>
+                <small>{item.date}</small>
+                <ChevronRight size={18} aria-hidden />
+              </a>
+            ),
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Home() {
   return (
     <main id="main-content" tabIndex={-1}>
       <Hero />
+      <Headlines />
       {f.about && (
         <section id="about" className="wrap block cols about">
           <div>
@@ -173,7 +248,7 @@ function Home() {
               <div id="news">
                 <Title eyebrow="NOTICES" title={n.news} />
                 {cfg.news.map((x) => (
-                  <details key={x.id}>
+                  <details key={x.id} id={"news/" + x.id}>
                     <summary>
                       <span>
                         <small>{x.date}</small>
@@ -191,7 +266,7 @@ function Home() {
               <div id="events">
                 <Title eyebrow="CALENDAR" title={n.events} />
                 {cfg.events.map((x) => (
-                  <details key={x.id}>
+                  <details key={x.id} id={"events/" + x.id}>
                     <summary>
                       <div className="date">
                         <b>{x.day}</b>
@@ -371,6 +446,7 @@ function Status() {
 function App() {
   const route = () => location.hash.slice(1) || "home";
   const [page, go] = useState(route);
+  const previous = useRef(page);
   useEffect(() => {
     const change = () => go(route());
     window.addEventListener("hashchange", change);
@@ -378,13 +454,12 @@ function App() {
   }, []);
   useEffect(() => {
     document.title = cfg.name;
-    const el = document.getElementById(page);
-    if (el) el.scrollIntoView();
-    else window.scrollTo(0, 0);
+    showDestination(page, page !== previous.current);
+    previous.current = page;
   }, [page]);
   return (
     <>
-      <Header page={page} />
+      <Header page={page.replace(/^(news|events)\/[\w-]+$/, "$1")} />
       {f.apply && page === "apply" ? (
         <Apply />
       ) : f.apply && page === "status" ? (

@@ -60,14 +60,18 @@ header {
 }
 header .wrap {
   padding: 14px 0;
+  gap: 16px;
 }
 nav {
   gap: clamp(4px, 1.3vw, 22px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 nav .link {
   font-weight: 550;
   color: #243747;
   position: relative;
+  transition-property: color, background-color;
 }
 nav .link[aria-current],
 .link:hover {
@@ -124,6 +128,49 @@ nav .link[aria-current]:after {
 }
 .glass {
   background: #0b2c4380;
+}
+.headlines {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.headlines .wrap {
+  display: flex;
+  column-gap: 6vw;
+}
+.headlines a,
+.headlines strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.headlines a {
+  flex: 1;
+  min-width: 0;
+  min-height: 66px;
+  padding: 10px 0;
+  gap: 14px;
+  font-weight: 550;
+}
+.headlines span {
+  flex: 1;
+  color: #132d44;
+}
+.headlines a:is(:hover, :focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.headlines small {
+  color: #43576a;
+}
+.headlines svg {
+  flex: none;
+}
+.headlines strong,
+.headlines small {
+  max-width: 30%;
+}
+details {
+  scroll-margin-top: 16px;
 }
 .block {
   padding: 64px 0;
@@ -283,6 +330,17 @@ main:focus-visible {
   outline: 3px solid #ec991b;
   outline-offset: 3px;
 }
+@media (min-width: 901px) and (max-width: 1080px) {
+  nav {
+    gap: 5px;
+  }
+  nav .link {
+    padding-inline: 5px;
+  }
+  nav .cta {
+    padding-inline: 14px;
+  }
+}
 @media (max-width: 900px) {
   .mobile {
     display: flex;
@@ -301,6 +359,7 @@ main:focus-visible {
     width: 100%;
     padding: 20px;
     display: grid;
+    justify-content: stretch;
     background: white;
     box-shadow: 0 20px 32px #0a1f3426;
   }
@@ -309,6 +368,17 @@ main:focus-visible {
   }
   nav .link[aria-current]:after {
     display: none;
+  }
+  .headlines .wrap {
+    display: block;
+  }
+  .headlines a {
+    min-height: 52px;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .headlines a + a {
+    border-top: 1px solid var(--line);
   }
   .cols,
   .desk {
@@ -377,6 +447,9 @@ main:focus-visible {
     min-height: 47px;
   }
   .caption {
+    display: none;
+  }
+  .headlines small {
     display: none;
   }
   .block {

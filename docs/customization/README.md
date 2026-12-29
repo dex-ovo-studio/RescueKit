@@ -19,6 +19,16 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 | `apiPath`, `miniOrigin` | Same-origin API prefix, e.g. `/api`, and optional bare HTTPS origin for WeChat / 官网同源前缀与小程序服务域名 |
 | `demo` | Default true restricts email to example.org. Offline Mini Program always uses demo validation. / 演示开关无法代替上线审查 |
 
+## Visitor shortcuts / 访客常用入口
+
+The first item in each enabled, nonempty feed appears just below the website hero. Put the item you want to feature first. The labels come from `nav.news` and `nav.events`. Keep each item’s `id` stable when editing or reordering entries. Links such as `#news/orientation` and `#events/map` open the matching detail and focus its summary, even after a reload. The two feeds may reuse an ID.
+
+官网主图下方展示公告、活动各自的第一条，栏目名称读取 `nav.news` 和 `nav.events`。把要展示的内容排到首位即可。关闭栏目或清空列表后，相应入口自动隐藏。调整标题、顺序时保留条目 `id`，已分享的链接仍能展开原文并定位到标题。两栏可使用相同的 `id`。
+
+The desktop navigation and mobile menu also use `nav.status` for receipt lookup. Turning off `features.apply` removes both menu entries.
+
+桌面导航和手机菜单也可直接进入回执查询，名称读取 `nav.status`。关闭 `features.apply` 会同时隐藏菜单中的申请和查询入口。
+
 The website hero reads `nav.apply` and `nav.status` for its two buttons. With `features.apply` off, both buttons are hidden. Keep the labels short and distinct. Test the two destinations after changing them.
 
 官网首页主图上的两个按钮分别使用 `nav.apply` 和 `nav.status`。例如，将这两项改成「报名志愿服务」和「查看申请结果」，重新构建后，点击按钮应分别进入申请表和回执查询页。关闭 `features.apply` 会同时隐藏这两个按钮。

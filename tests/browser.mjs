@@ -94,7 +94,7 @@ try {
     ),
     cfg.color,
   );
-  for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const width of [320, 390, 768, 900, 901, 1024, 1440]) {
     await p.setViewportSize({ width, height: width < 500 ? 844 : 900 });
     await check();
     if (width === 390) {
@@ -159,6 +159,81 @@ try {
   await p.waitForFunction(() => !document.querySelector("nav.open"));
   await p.setViewportSize({ width: 390, height: 844 });
   await nav.waitFor({ state: "hidden" });
+
+  const lookup = nav.locator('[href="#status"]');
+  if (cfg.features.apply) {
+    for (const width of [320, 901]) {
+      await p.setViewportSize({ width, height: 740 });
+      if (width === 320) await menu.click();
+      assert.equal(await lookup.innerText(), cfg.nav.status);
+      await lookup.press("Enter");
+      await p.locator("[name=receipt]").waitFor();
+      if (width === 320) await nav.waitFor({ state: "hidden" });
+      assert.equal(await lookup.getAttribute("aria-current"), "page");
+      assert.ok(await focused("main"));
+      await press("Tab");
+      assert.ok(await focused("[name=receipt]"));
+      await p.locator("[name=receipt]").fill("demo");
+      if (width === 320) await menu.click();
+      await lookup.press("Enter");
+      assert.ok(await focused("main"));
+      assert.equal(await p.locator("[name=receipt]").inputValue(), "demo");
+      await visit("home");
+      await hero.waitFor();
+    }
+  } else {
+    assert.equal(await lookup.count(), 0);
+    await visit("status");
+    await hero.waitFor();
+    assert.equal(await p.locator("form").count(), 0);
+  }
+
+  // A shared item link must work on a fresh load and after collapsing the item.
+  for (const section of ["news", "events"]) {
+    const first = cfg.features[section] && cfg[section][0];
+    const link = p.locator(`.headlines a[href^="#${section}/"]`);
+    assert.equal(await link.count(), first ? 1 : 0);
+    if (!first) continue;
+    const id = section + "/" + first.id;
+    const article = p.locator(`details[id="${id}"]`);
+    const opened = async () => {
+      await article.locator("p").waitFor();
+      assert.equal(new URL(p.url()).hash, "#" + id);
+      assert.ok(await focused(`details[id="${id}"] summary`));
+      assert.equal(
+        await nav.locator("[aria-current]").innerText(),
+        cfg.nav[section],
+      );
+      await check();
+    };
+    assert.equal(await link.locator("strong").innerText(), cfg.nav[section]);
+    assert.equal(
+      await link.locator("span").innerText(),
+      first.title ?? first.name,
+    );
+    await p.setViewportSize({ width: 320, height: 740 });
+    await link.press("Enter");
+    await opened();
+    await press("Enter");
+    await article.locator("p").waitFor({ state: "hidden" });
+    await link.click();
+    await opened();
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.reload();
+    await opened();
+    // Older shared links must not start opening the new first item after a reorder.
+    const next = cfg[section][1];
+    if (next) {
+      await visit(section + "/" + next.id);
+      await p
+        .locator(`details[id="${section}/${next.id}"][open] summary:focus`)
+        .waitFor();
+    }
+    await p.goto("about:blank");
+    await p.goto(root);
+    await hero.waitFor();
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
 
   const skip = async (route, next) => {
     await p.goto("about:blank");
@@ -282,7 +357,7 @@ try {
   console.log(
     "Browser OK:",
     b.version(),
-    "5 responsive home widths;",
+    "7 responsive home widths;",
     cfg.features.apply ? "application enabled;" : "information-only;",
     "no external requests",
   );
