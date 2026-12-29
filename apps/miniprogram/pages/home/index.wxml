@@ -41,17 +41,22 @@
         <button class="primary" data-view="apply" bindtap="open">{{cfg.nav.apply}}</button>
         <button class="secondary" data-view="me" bindtap="open">{{connected?cfg.nav.status:'本机记录'}}</button>
       </view>
-      <button wx:if="{{cfg.features.news && cfg.news.length}}" class="notice row"
-              data-view="news" data-key="{{cfg.news[0].id}}" bindtap="open">
+      <button wx:if="{{featured}}" class="notice row"
+              data-view="news" data-key="{{featured.id}}" bindtap="open">
         <text class="notice-label">{{cfg.nav.news}}</text>
-        <text class="single flex">{{cfg.news[0].title}}</text>
+        <text class="single flex">{{featured.title}}</text>
         <view class="arrow" aria-hidden="true"></view>
       </button>
     </view>
 
     <view class="side-column">
       <view wx:if="{{cfg.features.events}}" class="agenda">
-        <view class="section"><text class="section-title">近期{{cfg.nav.events}}</text></view>
+        <view class="section">
+          <text class="section-title">近期{{cfg.nav.events}}</text>
+          <button wx:if="{{events.length}}" class="browse-all" data-view="event" bindtap="open">
+            全部{{cfg.nav.events}}<view class="arrow" aria-hidden="true"></view>
+          </button>
+        </view>
         <include src="../../parts/events.wxml"/>
       </view>
       <view class="more-links" wx:if="{{shortcuts.length>1}}">

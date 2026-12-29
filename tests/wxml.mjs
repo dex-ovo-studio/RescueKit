@@ -336,10 +336,73 @@ try {
     await render("home", {}, false, 0, disabled);
     assert.equal(await p.locator(".profile[data-view=me]").count(), 1);
   }
+  const events = Array.from({ length: 15 }, (_, i) => ({
+    id: "open-" + i,
+    name: "志愿服务体验日 " + i,
+    day: "12",
+    month: "03",
+    time: "14:00",
+    place: i === 14 ? "湖畔公园" : "志愿服务中心",
+    detail: "请穿运动鞋",
+    status: "开放日",
+  }));
+  const featured = session({
+    events,
+    news: events.map((x, i) => ({
+      id: x.id,
+      title: x.name,
+      date: "2027-03-12",
+      detail: i === 14 ? "湖畔公园" : "服务中心",
+    })),
+    features: { events: true, news: true, about: true, apply: true },
+  });
+  const cover = await render("home", {}, false, 0, featured);
+  assert.equal(await p.locator(".event").count(), 3);
+  const all = await p
+    .locator(".browse-all")
+    .evaluate((el) => ({
+      dataset: { ...el.dataset },
+      bind: el.getAttribute("bindtap"),
+    }));
+  cover[all.bind]({ currentTarget: { dataset: all.dataset } });
+  assert.equal(featured.nav.at(-1), "/pages/detail/index?view=event&id=");
+  for (const [view, selector] of [
+    ["event", ".event"],
+    ["news", ".line"],
+  ]) {
+    const list = await render("detail", { view, id: "" }, false, 0, featured);
+    assert.equal(await p.locator(selector).count(), 10);
+    await trigger(list, "[bindtap=next]", "bindtap");
+    await drawPage("detail", list);
+    assert.equal(await p.locator(selector).count(), 15);
+    await trigger(list, "wx-input", "bindinput", "湖畔");
+    await drawPage("detail", list);
+    assert.equal(await p.locator(selector).count(), 1);
+    const row = await p
+      .locator(selector)
+      .evaluate((el) => ({
+        dataset: { ...el.dataset },
+        bind: el.getAttribute("bindtap"),
+      }));
+    list[row.bind]({ currentTarget: { dataset: row.dataset } });
+    assert.equal(
+      featured.nav.at(-1),
+      "/pages/detail/index?view=" + view + "&id=open-14",
+    );
+    await render("detail", { view, id: "open-14" }, false, 0, featured);
+    await drawPage("detail", list);
+    assert.equal(await p.locator(selector).count(), 1);
+    await trigger(list, "wx-input", "bindconfirm", "无匹配内容");
+    await drawPage("detail", list);
+    assert.equal(await p.locator(".no-matches").count(), 1);
+    await trigger(list, ".no-matches .link", "bindtap");
+    await drawPage("detail", list);
+    assert.equal(await p.locator(selector).count(), 10);
+  }
   await render("apply", {}, true);
   await render("me");
   console.log(
-    "WCC + WCSC, 4 views × 7 widths, alternate labels, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
+    "WCC + WCSC, 4 views × 7 widths, alternate labels, feed search, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
   );
 } finally {
   await browser.close();

@@ -1,16 +1,46 @@
 <view class="shell detail story">
   <image wx:if="{{about}}" class="team" src="/assets/training.jpg" mode="aspectFill" aria-hidden="true"/>
   <view class="sheet card">
-    <text class="title">{{title}}</text>
+    <view class="row heading-line">
+      <text class="title flex">{{title}}</text>
+      <text wx:if="{{list && hasRecords}}" class="result-count muted" aria-live="polite">{{total}} 条</text>
+    </view>
     <text wx:if="{{meta}}" class="muted small">{{meta}}</text>
+    <view wx:if="{{place}}" class="where">
+      <text class="line-title">{{place}}</text>
+      <text class="accent-state">{{status}}</text>
+    </view>
     <text wx:if="{{description}}" class="paragraph">{{description}}</text>
-    <button class="line row" wx:for="{{items}}" wx:key="id" data-view="news" data-key="{{item.id}}" bindtap="open">
-      <view class="flex">
-        <text class="line-title">{{item.title}}</text>
-        <text class="muted small">{{item.date}}</text>
-      </view>
-      <view class="arrow" aria-hidden="true"></view>
+    <button wx:if="{{missing}}" class="link missing" data-view="{{missing}}" bindtap="open">
+      查看全部{{missing==='event'?cfg.nav.events:cfg.nav.news}}
     </button>
+    <block wx:if="{{list}}">
+      <view wx:if="{{hasRecords}}" class="find row">
+        <input class="flex" maxlength="64" value="{{query}}" bindinput="search" bindconfirm="search"
+               confirm-type="search" cursor-spacing="64" placeholder-class="muted"
+               aria-label="{{list==='event'?'搜索活动、日期或地点':'搜索公告标题、日期或内容'}}"
+               placeholder="{{list==='event'?'活动、日期或地点':'标题、日期或内容'}}"/>
+        <button wx:if="{{query}}" class="link clear" bindtap="reset">清空</button>
+      </view>
+      <view wx:if="{{hasRecords && !total}}" class="no-matches">
+        <text class="muted">没有匹配的内容</text>
+        <button class="link" bindtap="reset">查看全部</button>
+      </view>
+      <block wx:elif="{{list==='event'}}">
+        <include src="../../parts/events.wxml"/>
+      </block>
+      <block wx:else>
+        <view class="empty" wx:if="{{!hasRecords}}">暂无公告</view>
+        <button class="line row" wx:for="{{items}}" wx:key="id" data-view="news" data-key="{{item.id}}" bindtap="open">
+          <view class="flex">
+            <text class="line-title">{{item.title}}</text>
+            <text class="muted small">{{item.date}}</text>
+          </view>
+          <view class="arrow" aria-hidden="true"></view>
+        </button>
+      </block>
+      <button wx:if="{{more}}" class="secondary" bindtap="next">查看更多</button>
+    </block>
   </view>
   <view wx:if="{{cfg.features.apply && available}}" class="story-actions">
     <button class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>

@@ -33,7 +33,21 @@ const shortcuts = [
   .map(([id, title]) => ({ id, title }));
 
 Page({
-  data: { cfg, connected, demo, stories, shortcuts, slide: 0 },
+  data: {
+    cfg: { name: cfg.name, english: cfg.english, nav: n, features: f },
+    connected,
+    demo,
+    stories,
+    shortcuts,
+    slide: 0,
+    featured:
+      f.news && cfg.news.length
+        ? { id: cfg.news[0].id, title: cfg.news[0].title }
+        : null,
+    events: f.events
+      ? cfg.events.slice(0, 3).map(({ detail, ...row }) => row)
+      : [],
+  },
   open,
   slideChange(e) {
     const slide = e.detail.current;
