@@ -15,7 +15,8 @@
     "test:browser": "node tests/browser.mjs",
     "audit": "node tools/audit.mjs",
     "demo": "node tools/demo.mjs",
-    "test:wxml": "node tests/wxml.mjs"
+    "test:wxml": "node tests/wxml.mjs",
+    "test:brand": "node tests/brand.mjs"
   },
   "dependencies": {
     "react": "19.2.4",

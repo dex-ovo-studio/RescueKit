@@ -1,5 +1,5 @@
 import { ArrowRight, ClipboardList, MapPin } from "lucide-react";
-import cfg from "../../configs/brand.json" with { type: "json" };
+import cfg from "./config.ts";
 export function Hero() {
   return (
     <section className="hero">

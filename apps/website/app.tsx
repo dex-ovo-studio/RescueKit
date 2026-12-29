@@ -10,7 +10,7 @@ import {
   Copy,
   ShieldCheck,
 } from "lucide-react";
-import cfg from "../../configs/brand.json" with { type: "json" };
+import cfg from "./config.ts";
 import { Hero } from "./Hero.tsx";
 import { Admin } from "./admin.tsx";
 import { Form, flash, time } from "./common.tsx";

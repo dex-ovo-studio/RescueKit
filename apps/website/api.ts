@@ -1,4 +1,4 @@
-import cfg from "../../configs/brand.json" with { type: "json" };
+import cfg from "./config.ts";
 export const states = {
   pending: "待审核",
   accepted: "已通过",

@@ -103,6 +103,10 @@ try {
     await p.locator("summary").first().click();
     await p.locator("details[open]").waitFor();
   }
+  if (cfg.features.news && !cfg.news.length)
+    await p.getByText("暂无公告", { exact: true }).waitFor();
+  if (cfg.features.events && !cfg.events.length)
+    await p.getByText("暂无活动", { exact: true }).waitFor();
   if (cfg.features.apply) {
     await btn("申请加入").click();
     await p.locator("[name=nickname]").fill("山风");
@@ -162,6 +166,10 @@ try {
       await status("已通过");
     }
   } else {
+    assert.equal(
+      await p.locator('a[href="#apply"],a[href="#admin"]').count(),
+      0,
+    );
     await visit("apply");
     await p.getByRole("heading", { name: cfg.name }).waitFor();
     assert.equal(await p.locator("form").count(), 0);
@@ -170,7 +178,9 @@ try {
   console.log(
     "Browser OK:",
     b.version(),
-    "5 responsive home widths; enabled application/review routes; no external requests",
+    "5 responsive home widths;",
+    cfg.features.apply ? "application enabled;" : "information-only;",
+    "no external requests",
   );
 } finally {
   await b.close();
