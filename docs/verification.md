@@ -36,6 +36,12 @@ After a build, run `node --test tests/mini-appearance.test.mjs` for the generate
 
 离线模板检查覆盖明暗两种显示、三档字号、横竖屏和模拟安全区。请另在微信内检查系统导航栏、输入法、复选框、横屏旋转以及从设置返回后的文字尺寸。不能据此认定已通过真机验收。
 
+## Page transitions / 页面返回
+
+Run `node --test tests/mini-navigation.test.mjs` after a build. From the personal page open the form, choose a direction and confirm the notice, switch away and return. Verify that the direction is retained and confirmation is required again. Complete an offline application and tap the record action once. You should return to the originating page. Repeat from home and check that Back does not open another completed form. Keep the example offline.
+
+从“我的”进入申请，选好方向并勾选确认，切到后台再返回。方向应保留，需重新确认才可继续。保存本机记录后返回原来的个人页。再从首页进入申请，完成后打开记录页，系统返回时不应再显示成功页。使用虚构数据，在独立演示副本中测试。
+
 ## Recovery and receipts / 纠错与回执
 
 Run `node --test tests/mini-forms.test.mjs` after building. Check the blank form, an invalid address, failed local reads, an uncertain submission and a late response. A lost response may follow a successful write. Check with the organization before returning to the form. There is no automatic resend or server cancellation.

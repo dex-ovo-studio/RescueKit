@@ -25,6 +25,7 @@ const screen = {
     busy: false,
     result: null,
     waitingReceipt: false,
+    reconfirm: false,
     notice: connected
       ? cfg.privacy
       : "请使用虚构昵称和 example.org 邮箱。本机只保留最近一次服务方向，不保存昵称或邮箱。",
@@ -38,7 +39,13 @@ const screen = {
   },
   onHide() {
     this.backgrounded = true;
-    if (!this.data.result) return;
+    if (!this.data.result) {
+      // Never reapply an earlier checkbox event on return.
+      if (this.data.consent || this.data.busy) {
+        this.setData({ consent: false, reconfirm: true, focus: "" });
+      }
+      return;
+    }
     if (connected) this.setData({ result: { state: this.data.result.state } });
     else this.setData({ result: null, choice: -1, consent: false });
   },
@@ -86,22 +93,23 @@ const screen = {
     this.review("direction", cfg.directions[choice]);
   },
   agree(e) {
-    if (locked(this.data)) return;
+    if (this.away || locked(this.data)) return;
     const consent = agreed(e.detail.value);
-    this.setData({ consent });
+    this.revoked = !consent;
+    this.setData({ consent, reconfirm: !consent && this.data.reconfirm });
     this.review("consent", consent);
   },
   resume() {
     if (this.data.uncertain) this.setData({ uncertain: false, issue: "" });
   },
   async submit(e) {
-    if (!cfg.features.apply || locked(this.data)) return;
+    if (this.away || !cfg.features.apply || locked(this.data)) return;
     const v = e.detail.value;
     const fields = {
       nickname: v.nickname,
       email: typeof v.email === "string" ? v.email.trim() : "",
       direction: cfg.directions[this.data.choice],
-      consent: agreed(v.consent),
+      consent: !this.revoked && !this.data.reconfirm && agreed(v.consent),
     };
     const errors = applicationErrors(fields);
     if (Object.keys(errors).length) {
@@ -129,7 +137,8 @@ const screen = {
         issue: err.message,
         busy: false,
         uncertain: !!err.uncertain,
-        consent: err.uncertain ? false : fields.consent,
+        consent: err.uncertain || this.data.reconfirm ? false : fields.consent,
+        reconfirm: !!err.uncertain || this.data.reconfirm,
       });
       if (!connected) wx.showToast({ title: err.message, icon: "none" });
     }

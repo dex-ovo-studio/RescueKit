@@ -59,6 +59,7 @@
     <view class="privacy">
       <text class="line-title">资料使用说明</text>
       <text class="tip">{{notice}}</text>
+      <text wx:if="{{reconfirm&&!uncertain&&!errors.consent}}" class="tip">请重新核对资料并勾选同意。</text>
       <checkbox-group name="consent" bindchange="agree">
         <label class="agree">
           <checkbox value="yes" color="{{cfg.color}}" checked="{{consent}}" disabled="{{busy || uncertain}}" aria-label="我已阅读并同意以上说明"/>

@@ -116,32 +116,79 @@ async function status(receipt) {
     throw Error("请粘贴完整的 48 位回执，仅含数字和小写字母 a 至 f");
   return service("status", { receipt });
 }
-function open(e) {
-  const { view, key = "" } = e.currentTarget.dataset;
+function destination(view, key) {
   if (view === "me" || (view === "apply" && cfg.features.apply))
-    return wx.navigateTo({ url: "/pages/" + view + "/index" });
+    return "/pages/" + view + "/index";
   const { about, news, events } = cfg.features;
-  const enabled =
+  if (
     (view === "about" && about) ||
     (view === "news" && news) ||
-    (view === "event" && events);
-  if (!enabled) return;
-  wx.navigateTo({
-    url:
+    (view === "event" && events)
+  )
+    return (
       "/pages/detail/index?view=" +
       encodeURIComponent(view) +
       "&id=" +
-      encodeURIComponent(key),
-  });
+      encodeURIComponent(key)
+    );
+  return "";
+}
+function previousIsRecord() {
+  if (typeof getCurrentPages !== "function") return false;
+  const pages = getCurrentPages();
+  return pages.length > 1 && pages[pages.length - 2].route === "pages/me/index";
+}
+
+// A navigation callback belongs to a single visible page and a single tap.
+// Do not let a callback from a previous visit unlock a later transition.
+function open(e) {
+  if (this.away || this.moving || this.data?.busy || this.data?.waitingReceipt)
+    return;
+  const { view, key = "" } = e.currentTarget.dataset;
+  const url = destination(view, key);
+  if (!url) return;
+  const move = (this.moving = {});
+  const fail = () => {
+    if (this.moving !== move || this.away) return;
+    this.moving = null;
+    wx.showToast({ title: "未能打开页面，请重试", icon: "none" });
+  };
+  const complete = () => {
+    if (this.moving === move) this.moving = null;
+  };
+  try {
+    if (view === "me" && this.data?.result) {
+      if (typeof wx.navigateBack === "function" && previousIsRecord())
+        return wx.navigateBack({ delta: 1, fail, complete });
+      if (typeof wx.redirectTo === "function")
+        return wx.redirectTo({ url, fail, complete });
+    }
+    return wx.navigateTo({ url, fail, complete });
+  } catch {
+    fail();
+  }
 }
 // Read only the host's text-size setting on entry and after returning. Never
 // store or transmit device information. Older runtimes retain the default size.
 function withDisplay(page) {
-  const original = page.onShow;
+  const original = page.onShow,
+    hide = page.onHide,
+    unload = page.onUnload;
   return {
     ...page,
     data: { ...page.data, typeScale: "" },
+    onHide(...args) {
+      this.away = true;
+      this.moving = null;
+      if (hide) return hide.apply(this, args);
+    },
+    onUnload(...args) {
+      this.away = true;
+      this.moving = null;
+      if (unload) return unload.apply(this, args);
+    },
     onShow(...args) {
+      this.away = false;
       let size = 0;
       try {
         const info =
