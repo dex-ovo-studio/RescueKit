@@ -62,7 +62,12 @@ function open(e) {
   const { view, key = "" } = e.currentTarget.dataset;
   if (view === "me" || (view === "apply" && cfg.features.apply))
     return wx.navigateTo({ url: "/pages/" + view + "/index" });
-  if (view === "home") return;
+  const { about, news, events } = cfg.features;
+  const enabled =
+    (view === "about" && about) ||
+    (view === "news" && news) ||
+    (view === "event" && events);
+  if (!enabled) return;
   wx.navigateTo({
     url:
       "/pages/detail/index?view=" +

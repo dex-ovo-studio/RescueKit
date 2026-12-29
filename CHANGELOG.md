@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Preserved the early recruitment website and public Mini Program home as independently buildable, offline source examples. The default deployments are unchanged.
+- Fixed Mini Program navigation from stale or disabled actions. The featured event keeps its own route when its ID is `team`, without reusing the first slide's display key.
 
 ## 0.1.0-rc.1 · pre-release
 

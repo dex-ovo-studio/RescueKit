@@ -3,6 +3,7 @@ const { nav: n, features: f } = cfg;
 const stories = [
   {
     id: "team",
+    key: "",
     title: cfg.motto,
     tag: cfg.region,
     image: "ridge",
@@ -11,7 +12,8 @@ const stories = [
 ];
 if (f.events && cfg.events.length)
   stories.push({
-    id: cfg.events[0].id,
+    id: "featured-event",
+    key: cfg.events[0].id,
     title: cfg.events[0].name,
     tag: n.events,
     view: "event",

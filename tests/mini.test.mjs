@@ -80,11 +80,37 @@ test("home → detail, offline application, personal record and local clearing",
 });
 test("disabled features block navigation, processing and direct page access", async () => {
   const { load, service, nav } = session({ ...defaults, features: {} });
-  assert.equal(load("home").data.shortcuts.length, 1);
+  const home = load("home");
+  assert.equal(home.data.shortcuts.length, 1);
+  for (const view of ["apply", "event", "about", "news", "home", "unknown"])
+    home.open({ currentTarget: { dataset: { view } } });
   assert.equal(load("detail", { view: "about" }).data.about, false);
   await assert.rejects(service.apply(data));
   await assert.rejects(service.status(""));
-  assert.equal(nav.length, 0);
+  assert.deepEqual(nav, []);
+  home.open({ currentTarget: { dataset: { view: "me" } } });
+  assert.deepEqual(nav, ["/pages/me/index"]);
+});
+test("carousel keys stay unique when an event ID is team; enabled actions keep their routes", () => {
+  const { load, nav } = session({
+    ...defaults,
+    events: [{ id: "team", name: "示例活动" }],
+  });
+  const home = load("home");
+  const { stories } = home.data;
+  assert.equal(stories.length, 2);
+  assert.equal(new Set(stories.map((s) => s.id)).size, 2);
+  for (const { view, key } of [...stories, { view: "news" }, { view: "apply" }])
+    home.open({ currentTarget: { dataset: { view, key } } });
+  assert.deepEqual(nav, [
+    "/pages/detail/index?view=about&id=",
+    "/pages/detail/index?view=event&id=team",
+    "/pages/detail/index?view=news&id=",
+    "/pages/apply/index",
+  ]);
+  for (const view of ["admin", "events", "home", "unknown"])
+    home.open({ currentTarget: { dataset: { view } } });
+  assert.equal(nav.length, 4);
 });
 test("wx.request adapter → real loopback API → web review → client query", async (t) => {
   const key = randomBytes(32).toString("hex");

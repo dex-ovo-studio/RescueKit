@@ -34,9 +34,10 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 780 } });
   const cfg = source.service.cfg;
-  async function render(name, opts = {}, capture = false) {
+  async function render(name, opts = {}, capture = false, slide = 0) {
     const base = "pages/" + name + "/index";
     const controller = source.load(name, opts);
+    if (slide) controller.slideChange({ detail: { current: slide } });
     const draw = ctx.$gwx("./" + base + ".wxml");
     const tree = draw(JSON.parse(JSON.stringify(controller.data)));
     assert.equal(tree.tag, "wx-page");
@@ -98,12 +99,26 @@ try {
   const home = await render("home", {}, true);
   await p.getByText(cfg.name, { exact: true }).waitFor();
   if (cfg.features.events && cfg.events.length) {
-    const item = p.locator(".event").first();
-    const { bind, dataset } = await item.evaluate((e) => ({
-      bind: e.getAttribute("bindtap"),
-      dataset: { ...e.dataset },
-    }));
-    home[bind]({ currentTarget: { dataset } });
+    async function tapEvent(controller, selector) {
+      const { bind, dataset } = await p
+        .locator(selector)
+        .first()
+        .evaluate((e) => ({
+          bind: e.getAttribute("bindtap"),
+          dataset: { ...e.dataset },
+        }));
+      assert.equal(dataset.key, cfg.events[0].id);
+      const before = source.nav.length;
+      controller[bind]({ currentTarget: { dataset } });
+      assert.equal(source.nav.length, before + 1);
+      assert.equal(
+        source.nav.at(-1),
+        "/pages/detail/index?view=event&id=" + cfg.events[0].id,
+      );
+    }
+    await tapEvent(home, ".event");
+    const second = await render("home", {}, false, 1);
+    await tapEvent(second, ".hero-hit");
     const target = new URL(source.nav.at(-1), "https://example.org");
     await render("detail", Object.fromEntries(target.searchParams));
     await p.getByText(cfg.events[0].name, { exact: true }).waitFor();
