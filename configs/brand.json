@@ -1,0 +1,77 @@
+{
+  "name": "山屿公益救援队",
+  "english": "RIDGELINE VOLUNTEERS",
+  "motto": "一起出发，平安归来",
+  "region": "山屿 · 山地志愿服务",
+  "color": "#bb3227",
+  "logo": "mark.png",
+  "hero": "ridge.jpg",
+  "teamImage": "training.jpg",
+  "contact": "hello@example.org",
+  "intro": "我们是一支由户外爱好者、急救志愿者和社区伙伴组成的志愿团队。周末一起走访山径、练习读图，也在社区开展安全课堂。",
+  "recruit": "无论你擅长户外导航、活动组织还是记录与传播，都可以从一次开放日开始。提交意向后，请保留回执以便查询进度。",
+  "directions": [
+    "山地协作",
+    "社区科普",
+    "后勤保障",
+    "影像记录"
+  ],
+  "nav": {
+    "home": "首页",
+    "about": "认识我们",
+    "news": "公告",
+    "events": "活动",
+    "apply": "加入我们",
+    "status": "查询进度",
+    "contact": "联系我们",
+    "me": "我的"
+  },
+  "features": {
+    "about": true,
+    "news": true,
+    "events": true,
+    "apply": true,
+    "contact": true,
+    "admin": true
+  },
+  "apiPath": "/api",
+  "miniOrigin": "",
+  "demo": true,
+  "privacy": "仅用于演示志愿者申请与审核。请填写虚构昵称及 example.org 邮箱，勿提交真实个人资料。",
+  "news": [
+    {
+      "id": "orientation",
+      "title": "新伙伴见面会开放报名",
+      "date": "2027-01-06",
+      "detail": "欢迎参加本月的新伙伴见面会。现场会介绍各小组的日常工作和培训安排。可在「加入我们」选择感兴趣的方向。"
+    },
+    {
+      "id": "route",
+      "title": "冬季山径巡护调整为小组结伴",
+      "date": "2026-12-28",
+      "detail": "本期冬季巡护采用小组形式。请参加活动的伙伴留意集合地点和服装建议，天气变化时以组织者的通知为准。"
+    }
+  ],
+  "events": [
+    {
+      "id": "map",
+      "day": "16",
+      "month": "01",
+      "time": "09:30",
+      "name": "山野读图与定向练习",
+      "place": "云岭自然中心",
+      "status": "开放日",
+      "detail": "在室内了解等高线和地图符号，随后分组在自然中心周边完成定向练习。无需自备指南针。"
+    },
+    {
+      "id": "class",
+      "day": "24",
+      "month": "01",
+      "time": "14:00",
+      "name": "社区安全体验课堂",
+      "place": "山屿社区礼堂",
+      "status": "公益课",
+      "detail": "一起认识日常应急物品，讨论家庭联络计划。欢迎社区居民与志愿者一同参加。"
+    }
+  ]
+}

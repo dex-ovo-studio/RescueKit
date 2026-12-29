@@ -1,0 +1,34 @@
+{
+  "name": "rescuekit",
+  "private": true,
+  "version": "0.1.0-rc.1",
+  "type": "module",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs && node --test tests/*.test.mjs",
+    "build:web": "node tools/build.mjs web",
+    "build:mini": "node tools/build.mjs mini",
+    "start": "node server/main.ts",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "audit": "node tools/audit.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "lucide-react": "0.575.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "playwright-core": "1.58.2",
+    "typescript": "5.9.3",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "prettier": "3.8.1"
+  },
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@11.25.0"
+}

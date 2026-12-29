@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "jsx": "react-jsx",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strictNullChecks": true,
+    "types": [
+      "node",
+      "react"
+    ],
+    "strict": true,
+    "resolveJsonModule": true,
+    "noImplicitAny": true
+  },
+  "include": [
+    "server",
+    "apps/website"
+  ]
+}

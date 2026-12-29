@@ -1,0 +1,20 @@
+<view class="shell home">
+<view class="mast row">
+    <image class="crest" src="/assets/mark.png" mode="aspectFit"/>
+    <view class="wordmark flex"><text class="org-name">{{cfg.name}}</text><text class="org-en">{{cfg.english}}</text></view>
+</view>
+<view class="columns">
+   <view class="lead-column">
+    <view class="hero">
+      <swiper circular="{{true}}" current="{{slide}}" duration="360" bindchange="slideChange" class="slider">
+       <swiper-item wx:for="{{stories}}" wx:key="id">
+        <button class="hero-hit" data-view="{{item.view}}" data-key="{{item.id}}" bindtap="open">
+         <image class="cover" mode="aspectFill" src="/assets/ridge.jpg"/>
+         <view class="shade"></view>
+         <view class="hero-copy"><text class="kicker">{{item.tag}}</text><text class="headline">{{item.title}}</text></view>
+        </button>
+       </swiper-item>
+      </swiper>
+      <view class="indicators"><view wx:for="{{stories}}" wx:key="id" class="dot {{slide===index?'current':''}}"></view></view>
+    </view>
+</view></view></view>
