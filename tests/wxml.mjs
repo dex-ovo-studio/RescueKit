@@ -7,6 +7,7 @@ import { setImmediate as settle } from "node:timers/promises";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { checkDisplay } from "./mini-display.mjs";
 import { session } from "./mini-runtime.mjs";
 const root = "dist/miniprogram",
   dir = process.env.WX_COMPILER_DIR || "";
@@ -81,10 +82,16 @@ try {
         (file.endsWith("jpg") ? "jpeg" : "png") +
         ";base64," +
         read(root + "/assets/" + file).toString("base64");
+    // Inject the same physical insets for each side of a landscape device.
+    const responsive = (css) =>
+      css.replace(
+        /env\(safe-area-inset-(left|right|bottom)\)/g,
+        "var(--safe-$1, 0px)",
+      );
     await p.setContent(
       "<!doctype html><html lang='zh-CN'><meta charset=utf-8><style>body{margin:0}wx-view,wx-page,wx-button,wx-image,wx-form,wx-picker,wx-checkbox-group,wx-swiper,wx-swiper-item{display:block}wx-swiper-item{height:100%}wx-image{background-size:cover;background-position:center}wx-image[mode=aspectFit]{background-size:contain;background-repeat:no-repeat}wx-input{display:block;color:#777}wx-checkbox{display:inline-block;width:18px;height:18px;border:1px solid #888;border-radius:50%;margin-right:8px}" +
-        common +
-        compiled.get(base) +
+        responsive(common) +
+        responsive(compiled.get(base)) +
         "</style>",
     );
     await p.evaluate(
@@ -107,6 +114,8 @@ try {
               ].includes(k)
             )
               el.setAttribute(k, v);
+          if (["wx-button", "wx-input", "wx-picker"].includes(node.tag))
+            el.tabIndex = 0;
           if (node.tag === "wx-image")
             el.style.backgroundImage = "url(" + assets[node.attr.src] + ")";
           if (node.tag === "wx-input") {
@@ -358,12 +367,10 @@ try {
   });
   const cover = await render("home", {}, false, 0, featured);
   assert.equal(await p.locator(".event").count(), 3);
-  const all = await p
-    .locator(".browse-all")
-    .evaluate((el) => ({
-      dataset: { ...el.dataset },
-      bind: el.getAttribute("bindtap"),
-    }));
+  const all = await p.locator(".browse-all").evaluate((el) => ({
+    dataset: { ...el.dataset },
+    bind: el.getAttribute("bindtap"),
+  }));
   cover[all.bind]({ currentTarget: { dataset: all.dataset } });
   assert.equal(featured.nav.at(-1), "/pages/detail/index?view=event&id=");
   for (const [view, selector] of [
@@ -378,12 +385,10 @@ try {
     await trigger(list, "wx-input", "bindinput", "湖畔");
     await drawPage("detail", list);
     assert.equal(await p.locator(selector).count(), 1);
-    const row = await p
-      .locator(selector)
-      .evaluate((el) => ({
-        dataset: { ...el.dataset },
-        bind: el.getAttribute("bindtap"),
-      }));
+    const row = await p.locator(selector).evaluate((el) => ({
+      dataset: { ...el.dataset },
+      bind: el.getAttribute("bindtap"),
+    }));
     list[row.bind]({ currentTarget: { dataset: row.dataset } });
     assert.equal(
       featured.nav.at(-1),
@@ -401,6 +406,7 @@ try {
   }
   await render("apply", {}, true);
   await render("me");
+  await checkDisplay(p, cfg, render, drawPage, trigger);
   console.log(
     "WCC + WCSC, 4 views × 7 widths, alternate labels, feed search, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
   );

@@ -134,7 +134,28 @@ function open(e) {
       encodeURIComponent(key),
   });
 }
+// Read only the host's text-size setting on entry and after returning. Never
+// store or transmit device information. Older runtimes retain the default size.
+function withDisplay(page) {
+  const original = page.onShow;
+  return {
+    ...page,
+    data: { ...page.data, typeScale: "" },
+    onShow(...args) {
+      let size = 0;
+      try {
+        const info =
+          typeof wx.getAppBaseInfo === "function" ? wx.getAppBaseInfo() : null;
+        if (Number.isFinite(info?.fontSizeSetting)) size = info.fontSizeSetting;
+      } catch {}
+      const typeScale = size >= 22 ? "type-xl" : size >= 19 ? "type-lg" : "";
+      if (this.data.typeScale !== typeScale) this.setData({ typeScale });
+      if (original) return original.apply(this, args);
+    },
+  };
+}
 module.exports = {
+  withDisplay,
   cfg,
   connected,
   demo,

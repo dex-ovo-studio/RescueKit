@@ -8,12 +8,12 @@
 .story .small { margin-top: 8px; }
 .story .paragraph:last-child { margin-bottom: 0; }
 .heading-line { gap: 12px; }
-.result-count { flex: none; font-size: 14px; }
+.result-count { flex: none; font-size: 0.875em; }
 .find { gap: 8px; margin-block: 16px 8px; }
 .find input { margin: 0; }
 .find .clear { flex: none; text-align: center; }
 .where { margin-block: 16px; padding-block: 12px; border-block: 1px solid var(--line); }
-.accent-state { display: block; margin-top: 4px; font-size: 14px; color: var(--accent); }
+.accent-state { display: block; margin-top: 4px; font-size: 0.875em; color: var(--accent); }
 .no-matches { text-align: center; padding-top: 20px; }
 .no-matches .link { margin: 8px auto 0; padding-inline: 16px; }
 .story .missing { margin-top: 12px; }

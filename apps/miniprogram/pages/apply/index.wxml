@@ -1,4 +1,4 @@
-<view class="shell detail application">
+<view class="shell detail application {{typeScale}}">
   <view wx:if="{{!cfg.features.apply}}" class="sheet card">
     <text class="title">申请暂未开放</text>
     <text class="tip" wx:if="{{cfg.features.contact}}" user-select="{{true}}">{{cfg.contact}}</text>

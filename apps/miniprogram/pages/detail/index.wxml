@@ -1,4 +1,4 @@
-<view class="shell detail story">
+<view class="shell detail story {{typeScale}}">
   <image wx:if="{{about}}" class="team" src="/assets/training.jpg" mode="aspectFill" aria-hidden="true"/>
   <view class="sheet card">
     <view class="row heading-line">
