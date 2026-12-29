@@ -152,15 +152,32 @@ function Title({ eyebrow, title }: { eyebrow: string; title: string }) {
     </>
   );
 }
+function navigationPage(id: string) {
+  const [feed, entry] = id.split("/", 2);
+  if (entry === undefined || (feed !== "news" && feed !== "events")) return id;
+  return f[feed] && cfg[feed].length ? feed : "home";
+}
+
 function showDestination(id: string, changed = false) {
-  const target = document.getElementById(id);
+  const page = navigationPage(id);
+  const target = document.getElementById(id) ?? document.getElementById(page);
   if (target instanceof HTMLDetailsElement) {
     target.open = true;
     target.querySelector("summary")?.focus({ preventScroll: true });
+  } else if (page !== id) {
+    // Removed entries lead to the feed heading without opening a replacement.
+    const heading = target?.querySelector("h2");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   }
   if (target) target.scrollIntoView();
   else {
-    if (changed && f.apply && (id === "status" || id === "apply"))
+    if (
+      changed &&
+      (page !== id || (f.apply && (id === "status" || id === "apply")))
+    )
       document.getElementById("main-content")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -459,7 +476,7 @@ function App() {
   }, [page]);
   return (
     <>
-      <Header page={page.replace(/^(news|events)\/[\w-]+$/, "$1")} />
+      <Header page={navigationPage(page)} />
       {f.apply && page === "apply" ? (
         <Apply />
       ) : f.apply && page === "status" ? (

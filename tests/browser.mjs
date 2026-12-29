@@ -193,6 +193,44 @@ try {
     const first = cfg.features[section] && cfg[section][0];
     const link = p.locator(`.headlines a[href^="#${section}/"]`);
     assert.equal(await link.count(), first ? 1 : 0);
+    // An old bookmark can still have a valid ID in a disabled feed.
+    let missing = "removed";
+    while (cfg[section].some((item) => item.id === missing)) missing += "_";
+    const stale = cfg.features[section]
+      ? missing
+      : (cfg[section][0]?.id ?? missing);
+    await p.goto("about:blank");
+    await visit(section + "/" + stale);
+    await hero.waitFor();
+    assert.equal(
+      await nav.locator("[aria-current]").getAttribute("href"),
+      first ? "#" + section : "#home",
+    );
+    if (first) {
+      const heading = p.locator(`#${section} h2:focus`);
+      await heading.waitFor();
+      assert.ok(
+        await heading.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          return box.top >= 0 && box.bottom <= innerHeight;
+        }),
+      );
+    } else {
+      assert.equal(await p.evaluate(() => scrollY), 0);
+    }
+    assert.equal(await p.locator("details[open]").count(), 0);
+    if (cfg.features[section]) {
+      // The plain section link still reaches an enabled, empty feed.
+      await visit(section);
+      await nav
+        .locator(`[href="#${section}"][aria-current]`)
+        .waitFor({ state: "attached" });
+      await p.waitForFunction(
+        (id) =>
+          document.getElementById(id).getBoundingClientRect().top < innerHeight,
+        section,
+      );
+    }
     if (!first) continue;
     const id = section + "/" + first.id;
     const article = p.locator(`details[id="${id}"]`);

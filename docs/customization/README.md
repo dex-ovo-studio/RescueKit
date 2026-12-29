@@ -25,6 +25,8 @@ The first item in each enabled, nonempty feed appears just below the website her
 
 官网主图下方展示公告、活动各自的第一条，栏目名称读取 `nav.news` 和 `nav.events`。把要展示的内容排到首位即可。关闭栏目或清空列表后，相应入口自动隐藏。调整标题、顺序时保留条目 `id`，已分享的链接仍能展开原文并定位到标题。两栏可使用相同的 `id`。
 
+Links to removed items lead to the feed heading, or to the homepage if the feed is empty or disabled. 条目移除后，旧链接会定位到栏目标题，栏目为空或停用时则回到首页。
+
 The desktop navigation and mobile menu also use `nav.status` for receipt lookup. Turning off `features.apply` removes both menu entries.
 
 桌面导航和手机菜单也可直接进入回执查询，名称读取 `nav.status`。关闭 `features.apply` 会同时隐藏菜单中的申请和查询入口。
