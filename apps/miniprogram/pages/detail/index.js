@@ -1,6 +1,16 @@
-const { cfg, open } = require("../../service");
+const { cfg, open, connected, demo } = require("../../service");
 Page({
-  data: { cfg, title: "", description: "", meta: "", items: [], about: false },
+  data: {
+    cfg,
+    connected,
+    demo,
+    available: false,
+    title: "",
+    description: "",
+    meta: "",
+    items: [],
+    about: false,
+  },
   open,
   onLoad({ view, id }) {
     let item;
@@ -37,7 +47,7 @@ Page({
             description: cfg.news.length ? "" : "暂无公告",
           };
     }
-    this.setData(item || { title: "栏目未开放" });
+    this.setData(item ? { ...item, available: true } : { title: "栏目未开放" });
     wx.setNavigationBarTitle({ title: item ? item.title : cfg.name });
   },
 });

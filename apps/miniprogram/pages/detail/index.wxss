@@ -1,7 +1,14 @@
-.team {
+.story .team {
   width: 100%;
-  height: 215px;
-  border-radius: 16px;
-  margin-bottom: 14px;
+  height: clamp(184px, 46vw, 300px);
+  border-radius: 12px 12px 0 0;
   display: block;
 }
+.story .team + .card { border-radius: 0 0 12px 12px; }
+.story .small { margin-top: 8px; }
+.story .paragraph:last-child { margin-bottom: 0; }
+.story .title + .line { margin-top: 12px; }
+.story .line:last-child { padding-bottom: 0; }
+.story-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.story-actions button { flex: 1 1 120px; }
+.story-actions .secondary { background: var(--paper); }

@@ -1,7 +1,7 @@
 <view class="shell detail">
  <view class="sheet card">
   <text class="title">{{cfg.nav.me}}</text>
-  <text class="muted small">{{connected?'使用回执查询，无需个人账号':'本机体验 · 仅保存最近一次选择'}}</text>
+  <text wx:if="{{cfg.features.apply}}" class="muted small">{{connected?'使用回执查询，无需个人账号':'本机体验 · 仅保存最近一次选择'}}</text>
   <view wx:if="{{cfg.features.apply}}">
    <form wx:if="{{connected}}" bindsubmit="lookup">
     <input name="receipt" maxlength="48" placeholder="输入申请回执"/>

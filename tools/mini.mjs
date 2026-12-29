@@ -43,6 +43,8 @@ export function buildMini(cfg, media) {
   });
   json("project.config.json", {
     projectname: "RescueKit",
+    description:
+      "RescueKit Mini " + read("apps/miniprogram/VERSION", "utf8").trim(),
     compileType: "miniprogram",
     appid: "touristappid",
     setting: { es6: true, urlCheck: true, minified: true },

@@ -8,6 +8,8 @@ A website, a native WeChat Mini Program and an optional application queue for re
 
 **0.1.0-rc.1 · Pre-release** · [Apache License 2.0](LICENSE)
 
+[Mini Program builds and verification](docs/mini/README.md)
+
 Use fictional data in the demo. This project does not handle emergency calls or dispatch.
 
 ![The desktop demo shows the team introduction and volunteer actions](docs/screenshots/website.jpg)
