@@ -8,6 +8,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.5
+
+- Repeated taps now wait for the current navigation to finish. A failed transition shows a retry prompt. Completed forms can return to the existing record page.
+- A returning volunteer keeps the selected direction on an unfinished form and confirms again before a new submission. [Report](docs/mini/rc.5.md)
+
 ## Mini 0.2.0-rc.4
 
 - The Mini Program follows system appearance and rechecks the host text-size setting on return. Primary buttons keep the selected brand fill with a readable foreground. Inline accents are adjusted for contrast.

@@ -1,11 +1,12 @@
 # RescueKit Mini
 
-The Mini Program has a separate prerelease series. The website and service keep their existing version. Each Mini build includes the four native pages, fictional sample configuration, licensed media and attribution files. The source archive includes the repository at the same revision so you can rebuild it.
+The Mini Program has a separate prerelease series. Website and Mini Program builds are versioned separately. Each Mini build includes the four native pages, fictional sample configuration, licensed media and attribution files. The source archive includes the repository at the same revision so you can rebuild it.
 
-小程序独立提供预发布版。官网和服务端沿用原版本。每个小程序包附带演示配置、许可与素材声明，源码包可用于重建。
+小程序独立提供预发布版。网站和小程序分别维护版本。每个小程序包附带演示配置、许可与素材声明，源码包可用于重建。
 
 | Build | What changed / 变更 | Verification / 记录 |
 | --- | --- | --- |
+| [0.2.0-rc.5](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.5) | Page transitions and interrupted forms · 返回与中断恢复 | [Report](rc.5.md) |
 | [0.2.0-rc.4](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.4) | Contrast, dark display and larger text · 深色、大字与对比度 | [Report](rc.4.md) |
 | [0.2.0-rc.3](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.3) | Activity and notice search · 活动与公告检索 | [Report](rc.3.md) |
 | [0.2.0-rc.2](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.2) | Form recovery and records · 表单纠错与回执 | [Report](rc.2.md) |

@@ -253,6 +253,16 @@ try {
     await drawPage("apply", form);
     assert.equal(await p.locator(".error").count(), 4);
     await trigger(form, "wx-picker", "bindchange", "0");
+    await trigger(form, "wx-checkbox-group", "bindchange", ["yes"]);
+    form.onHide();
+    form.onShow();
+    await drawPage("apply", form);
+    assert.equal(form.data.choice, 0);
+    assert.equal(form.data.consent, false);
+    assert.equal(
+      await p.getByText("请重新核对资料并勾选同意。", { exact: true }).count(),
+      1,
+    );
     const submit = async () => {
       assert.equal(await p.locator("[formType=submit]").count(), 1);
       await trigger(form, "wx-checkbox-group", "bindchange", ["yes"]);
@@ -300,11 +310,29 @@ try {
       await drawPage("apply", delayed);
       assert.equal(await p.locator(".receipt").count(), 0);
       form.onHide();
+      form.onShow();
       await drawPage("apply", form);
     }
     assert.equal(await p.locator(".receipt").count(), 0);
     assert.equal(await p.locator("[data-view=me]").count(), 1);
 
+    const nextButton = await p
+      .locator("[data-view=me]")
+      .evaluate((el) => ({
+        method: el.getAttribute("bindtap"),
+        dataset: { ...el.dataset },
+      }));
+    const actions = [];
+    client.wx.navigateBack = ({ delta, complete }) => {
+      actions.push(delta);
+      complete();
+    };
+    client.stack.push(
+      { route: "pages/me/index" },
+      { route: "pages/apply/index" },
+    );
+    form[nextButton.method]({ currentTarget: { dataset: nextButton.dataset } });
+    assert.deepEqual(actions, [1]);
     const me = await render("me", {}, false, 0, client);
     if (online) {
       const input = "wx-input[name=receipt]";
@@ -408,7 +436,7 @@ try {
   await render("me");
   await checkDisplay(p, cfg, render, drawPage, trigger);
   console.log(
-    "WCC + WCSC, 4 views × 7 widths, alternate labels, feed search, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
+    "WCC + WCSC, 4 views × 7 widths, alternate labels, feed search, return navigation, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
   );
 } finally {
   await browser.close();

@@ -14,7 +14,10 @@ export function session(overrides = {}, request) {
     alerts = [];
   let current;
   const wx = {
-    navigateTo: ({ url }) => nav.push(url),
+    navigateTo: ({ url, complete }) => {
+      nav.push(url);
+      complete?.();
+    },
     setNavigationBarTitle: () => {},
     showToast: ({ title }) => alerts.push(title),
     setStorageSync: (k, v) => storage.set(k, v),
@@ -26,10 +29,12 @@ export function session(overrides = {}, request) {
         throw Error("Unexpected network");
       }),
   };
+  const stack = [];
   const mod = { exports: {} };
   vm.runInNewContext(read(src + "service.js", "utf8"), {
     module: mod,
     wx,
+    getCurrentPages: () => stack,
     require: (name) => {
       if (name !== "./brand") throw Error(name);
       return settings;
@@ -52,5 +57,5 @@ export function session(overrides = {}, request) {
     current.onShow?.();
     return current;
   }
-  return { service, load, nav, alerts, storage, wx };
+  return { service, load, nav, alerts, storage, wx, stack };
 }
