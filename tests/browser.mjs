@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
+import { checkCover } from "./cover-contrast.mjs";
 const cfg = JSON.parse(readFileSync("dist/runtime.json", "utf8"));
 const key = randomBytes(32).toString("hex");
 const server = createApp({ cfg, dbPath: ":memory:", adminKey: key });
@@ -105,9 +106,11 @@ try {
     ),
     cfg.color,
   );
-  for (const width of [320, 390, 768, 900, 901, 1024, 1440]) {
+  for (const width of [320, 390, 640, 641, 768, 900, 901, 960, 1024, 1440]) {
     await p.setViewportSize({ width, height: width < 500 ? 844 : 900 });
     await check();
+    if (!cfg.heroVideo && [320, 390, 640, 641, 960, 1440].includes(width))
+      await checkCover(p);
     if (width === 390) {
       await snap("mobile");
       await btn("菜单").click();
@@ -406,7 +409,7 @@ try {
   console.log(
     "Browser OK:",
     b.version(),
-    "7 responsive home widths;",
+    "10 responsive home widths;",
     cfg.features.apply ? "application enabled;" : "information-only;",
     "no external requests",
   );

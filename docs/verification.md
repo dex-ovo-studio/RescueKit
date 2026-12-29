@@ -4,7 +4,7 @@
 | --- | --- |
 | `pnpm run build` | Type checking, website bundle, Mini Program package preparation and Node tests |
 | `pnpm test` | API and Mini Program tests after a build |
-| `pnpm run test:browser` | Chromium with a fresh local service, temporary review key, synthetic records and external requests blocked. A separate fixture generates temporary WebM clips to check [optional video](website/rc.1.md) |
+| `pnpm run test:browser` | Chromium with a fresh local service, temporary review key, synthetic records and external requests blocked. [Cover contrast](website/rc.2.md) is sampled behind the rendered text. A separate fixture generates temporary WebM clips to check [optional video](website/rc.1.md) |
 | `pnpm run test:brand` | Rebuild a separate example with a different name, color, logo path, empty feeds, custom button labels and both intake modes |
 | `pnpm run test:wxml` | Optional official WCC/WCSC compilation plus a Chromium harness at seven widths |
 | `pnpm run build:mini-tour` | Optional local HTML walkthrough. Requires the unchanged public sample and official WCC/WCSC tools |

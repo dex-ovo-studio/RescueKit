@@ -17,6 +17,7 @@ import { chromium } from "playwright-core";
 import { createApp } from "../server/main.ts";
 import { config } from "../tools/config.mjs";
 import { mobileBrand } from "./mini-runtime.mjs";
+import { checkCover } from "./cover-contrast.mjs";
 
 async function film(page, width, height) {
   const bytes = await page.evaluate(
@@ -38,7 +39,8 @@ async function film(page, width, height) {
       });
       recorder.start();
       for (let frame = 0; frame < 8; frame++) {
-        ctx.fillStyle = frame % 2 ? "#036" : "#069";
+        // Bright frames exercise the text overlay as well as playback.
+        ctx.fillStyle = frame % 2 ? "#fff" : "#fafafa";
         ctx.fillRect(0, 0, width, height);
         await new Promise((resolve) => setTimeout(resolve, 65));
       }
@@ -183,6 +185,7 @@ try {
           .evaluate((el) => getComputedStyle(el).backgroundImage),
         /\/ridge\.jpg/,
       );
+      await checkCover(p);
       broken = false;
       await play.click();
     }
@@ -222,6 +225,15 @@ try {
       );
     };
     await playing();
+    if (mode === "desktop" || portrait) await checkCover(p);
+    if (portrait) {
+      // Both sides use the tall film, but the caption and shading change.
+      for (const width of [640, 641]) {
+        await p.setViewportSize({ ...phone, width });
+        await playing(true);
+        await checkCover(p);
+      }
+    }
     assert.match(
       await p
         .locator(".filmShade")
