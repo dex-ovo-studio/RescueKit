@@ -1,0 +1,17 @@
+# RescueKit Mini
+
+The Mini Program has a separate prerelease series. The website and service keep their existing version. Each Mini build includes the four native pages, fictional sample configuration, licensed media and attribution files. The source archive includes the repository at the same revision so you can rebuild it.
+
+小程序独立提供预发布版。官网和服务端沿用原版本。每个小程序包附带演示配置、许可与素材声明，源码包可用于重建。
+
+| Build | What changed / 变更 | Verification / 记录 |
+| --- | --- | --- |
+| [0.2.0-rc.1](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.1) | Home and return paths · 首页与进度入口 | [Report](rc.1.md) |
+
+## Try a build / 本机试用
+
+1. Download the Mini Program ZIP and compare its SHA-256 with the matching entry in `SHA256SUMS.txt`. Extract to a new folder. Import the inner `miniprogram` directory in WeChat DevTools using visitor mode.
+2. Start with the fictional sample. Keep `miniOrigin` empty to stay offline. Use a fictional nickname and an example.org address. A local record does not send an application.
+3. For a custom build, edit the [public configuration](../customization/README.md), install with `pnpm install --frozen-lockfile`, then run `pnpm run build:mini`. Follow [verification instructions](../verification.md) before distribution.
+
+核对校验值并解压到空目录，用微信开发者工具以游客模式导入内层 `miniprogram`。使用虚构昵称和 example.org 邮箱，只在本机试用。定制时修改公开配置并重新构建。原生模拟器、真机、隐私授权和合法域名须单独核验。此模板不受理紧急求助。

@@ -8,6 +8,8 @@
 
 **0.1.0-rc.1 预发布版** · [Apache License 2.0](LICENSE)
 
+[小程序独立预发布包与验收记录](docs/mini/README.md)
+
 演示组织和数据均属虚构，请勿输入真实个人信息。本项目不受理紧急求助，也不承担救援调度。
 
 ![桌面官网运行画面](docs/screenshots/website.jpg)

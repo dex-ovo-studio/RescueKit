@@ -28,15 +28,26 @@ const css = (f) =>
 const common = css("app");
 const compiled = new Map(pages.map((p) => [p, css(p)]));
 const source = session();
+const widths = [280, 320, 375, 430, 768, 1024, 390];
 const browser = await chromium.launch({
   executablePath: process.env.BROWSER_PATH,
 });
 try {
-  const p = await browser.newPage({ viewport: { width: 390, height: 780 } });
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 780 },
+    offline: true,
+  });
+  await p.route("**/*", (route) => route.abort());
   const cfg = source.service.cfg;
-  async function render(name, opts = {}, capture = false, slide = 0) {
+  async function render(
+    name,
+    opts = {},
+    capture = false,
+    slide = 0,
+    client = source,
+  ) {
     const base = "pages/" + name + "/index";
-    const controller = source.load(name, opts);
+    const controller = client.load(name, opts);
     if (slide) controller.slideChange({ detail: { current: slide } });
     const draw = ctx.$gwx("./" + base + ".wxml");
     const tree = draw(JSON.parse(JSON.stringify(controller.data)));
@@ -49,7 +60,7 @@ try {
         ";base64," +
         read(root + "/assets/" + file).toString("base64");
     await p.setContent(
-      "<!doctype html><meta charset=utf-8><style>body{margin:0}wx-view,wx-page,wx-button,wx-image,wx-form,wx-picker,wx-checkbox-group,wx-swiper,wx-swiper-item{display:block}wx-swiper-item{height:100%}wx-image{background-size:cover;background-position:center}wx-image[mode=aspectFit]{background-size:contain;background-repeat:no-repeat}wx-input{display:block;color:#777}wx-checkbox{display:inline-block;width:18px;height:18px;border:1px solid #888;border-radius:50%;margin-right:8px}" +
+      "<!doctype html><html lang='zh-CN'><meta charset=utf-8><style>body{margin:0}wx-view,wx-page,wx-button,wx-image,wx-form,wx-picker,wx-checkbox-group,wx-swiper,wx-swiper-item{display:block}wx-swiper-item{height:100%}wx-image{background-size:cover;background-position:center}wx-image[mode=aspectFit]{background-size:contain;background-repeat:no-repeat}wx-input{display:block;color:#777}wx-checkbox{display:inline-block;width:18px;height:18px;border:1px solid #888;border-radius:50%;margin-right:8px}" +
         common +
         compiled.get(base) +
         "</style>",
@@ -78,14 +89,23 @@ try {
       },
       { tree, assets },
     );
-    for (const width of [320, 768, 390]) {
+    for (const width of widths) {
       await p.setViewportSize({ width, height: 780 });
       assert.ok(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 1,
         ),
-        base + " overflow",
+        base + " overflow at " + width,
       );
+      const small = await p.locator("wx-button").evaluateAll((items) =>
+        items
+          .filter((el) => {
+            const box = el.getBoundingClientRect();
+            return box.height < 43.95 || box.width < 43.95;
+          })
+          .map((el) => el.className),
+      );
+      assert.deepEqual(small, [], base + " small control at " + width);
     }
     if (capture && process.env.CAPTURE === "1") {
       mkdirSync("docs/screenshots", { recursive: true });
@@ -123,10 +143,54 @@ try {
     await render("detail", Object.fromEntries(target.searchParams));
     await p.getByText(cfg.events[0].name, { exact: true }).waitFor();
   } else await render("detail", { view: "about" });
+  for (const online of [true, false]) {
+    const named = {
+      miniOrigin: online ? "https://example.org" : "",
+      name: "溪谷志愿服务与自然教育协作社",
+      nav: { ...cfg.nav, apply: "报名志愿服务", status: "查看申请结果" },
+      features: {
+        ...cfg.features,
+        apply: true,
+        about: true,
+        events: true,
+        news: true,
+      },
+      news: [],
+      events: [],
+    };
+    const client = session(named);
+    const caption = online ? named.nav.status : "本机记录";
+    for (const [name, options] of [
+      ["home", {}],
+      ["detail", { view: "about" }],
+    ]) {
+      const page = await render(name, options, false, 0, client);
+      assert.equal(await p.locator(".next-story").count(), 0);
+      for (const [label, route] of [
+        [caption, "me"],
+        [named.nav.apply, "apply"],
+      ]) {
+        const el = p.getByText(label, { exact: true });
+        const view = await el.getAttribute("data-view", { timeout: 2000 });
+        const handler = await el.getAttribute("bindtap");
+        page[handler]({ currentTarget: { dataset: { view } } });
+        assert.equal(client.nav.at(-1), "/pages/" + route + "/index");
+      }
+    }
+    named.features.apply = false;
+    const disabled = session(named);
+    for (const name of ["home", "detail", "me"]) {
+      await render(name, { view: "about" }, false, 0, disabled);
+      assert.equal(await p.locator("[data-view=apply]").count(), 0);
+      assert.equal(await p.getByText(caption, { exact: true }).count(), 0);
+    }
+    await render("home", {}, false, 0, disabled);
+    assert.equal(await p.locator(".profile[data-view=me]").count(), 1);
+  }
   await render("apply", {}, true);
   await render("me");
   console.log(
-    "WCC + WCSC, 4 views × 3 widths, compiled view tree in Chromium. Not a device test.",
+    "WCC + WCSC, 4 views × 7 widths, alternate labels, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
   );
 } finally {
   await browser.close();

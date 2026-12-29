@@ -1,12 +1,20 @@
-<view class="shell detail">
- <image wx:if="{{about}}" class="team" src="/assets/training.jpg" mode="aspectFill"/>
- <view class="sheet card">
-  <text class="title">{{title}}</text>
-  <text wx:if="{{meta}}" class="muted small">{{meta}}</text>
-  <text wx:if="{{description}}" class="paragraph">{{description}}</text>
-  <button class="line row" wx:for="{{items}}" wx:key="id" data-view="news" data-key="{{item.id}}" bindtap="open">
-   <view class="flex"><text class="line-title">{{item.title}}</text><text class="muted small">{{item.date}}</text></view><text>›</text>
-  </button>
- </view>
- <button wx:if="{{cfg.features.apply}}" class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>
+<view class="shell detail story">
+  <image wx:if="{{about}}" class="team" src="/assets/training.jpg" mode="aspectFill" aria-hidden="true"/>
+  <view class="sheet card">
+    <text class="title">{{title}}</text>
+    <text wx:if="{{meta}}" class="muted small">{{meta}}</text>
+    <text wx:if="{{description}}" class="paragraph">{{description}}</text>
+    <button class="line row" wx:for="{{items}}" wx:key="id" data-view="news" data-key="{{item.id}}" bindtap="open">
+      <view class="flex">
+        <text class="line-title">{{item.title}}</text>
+        <text class="muted small">{{item.date}}</text>
+      </view>
+      <view class="arrow" aria-hidden="true"></view>
+    </button>
+  </view>
+  <view wx:if="{{cfg.features.apply && available}}" class="story-actions">
+    <button class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>
+    <button class="secondary" bindtap="open" data-view="me">{{connected?cfg.nav.status:'本机记录'}}</button>
+  </view>
+  <text class="footnote">{{demo?'虚构演示 · ':''}}本平台不受理紧急求助</text>
 </view>

@@ -1,5 +1,10 @@
 # Changelog
 
+## Mini 0.2.0-rc.1
+
+- A returning volunteer can reach status lookup directly from home or a detail page. The offline build labels this action as a device record. Intake controls follow the shared feature flag.
+- Added a story switch for people who do not swipe, an event agenda with dates, and compiled-view checks at seven widths. See [Mini release notes](docs/mini/README.md).
+
 ## Unreleased
 
 - Keyboard users can jump directly to the current page content. The mobile menu closes on Escape or when focus leaves, keeping the next control visible.
