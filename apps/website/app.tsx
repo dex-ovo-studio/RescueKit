@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
@@ -21,9 +21,53 @@ import "./site.css";
 const { features: f, nav: n } = cfg;
 function Header({ page }: { page: string }) {
   const [menu, setMenu] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    function dismissOutside({ target }: Event) {
+      if (
+        target instanceof Node &&
+        !toggle.current?.contains(target) &&
+        !navigation.current?.contains(target)
+      )
+        setMenu(false);
+    }
+    const desktop = window.matchMedia("(min-width: 901px)");
+    desktop.addEventListener("change", () => setMenu(false), { signal });
+    document.addEventListener("pointerdown", dismissOutside, { signal });
+    document.addEventListener("focusin", dismissOutside, { signal });
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setMenu(false);
+          toggle.current?.focus();
+        }
+      },
+      { signal },
+    );
+    return () => controller.abort();
+  }, [menu]);
   const links = ["home", "about", "news", "events", "contact"] as const;
   return (
     <>
+      <a
+        className="skipContent"
+        href="#main-content"
+        onClick={(event) => {
+          // Hashes select pages here. Keep the current form and route intact.
+          event.preventDefault();
+          const main = document.getElementById("main-content");
+          main?.focus({ preventScroll: true });
+          main?.scrollIntoView();
+        }}
+      >
+        跳到正文
+      </a>
       <div className="bar">
         <div className="wrap">
           <span>
@@ -43,14 +87,22 @@ function Header({ page }: { page: string }) {
             </span>
           </a>
           <button
+            ref={toggle}
             className="mobile"
+            aria-controls="site-navigation"
             aria-label="菜单"
             aria-expanded={menu}
             onClick={() => setMenu(!menu)}
           >
             {menu ? <X /> : <Menu />}
           </button>
-          <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
+          <nav
+            ref={navigation}
+            id="site-navigation"
+            aria-label="主导航"
+            className={menu ? "open" : ""}
+            onClick={() => setMenu(false)}
+          >
             {links
               .filter((x) => x === "home" || f[x])
               .map((x) => (
@@ -64,7 +116,11 @@ function Header({ page }: { page: string }) {
                 </a>
               ))}
             {f.apply && (
-              <a className="cta" href="#apply">
+              <a
+                className="cta"
+                href="#apply"
+                aria-current={page === "apply" ? "page" : undefined}
+              >
                 {n.apply} <ArrowRight size={16} />
               </a>
             )}
@@ -87,7 +143,7 @@ function Title({ eyebrow, title }: { eyebrow: string; title: string }) {
 }
 function Home() {
   return (
-    <main>
+    <main id="main-content" tabIndex={-1}>
       <Hero />
       {f.about && (
         <section id="about" className="wrap block cols about">
@@ -188,7 +244,7 @@ function Home() {
 function Apply() {
   const [receipt, save] = useState("");
   return (
-    <main className="panel">
+    <main id="main-content" tabIndex={-1} className="panel">
       <Title eyebrow="VOLUNTEER" title={receipt ? "申请已提交" : n.apply} />
       {receipt ? (
         <>
@@ -280,7 +336,7 @@ function Apply() {
 function Status() {
   const [item, setItem] = useState<Progress>();
   return (
-    <main className="panel">
+    <main id="main-content" tabIndex={-1} className="panel">
       <Title eyebrow="APPLICATION" title={n.status} />
       <Form
         send={async (v) => {

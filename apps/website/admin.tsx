@@ -28,7 +28,7 @@ export function Admin() {
   }
   if (!key)
     return (
-      <main className="panel">
+      <main id="main-content" tabIndex={-1} className="panel">
         <div className="eyebrow">
           <LockKeyhole size={16} /> REVIEW
         </div>
@@ -51,7 +51,7 @@ export function Admin() {
     );
   const rows = data.rows.filter((x) => filter === "all" || x.state === filter);
   return (
-    <main className="wrap block">
+    <main id="main-content" tabIndex={-1} className="wrap block">
       <div className="row between">
         <div>
           <div className="eyebrow">
