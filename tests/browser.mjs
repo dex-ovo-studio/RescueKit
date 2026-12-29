@@ -73,10 +73,21 @@ try {
   const btn = (name) => p.getByRole("button", { name, exact: true });
   await p.goto(root);
   await p.getByRole("heading", { name: cfg.name }).waitFor();
+  if (!cfg.heroVideo) {
+    assert.equal(await p.locator(".hero video, .heroPlayback").count(), 0);
+    assert.equal(
+      await p.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .some((entry) => /\/intro-(wide|portrait)\./.test(entry.name)),
+      ),
+      false,
+    );
+  }
   await snap("website");
   const hero = p.locator(".hero");
   assert.deepEqual(
-    await hero.getByRole("button").allInnerTexts(),
+    await hero.locator(".buttons").getByRole("button").allInnerTexts(),
     cfg.features.apply ? [cfg.nav.apply, cfg.nav.status] : [],
   );
   assert.equal(

@@ -1,6 +1,7 @@
 import { cpSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { config } from "./config.mjs";
+import { prepareClips } from "./hero.mjs";
 const cfg = config();
 const variant = process.argv[2] || "all";
 if (!["web", "mini", "all"].includes(variant))
@@ -23,6 +24,7 @@ function media(dir) {
   }
 }
 if (variant !== "mini") {
+  const clips = prepareClips(cfg.heroVideo);
   execFileSync(
     process.execPath,
     ["node_modules/typescript/bin/tsc", "--noEmit"],
@@ -41,6 +43,7 @@ if (variant !== "mini") {
     define: { "process.env.NODE_ENV": '"production"' },
   });
   media("dist/website");
+  clips("dist/website");
   cpSync("apps/website/index.html", "dist/website/index.html");
   for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) {
     cpSync(file, "dist/website/" + file);
@@ -50,5 +53,6 @@ if (variant !== "mini") {
 }
 if (variant !== "web") {
   const { buildMini } = await import("./mini.mjs");
-  buildMini(cfg, media);
+  const { heroVideo, ...mobile } = cfg;
+  buildMini(mobile, media);
 }

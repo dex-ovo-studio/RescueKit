@@ -1,8 +1,13 @@
 import { readFileSync as read } from "node:fs";
 import vm from "node:vm";
 const src = "dist/miniprogram/";
+export function mobileBrand() {
+  return JSON.parse(
+    read(src + "brand.js", "utf8").replace(/^module\.exports = /, ""),
+  );
+}
 export function session(overrides = {}, request) {
-  const cfg = JSON.parse(read("configs/brand.json", "utf8"));
+  const cfg = mobileBrand();
   const settings = { ...cfg, ...overrides };
   const storage = new Map(),
     nav = [],

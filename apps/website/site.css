@@ -99,11 +99,56 @@ nav .link[aria-current]:after {
   display: none;
 }
 .hero {
+  position: relative;
+  isolation: isolate;
   background:
     linear-gradient(90deg, #081f35ac, transparent 65%),
     linear-gradient(0deg, #061d3677, transparent 25%),
     url(/ridge.jpg) center 48% / cover;
   color: white;
+}
+.heroFilm,
+.heroFilm video,
+.heroFilm .filmShade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.heroFilm {
+  z-index: -1;
+}
+.heroFilm video {
+  object-fit: cover;
+  opacity: 0;
+}
+.heroFilm video.playing:not([hidden]) {
+  opacity: 1;
+}
+.heroFilm video.playing:not([hidden]) + .filmShade {
+  background:
+    linear-gradient(90deg, #071d34eb, #071d34bb 56%, #071d3426),
+    linear-gradient(0deg, #071d34d9, transparent 28%);
+}
+.hero .heroPlayback {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 16px;
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+  background: #071d34d9;
+  border: 1px solid #ffffffad;
+  border-radius: 50%;
+  color: #fff;
+}
+.hero .heroPlayback:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #071d34;
 }
 .hero .wrap {
   padding: clamp(78px, 7.6vw, 150px) 0;
@@ -395,6 +440,9 @@ main:focus-visible {
   }
 }
 @media (max-width: 640px) {
+  .heroFilm video.playing:not([hidden]) + .filmShade {
+    background: linear-gradient(0deg, #061e35f5, #061e35c9 60%, #061e3526);
+  }
   .bar {
     letter-spacing: 0;
     font-size: 11px;
