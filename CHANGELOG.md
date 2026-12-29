@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Preserved the early recruitment website and public Mini Program home as independently buildable, offline source examples. The default deployments are unchanged.
+
 ## 0.1.0-rc.1 · pre-release
 
 - Adapted two early volunteer-service interfaces into a separately maintained website and native WeChat Mini Program.

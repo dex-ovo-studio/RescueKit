@@ -5,6 +5,10 @@ The website and WeChat Mini Program adapt selected user-interface code
 from early volunteer-service prototypes. The branding, configuration,
 application service and review process have been adapted for reuse.
 
+The optional history examples also adapt these early layouts. Their
+content, page controls, images and build scripts were changed for an
+offline demonstration.
+
 The web client incorporates React, React DOM, Scheduler and Lucide.
 See THIRD_PARTY_NOTICES.txt for the applicable terms and attributions.
 Two landscape illustrations were created with OpenAI image generation
