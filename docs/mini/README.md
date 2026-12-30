@@ -8,6 +8,7 @@ The Mini Program has a separate prerelease series. Website and Mini Program buil
 
 | Build | What changed / 变更 | Verification / 记录 |
 | --- | --- | --- |
+| [0.2.0-rc.10](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.10) | Search guidance for urgent help and applications | [Report](rc.10.md) |
 | [0.2.0-rc.9](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.9) | Live field checks · 申请必填项核对 | [Report](rc.9.md) |
 | [0.2.0-rc.8](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.8) | Contact from the home screen · 首页展开日常联系方式 | [Report](rc.8.md) |
 | [0.2.0-rc.7](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.7) | Leave warnings and interrupted submissions · 离开提醒与提交核对 | [Report](rc.7.md) |
@@ -22,9 +23,9 @@ The Mini Program has a separate prerelease series. Website and Mini Program buil
 
 ## Open the tour / 直接看导览
 
-[Download the offline HTML / 下载离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.9/RescueKit-Mini-0.2.0-rc.9-guide.html) · [Checksums / 校验值](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.9/SHA256SUMS.txt)
+[Download the offline HTML / 下载离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.10/RescueKit-Mini-0.2.0-rc.10-guide.html) · [Checksums / 校验值](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.10/SHA256SUMS.txt)
 
-Open the downloaded file in a current desktop browser. Choose an activity, filter notices, follow the application prompts and view the sample record. The controls move between examples and never accept text. Use Back or Escape to return. The file includes the sample media, captions and licenses. No service or WeChat account is required.
+Open the downloaded file in a current desktop browser. Choose an activity, filter notices, follow the application prompts and view the sample record. The controls move between examples and never accept text. Follow Next from an activity or notice to see the new search examples. Back or Escape restores the selected result when returning from a detail page. The file includes the sample media, captions and licenses. No service or WeChat account is required.
 
 保存文件后，核对 SHA-256，用新版浏览器打开。点左边的章节或画面中的按钮即可体验，手机上章节在顶部。点击空表的保存按钮查看纠错提示，再点输入框显示虚构资料。切换深色和大字，按 Esc 或“返回”回到上一步。导览只切换样例，关闭后没有保存记录。微信运行环境和真实投递仍需单独核对。
 

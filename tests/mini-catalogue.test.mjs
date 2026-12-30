@@ -111,6 +111,8 @@ test("disabled, empty and missing feeds cannot expose an unavailable detail", ()
       const list = load("detail", { view });
       assert.equal(list.data.available, !!cfg.features.news);
       list.search(query("课堂"));
+      list.search(query("入队"));
+      assert.equal(list.data.intent, "");
       list.next();
       list.reset();
       assert.equal(list.data.total, 0);
@@ -126,5 +128,125 @@ test("disabled, empty and missing feeds cannot expose an unavailable detail", ()
     });
     assert.equal(disabled.data.title, "栏目未开放");
     assert.equal(disabled.data.missing, "");
+  }
+});
+
+test("urgent searches take priority over recruitment without contacting anyone", () => {
+  for (const view of ["news", "event"]) {
+    for (const apply of [true, false]) {
+      const calls = [];
+      const { load, nav, storage, wx } = session(
+        { ...feed, features: { ...feed.features, apply, contact: true } },
+        () => calls.push("request"),
+      );
+      wx.makePhoneCall = () => calls.push("call");
+      const list = load("detail", { view });
+      for (const text of [
+        "求救",
+        "救命",
+        "热线",
+        "救援热线",
+        "紧急求助",
+        "申请救援",
+        "我被困了",
+        "需要急救",
+        "求援",
+        "求 救！",
+        "求，救",
+        "紧急",
+        "呼叫救援",
+        "救援",
+        "救护车",
+        "急救电话",
+        "救援队电话",
+        "报名热线 救命",
+        "入队 报名 救命",
+        "遇险 怎么查进度",
+        "SOS",
+      ]) {
+        list.search(query(text));
+        assert.equal(list.data.total, 0);
+        assert.equal(list.data.intent, "urgent", text);
+        assert.equal(list.data.query, text);
+      }
+      list.reset();
+      assert.equal(list.data.intent, "");
+      assert.deepEqual(calls, []);
+      assert.deepEqual(nav, []);
+      assert.equal(storage.size, 0);
+    }
+  }
+});
+
+test("urgent guidance survives matching stories and paging without changing results", () => {
+  const { load, nav } = session({
+    ...feed,
+    events: events.map((e) => ({ ...e, name: "救命" })),
+    news: news.map((n) => ({ ...n, title: "救命" })),
+  });
+  for (const [view, field] of [
+    ["news", "items"],
+    ["event", "events"],
+  ]) {
+    const list = load("detail", { view });
+    list.search(query("救命"));
+    assert.equal(list.data.intent, "urgent");
+    assert.equal(list.data.total, events.length);
+    assert.equal(list.data[field].length, 10);
+    list.next();
+    assert.equal(list.data.intent, "urgent");
+    assert.equal(list.data[field].length, 20);
+    const key = list.data[field][19].id;
+    list.open({ currentTarget: { dataset: { view, key } } });
+    assert.equal(
+      nav.at(-1),
+      "/pages/detail/index?view=" + view + "&id=hike-19",
+    );
+    list.search(query("水壶"));
+    assert.equal(list.data.intent, "");
+    assert.equal(list.data.total, 1);
+  }
+});
+
+test("only unmatched service terms suggest enabled application or record actions", () => {
+  for (const view of ["news", "event"]) {
+    for (const apply of [true, false]) {
+      for (const miniOrigin of ["", "https://example.org"]) {
+        const { load, nav, storage } = session({
+          ...feed,
+          miniOrigin,
+          features: { ...feed.features, apply },
+          news: [{ ...news[0], title: "急救课报名" }],
+          events: [{ ...events[0], name: "急救课报名" }],
+        });
+        const list = load("detail", { view });
+        for (const [term, expected] of [
+          ["查询进度", "me"],
+          ["查 进度", "me"],
+          ["报名进度", "me"],
+          ["申请回执", "me"],
+          ["查询申请", "me"],
+          ["查申请", "me"],
+          ["报名热线", "apply"],
+          ["咨询热线", ""],
+          ["入队", "apply"],
+          ["申请", "apply"],
+          ["怎么报名", "apply"],
+          ["加入我们", "apply"],
+          ["普通词", ""],
+          ["", ""],
+        ]) {
+          list.search(query(term));
+          assert.equal(list.data.intent, apply ? expected : "", term);
+        }
+        for (const text of ["报名", "急救", "急救课报名"]) {
+          list.search(query(text));
+          assert.equal(list.data.total, 1);
+          assert.equal(list.data.intent, text === "急救" ? "urgent" : "");
+        }
+        assert.deepEqual(nav, []);
+        assert.equal(storage.size, 0);
+      }
+    }
   }
 });

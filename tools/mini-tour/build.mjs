@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "be4cd4a9c85349c0053a869d99db2b7762d2f5295acf95a242c6003b6138202b")
+  if (sampleDigest(load) !== "f2cbf6569ff9140a6cc682ad367835c9f90b71e5e084995b4ad9e2be5ef280a7")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
@@ -67,6 +67,7 @@ function snapshot(node, id, group) {
   let attrs = a.class ? ' class="' + html(a.class) + '"' : "";
   let target,
     label = a.ariaLabel;
+  if (a.ariaRole === "alert") attrs += ' role="alert"';
   if (a.ariaHidden === "true") attrs += ' aria-hidden="true"';
   if (tag === "wx-image") {
     const image = media.find((name) => a.src === "/assets/" + name);
@@ -175,6 +176,30 @@ async function scenes(draw) {
       "点结果查看详情，或点“清空”恢复完整列表。",
       view + "-" + rows[1].id,
     );
+    if (view === "event") {
+      page.search(input("求救"));
+      list(
+        "event-urgent",
+        "紧急求助提示",
+        "这里不能呼救。遇险请立即拨打当地报警或急救电话。点“查看全部”清除搜索。",
+        next,
+      );
+    } else {
+      page.search(input("查进度"));
+      list(
+        "news-progress",
+        "查询进度提示",
+        "这份演示只有本机记录。点下方入口查看示例，或继续看入队提示。",
+        "news-join",
+      );
+      page.search(input("入队"));
+      list(
+        "news-join",
+        "查找申请入口",
+        "列表中没有匹配公告时，可从下方入口查看申请步骤。",
+        next,
+      );
+    }
     for (const row of rows)
       capture("detail", client.load("detail", { view, id: row.id }), view)(
         view + "-" + row.id,
@@ -182,7 +207,7 @@ async function scenes(draw) {
         view === "event"
           ? "核对时间、地点和参加方式。点“返回”回到刚才的画面。"
           : "这里显示公告的日期和正文。想了解申请流程，可以点“加入我们”。",
-        next,
+        view === "event" ? "event-urgent" : "news-progress",
       );
   }
 

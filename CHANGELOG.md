@@ -23,6 +23,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.10
+
+- Common urgent queries in Mini Program event and news lists now show how to reach local emergency services. Matching articles remain available. The application buttons stay hidden until the visitor changes or clears the urgent query.
+- Searches with no matching story can lead to an enabled application or status action. Offline builds show local records. The [offline tour](docs/mini/rc.10.md) adds three examples and restores keyboard focus when visitors return from a result.
+
 ## Mini 0.2.0-rc.9
 
 - The Mini Program form shows the number of passing checks and the next item to review. Four passing checks still require a deliberate save or submit. A change to a field or consent immediately updates the summary.

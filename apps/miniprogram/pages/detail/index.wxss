@@ -12,6 +12,13 @@
 .find { gap: 8px; margin-block: 16px 8px; }
 .find input { margin: 0; }
 .find .clear { flex: none; text-align: center; }
+.urgent {
+  margin-block: 12px;
+  padding: 12px;
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--field);
+}
 .where { margin-block: 16px; padding-block: 12px; border-block: 1px solid var(--line); }
 .accent-state { display: block; margin-top: 4px; font-size: 0.875em; color: var(--accent); }
 .no-matches { text-align: center; padding-top: 20px; }

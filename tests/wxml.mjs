@@ -457,11 +457,60 @@ try {
     await drawPage("detail", list);
     assert.equal(await p.locator(selector).count(), 10);
   }
+  // Exercise the compiled template as well as the controller. Queries stay local.
+  for (const online of [true, false])
+    for (const apply of [true, false]) {
+      const client = session({
+        miniOrigin: online ? "https://example.org" : "",
+        features: { events: true, news: true, apply },
+        events: [{ ...events[0], name: "求救信号演练" }],
+        news: [{ id: "lesson", title: "求救信号演练", date: "2027-03-12" }],
+        nav: { ...cfg.nav, status: "凭回执核对结果", apply: "填写报名资料" },
+      });
+      client.wx.getAppBaseInfo = () => ({ fontSizeSetting: 22 });
+      await p.emulateMedia({ colorScheme: online ? "light" : "dark" });
+      for (const view of ["event", "news"]) {
+        const list = await render("detail", { view }, false, 0, client);
+        const actions = p.locator(".story-actions wx-button");
+        const search = async (term) => {
+          await trigger(list, "wx-input", "bindinput", term);
+          await drawPage("detail", list);
+        };
+        for (const term of ["求救", "救命"]) {
+          await search(term);
+          assert.match(await p.locator(".urgent").innerText(), /报警或急救/);
+          assert.match(await p.locator(".urgent").innerText(), /不受理紧急求助/);
+          assert.equal(await actions.count(), 0);
+          assert.equal(await p.locator("[data-key]").count(), Number(term === "求救"));
+        }
+        for (const [term, target, label] of [
+          ["查进度", "me", online ? "凭回执核对结果" : "本机记录"],
+          ["入队", "apply", "填写报名资料"],
+        ]) {
+          await search(term);
+          assert.equal(await p.locator(".urgent").count(), 0);
+          const tip = p.locator(".no-matches .tip");
+          assert.equal(await tip.count(), Number(apply));
+          assert.equal(await actions.count(), Number(apply));
+          if (apply) {
+            assert.equal(await actions.getAttribute("data-view"), target);
+            assert.equal(await actions.innerText(), label);
+            assert((await tip.innerText()).includes(label));
+          }
+        }
+        await trigger(list, ".clear", "bindtap");
+        await drawPage("detail", list);
+        assert.equal(await p.locator(".no-matches,.urgent").count(), 0);
+        assert.equal(await actions.count(), apply ? 2 : 0);
+        assert.equal(client.storage.size + client.nav.length, 0);
+      }
+    }
+  await p.emulateMedia({ colorScheme: "light" });
   await render("apply", {}, true);
   await render("me");
   await checkDisplay(p, cfg, render, drawPage, trigger);
   console.log(
-    "WCC + WCSC, 4 views × 7 widths, alternate labels, feed search, return navigation, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
+    "WCC + WCSC, 4 views × 7 widths, alternate labels, feed search and urgent guidance, return navigation, form recovery, receipt lookup, offline and disabled paths, compiled view tree in Chromium. Not a device test.",
   );
 } finally {
   await browser.close();
