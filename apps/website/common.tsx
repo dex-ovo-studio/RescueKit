@@ -12,6 +12,7 @@ export function Form({
   send,
   children,
   cls = "",
+  pending = false,
 }: {
   send: (
     data: Record<string, FormDataEntryValue>,
@@ -19,14 +20,16 @@ export function Form({
   ) => Promise<void>;
   children: React.ReactNode;
   cls?: string;
+  pending?: boolean;
 }) {
   let [busy, set] = useState(false);
   return (
     <form
       className={cls}
+      aria-busy={pending || undefined}
       onSubmit={async (e) => {
         e.preventDefault();
-        if (busy) return;
+        if (busy || pending) return;
         let form = e.currentTarget,
           obj = Object.fromEntries(new FormData(form));
         set(true);
@@ -39,7 +42,7 @@ export function Form({
         }
       }}
     >
-      <fieldset disabled={busy}>{children}</fieldset>
+      <fieldset disabled={busy || pending}>{children}</fieldset>
     </form>
   );
 }

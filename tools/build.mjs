@@ -50,7 +50,17 @@ if (variant !== "mini") {
   media("dist/website");
   clips("dist/website");
   thanks.write("dist/website");
-  cpSync("apps/website/index.html", "dist/website/index.html");
+  // Encode text for the initial document, before the client reads the route.
+  const template = readFileSync("apps/website/index.html", "utf8").split(
+    "{{brandName}}",
+  );
+  if (template.length !== 2)
+    throw Error("Expected one website title placeholder");
+  const title = cfg.name
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+  writeFileSync("dist/website/index.html", template.join(title));
   for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) {
     cpSync(file, "dist/website/" + file);
   }

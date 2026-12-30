@@ -36,14 +36,76 @@ export async function checkApplicants(p, root, cfg, checkContrast) {
     await fit();
   };
 
+  const backTo = async (entry) => {
+    await p.goBack();
+    await entry.and(p.locator(":focus")).waitFor();
+    assert.ok(
+      await entry.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return (
+          el === document.activeElement &&
+          box.top >= 0 &&
+          box.bottom <= innerHeight
+        );
+      }),
+      "Back must focus the original visible control",
+    );
+  };
   await p.emulateMedia({ colorScheme: "dark" });
   p.on("request", record);
   try {
+    // The destination may have a different menu layout by the time Back is used.
+    const menu = p.locator("button.mobile");
+    const first = cfg.features.news && cfg.news[0];
+    for (const [before, after] of [
+      [320, 320],
+      [1440, 1440],
+      [900, 901],
+      [901, 900],
+    ]) {
+      const origin =
+        before === after
+          ? "home"
+          : first
+            ? "news/" + first.id + "/read"
+            : "join";
+      const title =
+        before === after
+          ? cfg.name
+          : (first?.title ?? "志愿者招募") + " · " + cfg.name;
+      await p.goto(root + "/#" + origin);
+      await p.waitForFunction((t) => document.title === t, title);
+      for (const route of ["apply", "status"]) {
+        await p.setViewportSize({ width: before, height: 700 });
+        if (before <= 900) await menu.press("Enter");
+        const link = p.locator('nav a[href="#' + route + '"]');
+        await link.press("Enter");
+        await page.locator("main:focus").waitFor();
+        await p.setViewportSize({ width: after, height: 700 });
+        await backTo(after <= 900 ? menu : link);
+        assert.equal(await menu.getAttribute("aria-expanded"), "false");
+        assert.equal(await p.title(), title);
+      }
+    }
+    assert.deepEqual(posts, []);
     for (const width of [320, 1440]) {
       posts.length = 0;
       await p.setViewportSize({ width, height: 700 });
-      await p.goto(root + "/#join");
       const actions = p.locator("#join .joinActions");
+      for (const start of ["home", "join"]) {
+        await p.goto(root + "/#" + start);
+        for (const route of ["apply", "status"]) {
+          const entry =
+            start === "home"
+              ? p
+                  .locator(".hero .buttons")
+                  .getByRole("button", { name: cfg.nav[route], exact: true })
+              : actions.locator('a[href="#' + route + '"]');
+          await entry.press("Enter");
+          await page.locator("main:focus").waitFor();
+          await backTo(entry);
+        }
+      }
       await actions.waitFor();
       assert.ok(
         await p.evaluate(() => {
@@ -72,7 +134,16 @@ export async function checkApplicants(p, root, cfg, checkContrast) {
       await nickname.fill("Pine");
       await p.locator("[name=email]").fill("pine@example.org");
       await p.locator("select").selectOption(cfg.directions[0]);
-      await p.locator("[name=consent]").check();
+      const consent = p.locator("[name=consent]");
+      assert.ok(
+        await consent.evaluate(
+          (el) =>
+            document.getElementById(el.getAttribute("aria-describedby"))
+              ?.textContent ===
+            document.querySelector("form .info")?.textContent,
+        ),
+      );
+      await consent.check();
       const note = page.locator(".recruitNote");
       await note.locator("summary").press("Enter");
       await note.locator("p").waitFor();

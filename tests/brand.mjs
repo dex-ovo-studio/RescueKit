@@ -166,7 +166,14 @@ try {
     " <示例>";
   testWebsite();
   cfg.news = [];
+  // Exercise literal entity text, a closing tag and a replacement token.
+  cfg.name = "Oak &amp; </title> $&";
   testWebsite();
+  assert.ok(
+    load("website/index.html").includes(
+      "<title>Oak &amp;amp; &lt;/title&gt; $&amp;</title>",
+    ),
+  );
   console.log(
     "Rebrand, single feeds, stale links, scoped IDs and both intake modes OK",
   );

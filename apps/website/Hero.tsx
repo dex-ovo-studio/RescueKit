@@ -13,10 +13,14 @@ export function Hero() {
         <p>{cfg.motto}</p>
         {cfg.features.apply && (
           <div className="buttons">
-            <button onClick={() => (location.hash = "apply")}>
+            <button
+              data-applicant="hero-apply"
+              onClick={() => (location.hash = "apply")}
+            >
               {cfg.nav.apply} <ArrowRight size={18} />
             </button>
             <button
+              data-applicant="hero-status"
               className="glass"
               onClick={() => (location.hash = "status")}
             >

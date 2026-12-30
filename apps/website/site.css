@@ -567,6 +567,13 @@ label {
 .applicantPage :is(button, .check, .buttons a) {
   min-height: 44px;
 }
+.applicantPage form[aria-busy="true"] button:disabled {
+  opacity: 1;
+  background: #43576a;
+}
+.applicantPage form[aria-busy="true"] :is(input, select):disabled {
+  color: #43576a;
+}
 .applicantPage .buttons {
   margin-top: 16px;
 }

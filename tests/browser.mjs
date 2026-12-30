@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
+import { checkContinuity } from "./web-continuity.mjs";
 import { checkApplicants } from "./web-applicants.mjs";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
@@ -79,13 +80,27 @@ try {
   p.setDefaultTimeout(5000);
   const errors = [];
   const ready = watchResources(p, root, errors);
-  await p.route("**/*", (route) => {
+  const localOnly = (route) => {
     if (new URL(route.request().url()).origin !== root) {
       errors.push("External request");
       return route.abort();
     }
     return route.continue();
+  };
+  await p.route("**/*", localOnly);
+  // Read the title straight from the served document, before an app can replace it.
+  const initial = await b.newPage({
+    locale: "en-US",
+    javaScriptEnabled: false,
   });
+  try {
+    await initial.route("**/*", localOnly);
+    await initial.goto(root);
+    assert.equal(await initial.locator("head > title").textContent(), cfg.name);
+    assert.equal(await initial.title(), cfg.name);
+  } finally {
+    await initial.close();
+  }
   const check = async () => {
     await ready();
     assert.ok(
@@ -115,6 +130,7 @@ try {
   const btn = (name) => p.getByRole("button", { name, exact: true });
   await p.goto(root);
   await p.getByRole("heading", { name: cfg.name }).waitFor();
+  assert.equal(await p.title(), cfg.name);
   if (!cfg.heroVideo) {
     assert.equal(await p.locator(".hero video, .heroPlayback").count(), 0);
     assert.equal(
@@ -591,6 +607,7 @@ try {
   if (cfg.features.apply) {
     await checkApplicants(p, root, cfg, checkContrast);
     await checkSubmission(b, root, cfg);
+    await checkContinuity(b, root, cfg);
   }
   assert.deepEqual(errors, []);
   console.log(
