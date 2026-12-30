@@ -22,8 +22,15 @@
                placeholder="{{list==='event'?'活动、日期或地点':'标题、日期或内容'}}"/>
         <button wx:if="{{query}}" class="link clear" bindtap="reset">清空</button>
       </view>
+      <view wx:if="{{intent==='urgent'}}" class="urgent" aria-role="alert">
+        <text class="line-title">如遇紧急情况，请立即拨打当地报警或急救电话。</text>
+        <text class="tip">{{demo?'虚构演示 · ':''}}本平台不受理紧急求助。</text>
+      </view>
       <view wx:if="{{hasRecords && !total}}" class="no-matches">
         <text class="muted">没有匹配的内容</text>
+        <text wx:if="{{intent==='me' && connected}}" class="tip">请在下方「{{cfg.nav.status}}」凭申请回执查询。</text>
+        <text wx:elif="{{intent==='me'}}" class="tip">离线演示仅支持查看下方「本机记录」。</text>
+        <text wx:elif="{{intent==='apply'}}" class="tip">如需申请加入，请选择下方「{{cfg.nav.apply}}」。{{connected?'':'演示申请仅保存在本机，不会发送。'}}</text>
         <button class="link" bindtap="reset">查看全部</button>
       </view>
       <block wx:elif="{{list==='event'}}">
@@ -42,9 +49,9 @@
       <button wx:if="{{more}}" class="secondary" bindtap="next">查看更多</button>
     </block>
   </view>
-  <view wx:if="{{cfg.features.apply && available}}" class="story-actions">
-    <button class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>
-    <button class="secondary" bindtap="open" data-view="me">{{connected?cfg.nav.status:'本机记录'}}</button>
+  <view wx:if="{{cfg.features.apply && available && intent!=='urgent'}}" class="story-actions">
+    <button wx:if="{{intent!=='me'}}" class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>
+    <button wx:if="{{intent!=='apply'}}" class="{{intent==='me'?'primary':'secondary'}}" bindtap="open" data-view="me">{{connected?cfg.nav.status:'本机记录'}}</button>
   </view>
-  <text class="footnote">{{demo?'虚构演示 · ':''}}本平台不受理紧急求助</text>
+  <text wx:if="{{intent!=='urgent'}}" class="footnote">{{demo?'虚构演示 · ':''}}本平台不受理紧急求助{{query?'。遇险请立即拨打当地报警或急救电话。':''}}</text>
 </view>
