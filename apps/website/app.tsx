@@ -119,6 +119,7 @@ function Header({ page }: { page: string }) {
           <nav
             ref={navigation}
             id="site-navigation"
+            onClickCapture={rememberApplicant}
             aria-label="主导航"
             className={menu ? "open" : ""}
             onClick={() => setMenu(false)}
@@ -129,6 +130,7 @@ function Header({ page }: { page: string }) {
                 <a
                   className="link"
                   key={x}
+                  data-applicant={x === "status" ? "nav-status" : undefined}
                   href={"#" + x}
                   onClick={revisit}
                   aria-current={page === x ? "page" : undefined}
@@ -139,6 +141,7 @@ function Header({ page }: { page: string }) {
             {f.apply && (
               <a
                 className="cta"
+                data-applicant="nav-apply"
                 href="#apply"
                 onClick={revisit}
                 aria-current={page === "apply" ? "page" : undefined}
@@ -248,22 +251,32 @@ function rememberHeadline(e: React.MouseEvent<HTMLAnchorElement>) {
   );
 }
 
-// Save a fixed control name on the originating home entry, never a field value.
+// Save a fixed control name on the originating entry, never a field value.
 function rememberApplicant(e: React.MouseEvent<HTMLElement>) {
   if (!followsInPlace(e) || !(e.target instanceof Element)) return;
-  const entry =
-    e.target.closest<HTMLElement>("[data-applicant]")?.dataset.applicant;
+  const control = e.target.closest<HTMLElement>("[data-applicant]");
+  if (control instanceof HTMLAnchorElement && control.hash === location.hash)
+    return;
+  const entry = control?.dataset.applicant;
   if (entry) history.replaceState({ ...history.state, applicant: entry }, "");
 }
 
 function restoreApplicant(previous: string) {
   if (previous !== "apply" && previous !== "status") return false;
   const entry = history.state?.applicant;
-  if (entry !== "hero-" + previous && entry !== "join-" + previous)
+  if (
+    entry !== "hero-" + previous &&
+    entry !== "join-" + previous &&
+    entry !== "nav-" + previous
+  )
     return false;
-  const target = document.querySelector<HTMLElement>(
+  let target = document.querySelector<HTMLElement>(
     '[data-applicant="' + entry + '"]',
   );
+  // A closed mobile menu hides its links. Restore the visible toggle instead,
+  // even if the viewport changed while the form was open.
+  if (entry === "nav-" + previous && target && !target.getClientRects().length)
+    target = document.querySelector('button[aria-controls="site-navigation"]');
   if (!target) return false;
   target.focus({ preventScroll: true });
   target.scrollIntoView({ block: "center" });
@@ -723,16 +736,13 @@ function App() {
   useEffect(() => {
     const title = thanks?.title ?? reading?.title ?? sectionTitle(page);
     document.title = title ? title + " · " + cfg.name : cfg.name;
-    if (reading || thanks) {
-      document
-        .getElementById(thanks ? "thanks-title" : "reading-title")
-        ?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
-    } else {
-      if (
-        !restoreApplicant(previous.current) &&
-        !restoreHeadline(previous.current)
-      )
+    if (!restoreApplicant(previous.current)) {
+      if (reading || thanks) {
+        document
+          .getElementById(thanks ? "thanks-title" : "reading-title")
+          ?.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      } else if (!restoreHeadline(previous.current))
         showDestination(page, page !== previous.current);
     }
     previous.current = page;
