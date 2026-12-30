@@ -1,3 +1,6 @@
+:root {
+  color-scheme: only light;
+}
 body {
   color: #182f42;
   background: #f6f7f9;
@@ -379,13 +382,22 @@ details {
   align-items: center;
 }
 .joinActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
   margin-top: 24px;
+}
+.joinActions > div {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 7px;
+  min-width: 0;
+  color: #43576a;
+  text-align: center;
 }
 .joinActions a {
   display: inline-flex;
+  justify-content: center;
   gap: 9px;
   align-items: center;
   max-width: 100%;
@@ -492,6 +504,130 @@ label {
   width: 18px;
   margin: 0;
   flex: none;
+}
+.applicantPage {
+  width: min(810px, 92%);
+  margin: 26px auto 48px;
+}
+.applicantLinks,
+.applicantLinks a,
+.applicantPage h1,
+.receiptLookup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.applicantLinks {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.applicantLinks a {
+  color: #173a52;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+}
+.applicantLinks span {
+  color: #43576a;
+}
+.applicantPage svg {
+  flex: none;
+}
+.applicantPage a:is(:hover, :focus-visible),
+.recruitNote summary:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.applicantPage .panel {
+  width: 100%;
+  margin: 0;
+  min-height: 0;
+  padding-block: clamp(22px, 3vw, 38px);
+}
+.applicantPage h1 {
+  color: #132d44;
+  font-size: clamp(24px, 2.5vw, 32px);
+}
+.applicantPage p {
+  color: #43576a;
+}
+.applicantPage label {
+  font-size: 15px;
+}
+.applicantPage input::placeholder {
+  color: #576c7b;
+  opacity: 1;
+}
+.applicantPage :is(input, select) {
+  border-color: #7e8c98;
+}
+.applicantPage :is(button, .check, .buttons a) {
+  min-height: 44px;
+}
+.applicantPage .buttons {
+  margin-top: 16px;
+}
+.applicantPage .buttons a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
+.applicantPage .info {
+  margin-block: 12px;
+  padding: 14px 16px;
+}
+.applicantPage .check {
+  margin-block: 12px;
+}
+.recruitNote {
+  border-block: 1px solid var(--line);
+}
+.recruitNote summary {
+  min-height: 44px;
+  padding-block: 10px;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.receiptLookup {
+  align-items: end;
+  gap: 14px;
+}
+.receiptLookup label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.applicantPage .receiptLookup button {
+  min-height: 48px;
+}
+.receiptResult {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+}
+.receiptResult dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+.receiptResult dt {
+  color: #43576a;
+}
+.receiptResult dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.receiptResult .link {
+  padding-inline: 0;
+  color: #173a52;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.applicantPage :focus-visible {
+  outline-color: #173a52;
 }
 .receipt {
   padding: 16px;
@@ -720,9 +856,42 @@ main:focus-visible {
     padding: 18px;
   }
   .joinActions a {
-    flex: 1 1 auto;
-    justify-content: center;
-    padding-inline: 12px;
+    padding-inline: 8px;
+  }
+  .applicantPage {
+    margin: 10px auto 24px;
+  }
+  .applicantLinks {
+    margin-bottom: 6px;
+    gap: 0 8px;
+    font-size: 14px;
+  }
+  .applicantPage .panel {
+    padding-inline: 18px;
+  }
+  .applicantPage label:not(.check) {
+    margin-bottom: 14px;
+  }
+  .receiptLookup {
+    display: block;
+  }
+  .applicantPage form button {
+    width: 100%;
+  }
+  .receiptResult dl {
+    grid-template-columns: 1fr;
+  }
+  .receiptResult dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .receiptResult dt {
+    flex: none;
+  }
+  .receiptResult dd {
+    text-align: right;
+    margin: 0;
   }
   footer .wrap {
     align-items: flex-start;

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowRight,
   CalendarDays,
+  ChevronLeft,
   ChevronRight,
   Mail,
   Megaphone,
@@ -384,19 +385,29 @@ function Home() {
             <Title eyebrow="JOIN THE TEAM" title={recruitmentTitle} />
             <p className="lead">{cfg.recruit}</p>
             <div className="joinActions">
-              <a className="cta" href="#apply">
-                {n.apply} <ArrowRight size={17} aria-hidden />
-              </a>
-              <a className="lookup" href="#status">
-                {n.status} <ChevronRight size={17} aria-hidden />
-              </a>
+              <div>
+                <span id="apply-hint">首次申请</span>
+                <a className="cta" href="#apply" aria-describedby="apply-hint">
+                  {n.apply} <ArrowRight size={17} aria-hidden />
+                </a>
+              </div>
+              <div>
+                <span id="lookup-hint">已有申请回执</span>
+                <a
+                  className="lookup"
+                  href="#status"
+                  aria-describedby="lookup-hint"
+                >
+                  {n.status} <ChevronRight size={17} aria-hidden />
+                </a>
+              </div>
             </div>
           </div>
           <ol className="joinSteps" role="list" aria-label="报名流程">
             {[
-              ["01", "提交意向", "选择服务方向"],
-              ["02", "保存回执", "请妥善保管查询凭据"],
-              ["03", n.status, "查看审核结果"],
+              ["01", "提交申请", "填写昵称和邮箱，选择服务方向"],
+              ["02", "保存申请回执", "回执只显示一次，请勿转发"],
+              ["03", n.status, "使用申请回执查看审核结果"],
             ].map(([no, x, sub]) => (
               <li className="step" key={no}>
                 <b aria-hidden>{no}</b>
@@ -410,6 +421,43 @@ function Home() {
     </main>
   );
 }
+// Keep the first field next in the tab order after "Skip to content".
+// Only the destination is shared between pages, never a form value.
+function ApplicantPage({
+  mode,
+  children,
+}: {
+  mode: "apply" | "status" | "submitted";
+  children: ReactNode;
+}) {
+  const lookup = mode === "status";
+  const submitted = mode === "submitted";
+  return (
+    <div className="applicantPage">
+      <div className="applicantLinks" role="navigation" aria-label="志愿者申请">
+        <a href="#join">
+          <ChevronLeft size={17} aria-hidden />
+          {recruitmentTitle}
+        </a>
+        {!submitted && (
+          <a href={lookup ? "#apply" : "#status"}>
+            <span>{lookup ? "首次申请？" : "已有申请回执？"}</span>
+            <strong>{lookup ? n.apply : n.status}</strong>
+            <ArrowRight size={17} aria-hidden />
+          </a>
+        )}
+      </div>
+      <main id="main-content" tabIndex={-1} className="panel">
+        <h1>
+          {submitted && <CheckCircle2 size={28} aria-hidden />}
+          {submitted ? "申请已提交" : lookup ? n.status : n.apply}
+        </h1>
+        {children}
+      </main>
+    </div>
+  );
+}
+
 function Apply() {
   const [receipt, save] = useState("");
   const [unconfirmed, setUnconfirmed] = useState(false);
@@ -417,14 +465,18 @@ function Apply() {
   useEffect(() => {
     if (unconfirmed) notice.current?.focus();
   }, [unconfirmed]);
+  useEffect(() => {
+    if (receipt) {
+      document.getElementById("main-content")?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }, [receipt]);
   return (
-    <main id="main-content" tabIndex={-1} className="panel">
-      <Title eyebrow="VOLUNTEER" title={receipt ? "申请已提交" : n.apply} />
+    <ApplicantPage mode={receipt ? "submitted" : "apply"}>
       {receipt ? (
         <>
           <p>
-            <CheckCircle2 size={19} />{" "}
-            请保存以下回执，离开后无法再次显示。持有者可查询进度。
+            请先保存申请回执。离开本页后无法再次显示，持有回执的人可以查询进度。
           </p>
           <code className="receipt">{receipt}</code>
           <div className="buttons">
@@ -446,7 +498,7 @@ function Apply() {
         </>
       ) : (
         <>
-          <p>{cfg.recruit}</p>
+          <p>首次申请请填写以下信息。提交成功后，请保存申请回执。</p>
           <Form
             send={async (data) => {
               if (unconfirmed) return;
@@ -492,6 +544,12 @@ function Apply() {
                 ))}
               </select>
             </label>
+            <details className="recruitNote">
+              <summary>
+                查看招募说明 <ChevronRight size={17} aria-hidden />
+              </summary>
+              <p>{cfg.recruit}</p>
+            </details>
             <p className="info">{cfg.privacy}</p>
             <label className="check">
               <input type="checkbox" required name="consent" />
@@ -525,47 +583,76 @@ function Apply() {
                   提交申请 <ArrowRight size={17} />
                 </button>
               )}
-              <a href="#status">已有回执</a>
             </div>
           </Form>
         </>
       )}
-    </main>
+    </ApplicantPage>
   );
 }
 function Status() {
   const [item, setItem] = useState<Progress>();
+  const field = useRef<HTMLInputElement>(null);
   return (
-    <main id="main-content" tabIndex={-1} className="panel">
-      <Title eyebrow="APPLICATION" title={n.status} />
+    <ApplicantPage mode="status">
+      <p id="receipt-help">
+        输入保存的 48 位申请回执查看审核结果。请勿转发回执。
+      </p>
       <Form
         send={async (v) => {
           setItem(undefined);
           setItem(await api<Progress>("status", v));
         }}
       >
-        <label>
-          申请回执
-          <input
-            name="receipt"
-            autoComplete="off"
-            placeholder="粘贴提交后收到的 48 位回执"
-            required
-            maxLength={48}
-            onChange={() => setItem(undefined)}
-          />
-        </label>
-        <button>查询</button>
+        <div className="receiptLookup">
+          <label>
+            申请回执
+            <input
+              ref={field}
+              name="receipt"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-describedby="receipt-help"
+              placeholder="粘贴申请回执"
+              required
+              maxLength={48}
+              onChange={() => setItem(undefined)}
+            />
+          </label>
+          <button>查询</button>
+        </div>
       </Form>
       {item && (
-        <div className="info" role="status">
-          <strong>{states[item.state]}</strong>
-          <p>
-            {item.direction} · {time(item.created)}
-          </p>
-        </div>
+        <section className="receiptResult" aria-label="申请记录" role="status">
+          <dl>
+            <div>
+              <dt>审核结果</dt>
+              <dd>{states[item.state]}</dd>
+            </div>
+            <div>
+              <dt>服务方向</dt>
+              <dd>{item.direction}</dd>
+            </div>
+            <div>
+              <dt>提交时间</dt>
+              <dd>{time(item.created)}</dd>
+            </div>
+          </dl>
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              field.current?.form?.reset();
+              setItem(undefined);
+              field.current?.focus();
+            }}
+          >
+            清空查询
+          </button>
+        </section>
       )}
-    </main>
+    </ApplicantPage>
   );
 }
 function App() {

@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+
+// Use the existing loopback-only page and in-memory service. Retain field names only.
+export async function checkApplicants(p, root, cfg, checkContrast) {
+  const posts = [];
+  const record = (request) => {
+    if (request.method() !== "POST") return;
+    const { pathname, search } = new URL(request.url());
+    posts.push([
+      pathname,
+      Boolean(search),
+      Object.keys(request.postDataJSON()).sort(),
+    ]);
+  };
+  const page = p.locator(".applicantPage");
+  const lookup = p.locator("[name=receipt]");
+  const nickname = p.locator("[name=nickname]");
+  const fit = async () => {
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await checkContrast(
+      page,
+      ":is(a, span, strong, h1, p, label, input:not([type=checkbox]), select, summary, button, code, dt, dd)",
+    );
+  };
+  const switchTo = async (route, field) => {
+    const link = page.locator('.applicantLinks a[href="#' + route + '"]');
+    assert.equal(await link.locator("strong").innerText(), cfg.nav[route]);
+    await link.click();
+    await field.waitFor();
+    assert.equal(await page.locator("h1").innerText(), cfg.nav[route]);
+    assert.ok((await field.inputValue()) === "");
+    await fit();
+  };
+
+  await p.emulateMedia({ colorScheme: "dark" });
+  p.on("request", record);
+  try {
+    for (const width of [320, 1440]) {
+      posts.length = 0;
+      await p.setViewportSize({ width, height: 700 });
+      await p.goto(root + "/#join");
+      const actions = p.locator("#join .joinActions");
+      await actions.waitFor();
+      assert.ok(
+        await p.evaluate(() => {
+          const scheme = getComputedStyle(document.documentElement).colorScheme;
+          return (
+            matchMedia("(prefers-color-scheme: dark)").matches &&
+            scheme.includes("light") &&
+            !scheme.includes("dark")
+          );
+        }),
+      );
+      await checkContrast(actions, ":is(a, span)", 4);
+      await actions.locator('[href="#apply"]').click();
+      await nickname.waitFor();
+      assert.ok(
+        await nickname.evaluate((el) =>
+          [el, el.closest("main")].every(
+            (node) =>
+              getComputedStyle(node).backgroundColor === "rgb(255, 255, 255)",
+          ),
+        ),
+      );
+      await switchTo("status", lookup);
+      await switchTo("apply", nickname);
+
+      await nickname.fill("Pine");
+      await p.locator("[name=email]").fill("pine@example.org");
+      await p.locator("select").selectOption(cfg.directions[0]);
+      await p.locator("[name=consent]").check();
+      const note = page.locator(".recruitNote");
+      await note.locator("summary").press("Enter");
+      await note.locator("p").waitFor();
+      assert.equal(await note.locator("p").textContent(), cfg.recruit);
+      await fit();
+      await note.locator("summary").click();
+      assert.equal(await nickname.inputValue(), "Pine");
+      assert.deepEqual(posts, []);
+
+      await page.getByRole("button", { name: "提交申请" }).click();
+      const code = p.locator("main:focus .receipt");
+      await code.waitFor();
+      assert.ok(
+        await code.evaluate(
+          (el) => el.getBoundingClientRect().bottom <= innerHeight,
+        ),
+      );
+      const receipt = await code.textContent();
+      assert.ok(/^[0-9a-f]{48}$/.test(receipt));
+      await fit();
+      await page.locator('main a[href="#status"]').click();
+      await lookup.waitFor();
+      assert.ok((await lookup.inputValue()) === "");
+      assert.equal(posts.length, 1);
+      await lookup.fill(receipt);
+      await lookup.press("Enter");
+      const result = page.locator(".receiptResult");
+      await result.waitFor();
+      const details = await result.locator("dd").allInnerTexts();
+      assert.equal(details.length, 3);
+      assert.ok(
+        details[0] === "待审核" &&
+          details[1] === cfg.directions[0] &&
+          details[2],
+      );
+      assert.ok(
+        await p.evaluate(
+          (value) =>
+            location.hash === "#status" &&
+            !JSON.stringify([
+              location.href,
+              history.state,
+              document.title,
+              localStorage,
+              sessionStorage,
+              document.body.innerText,
+            ]).includes(value),
+          receipt,
+        ),
+      );
+      await fit();
+
+      await result.getByRole("button", { name: "清空查询" }).click();
+      await p.locator("[name=receipt]:focus").waitFor();
+      assert.ok((await lookup.inputValue()) === "");
+      assert.equal(await result.count(), 0);
+      await page.locator('a[href="#join"]').click();
+      await p.locator("#join h2:focus").waitFor();
+      assert.deepEqual(posts, [
+        [
+          cfg.apiPath + "/apply",
+          false,
+          ["consent", "direction", "email", "nickname"],
+        ],
+        [cfg.apiPath + "/status", false, ["receipt"]],
+      ]);
+    }
+  } finally {
+    p.off("request", record);
+    await p.emulateMedia({ colorScheme: null });
+  }
+}
