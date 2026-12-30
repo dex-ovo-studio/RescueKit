@@ -1,4 +1,11 @@
 .application form { display: block; }
+.form-top { gap: 6px 12px; flex-wrap: wrap; }
+.progress-count { font-size: .875em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress-area { margin: 12px 0 8px; }
+.progress-rail { display: flex; gap: 4px; margin-bottom: 8px; }
+.progress-step { flex: 1; height: 5px; background: var(--line); border-radius: 3px; }
+.progress-step.done { background: var(--accent); }
+.progress-next { color: var(--ink); display: block; font-size: .9375em; font-weight: 600; }
 .field { margin-top: 16px; }
 .field input, .field .pick { margin: 6px 0 0; }
 .field .pick {

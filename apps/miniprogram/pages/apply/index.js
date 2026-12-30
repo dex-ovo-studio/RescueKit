@@ -89,11 +89,35 @@ function syncLeave(page, refresh = false) {
   }
 }
 
+// Reuse the same validation used at submit. Only fixed labels and booleans
+// are visible in the progress model. Native inputs remain the source of truth.
+const required = [
+  ["nickname", "昵称"],
+  ["email", "联系邮箱"],
+  ["direction", "服务方向"],
+  ["consent", "资料使用说明"],
+];
+function progress(checks = required.map(([key]) => ({ key, ok: false }))) {
+  const missing = checks.findIndex((item) => !item.ok);
+  return {
+    checks,
+    count: checks.filter((item) => item.ok).length,
+    next: missing < 0 ? "" : required[missing][1],
+  };
+}
+function setChecked(page, key, ok) {
+  const current = page.data.progress.checks;
+  if (!current.some((item) => item.key === key && item.ok !== ok)) return;
+  const checks = current.map((item) => (item.key === key ? { key, ok } : item));
+  page.setData({ progress: progress(checks) });
+}
+
 const screen = {
   data: {
     cfg,
     connected,
     demo,
+    progress: progress(),
     choice: -1,
     consent: false,
     focus: "",
@@ -123,13 +147,20 @@ const screen = {
     if (!this.data.result) {
       // Never reapply an earlier checkbox event on return.
       this.revoked = true;
+      setChecked(this, "consent", false);
       if (hasWork(this) || this.data.busy) {
         this.setData({ consent: false, reconfirm: true, focus: "" });
       } else if (this.data.focus) this.setData({ focus: "" });
       return;
     }
     if (connected) this.setData({ result: { state: this.data.result.state } });
-    else this.setData({ result: null, choice: -1, consent: false });
+    else
+      this.setData({
+        result: null,
+        choice: -1,
+        consent: false,
+        progress: progress(),
+      });
   },
   onUnload() {
     this.unloaded = true;
@@ -164,9 +195,10 @@ const screen = {
     this.review(field, field === "email" ? value.trim() : value);
   },
   review(field, value) {
+    const error = applicationErrors({ [field]: value })[field];
+    setChecked(this, field, !error);
     if (!this.data.errors[field]) return;
     const errors = { ...this.data.errors };
-    const error = applicationErrors({ [field]: value })[field];
     if (error) errors[field] = error;
     else delete errors[field];
     this.setData({ errors });
@@ -210,14 +242,29 @@ const screen = {
     this.hasNickname = !!fields.nickname;
     this.hasEmail = !!v.email;
     const errors = applicationErrors(fields);
+    const summary = progress(
+      required.map(([key]) => ({ key, ok: !errors[key] })),
+    );
     if (Object.keys(errors).length) {
       const focus = errors.nickname ? "nickname" : errors.email ? "email" : "";
-      this.setData({ errors, focus, issue: "" });
+      this.setData({
+        errors,
+        focus,
+        issue: "",
+        progress: summary,
+        consent: fields.consent,
+      });
       syncLeave(this);
       return;
     }
     this.interrupted = false;
-    this.setData({ busy: true, errors: {}, issue: "", focus: "" });
+    this.setData({
+      busy: true,
+      errors: {},
+      issue: "",
+      focus: "",
+      progress: summary,
+    });
     syncLeave(this);
     try {
       const response = await apply(fields);
@@ -242,6 +289,7 @@ const screen = {
         consent: err.uncertain || this.data.reconfirm ? false : fields.consent,
         reconfirm: !!err.uncertain || this.data.reconfirm,
       });
+      setChecked(this, "consent", this.data.consent);
       if (!connected) wx.showToast({ title: err.message, icon: "none" });
     } finally {
       syncLeave(this);

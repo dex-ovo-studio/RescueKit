@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "d7d4fe2cd0d8a58b730b7104d41ae08af1cd979aeac14de700c98711a2772028")
+  if (sampleDigest(load) !== "be4cd4a9c85349c0053a869d99db2b7762d2f5295acf95a242c6003b6138202b")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
@@ -192,18 +192,33 @@ async function scenes(draw) {
   record("empty", "尚无记录", "点“加入我们”体验申请，也可以直接查看已有记录的样例。", "me");
   const empty = client.load("apply");
   const blank = capture("apply", empty);
-  blank("apply", "体验申请", "点保存查看空表提示，或点输入框查看虚构资料。", "errors");
+  blank(
+    "apply",
+    "体验申请",
+    "上方显示四个必填项的进度。点保存查看空表提示，或点输入框查看虚构资料。",
+    "errors",
+  );
   await empty.submit(input({}));
   blank("errors", "查看填写提示", "昵称、邮箱、方向和同意项都有提示。点输入框查看填写示例。", "sample");
   const page = client.load("apply");
   const form = capture("apply", page);
   for (const [id, value] of Object.entries(values)) page.edit({ currentTarget: { id }, ...input(value) });
   page.choose(input(1));
-  form("sample", "核对示例资料", "昵称和邮箱都是虚构的。阅读资料使用说明，点勾选框查看下一步。", "agreed");
+  form(
+    "sample",
+    "核对示例资料",
+    "已填写三项。昵称和邮箱都是虚构的。阅读说明后，点勾选框预览下一步。",
+    "agreed",
+  );
   await page.submit(input({ ...values, consent: [] }));
   form("missing", "还需确认说明", "没有勾选同意时，申请会停在这里。点勾选框查看确认后的样例。", "agreed");
   page.agree(input(["yes"]));
-  form("agreed", "查看确认状态", "勾选状态仅作展示。点“保存演示申请”查看结果，浏览器不会保存资料。", "saved");
+  form(
+    "agreed",
+    "查看确认状态",
+    "四项已填妥，尚未保存。点“保存演示申请”查看结果，浏览器不会保存资料。",
+    "saved",
+  );
   await page.submit(input({ ...values, consent: ["yes"] }));
   form("saved", "查看保存结果", "在小程序的本机演示中，只保留最近选择的服务方向。点按钮查看记录。", "me");
   await me.lookup();

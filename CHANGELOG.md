@@ -19,6 +19,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.9
+
+- The Mini Program form shows the number of passing checks and the next item to review. Four passing checks still require a deliberate save or submit. A change to a field or consent immediately updates the summary.
+- The offline tour illustrates how the count changes when consent is selected and removed. [Report](docs/mini/rc.9.md)
+
 ## Mini 0.2.0-rc.8
 
 - A general contact row on the home page works independently of volunteer intake. The visitor can read and collapse the configured public address without starting a message or losing the selected cover.
