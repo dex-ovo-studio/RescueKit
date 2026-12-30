@@ -16,7 +16,7 @@ import cfg from "./config.ts";
 import { Hero } from "./Hero.tsx";
 import { Admin } from "./admin.tsx";
 import { Form, flash, time } from "./common.tsx";
-import { api, states, type Progress } from "./api.ts";
+import { api, states, submitApplication, type Progress } from "./api.ts";
 import "./base.css";
 import "./site.css";
 
@@ -335,6 +335,11 @@ function Home() {
 }
 function Apply() {
   const [receipt, save] = useState("");
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const notice = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (unconfirmed) notice.current?.focus();
+  }, [unconfirmed]);
   return (
     <main id="main-content" tabIndex={-1} className="panel">
       <Title eyebrow="VOLUNTEER" title={receipt ? "申请已提交" : n.apply} />
@@ -367,11 +372,13 @@ function Apply() {
           <p>{cfg.recruit}</p>
           <Form
             send={async (data) => {
-              const r = await api<{ receipt: string }>("apply", {
+              if (unconfirmed) return;
+              const result = await submitApplication({
                 ...data,
                 consent: data.consent === "on",
               });
-              save(r.receipt);
+              if (result === null) setUnconfirmed(true);
+              else save(result);
             }}
           >
             <div className="grid">
@@ -413,10 +420,34 @@ function Apply() {
               <input type="checkbox" required name="consent" />
               我已阅读并同意以上说明
             </label>
+            {unconfirmed && (
+              <div className="info">
+                <p role="alert" tabIndex={-1} ref={notice}>
+                  无法确认提交结果。申请可能已送达，请先向组织核实。确认未收到后，再返回填写并提交。
+                </p>
+                {f.contact && (
+                  <a href={"mailto:" + cfg.contact}>{cfg.contact}</a>
+                )}
+              </div>
+            )}
             <div className="buttons">
-              <button>
-                提交申请 <ArrowRight size={17} />
-              </button>
+              {unconfirmed ? (
+                <button
+                  key="resume"
+                  type="button"
+                  className="light"
+                  onClick={(event) => {
+                    setUnconfirmed(false);
+                    event.currentTarget.form?.querySelector("input")?.focus();
+                  }}
+                >
+                  返回填写
+                </button>
+              ) : (
+                <button key="submit" type="submit">
+                  提交申请 <ArrowRight size={17} />
+                </button>
+              )}
               <a href="#status">已有回执</a>
             </div>
           </Form>

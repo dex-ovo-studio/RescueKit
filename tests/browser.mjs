@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
+import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
 const cfg = JSON.parse(readFileSync("dist/runtime.json", "utf8"));
 const key = randomBytes(32).toString("hex");
@@ -405,6 +406,7 @@ try {
     await p.getByRole("heading", { name: cfg.name }).waitFor();
     assert.equal(await p.locator("form").count(), 0);
   }
+  if (cfg.features.apply) await checkSubmission(b, root, cfg);
   assert.deepEqual(errors, []);
   console.log(
     "Browser OK:",
