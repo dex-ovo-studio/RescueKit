@@ -290,6 +290,57 @@ test("late success and failure cannot restore a hidden or superseded query", asy
   assert.equal(calls.length, 4);
 });
 
+test("hidden and unloaded receipt forms ignore stale keyboard and submit events", async () => {
+  for (const leave of ["onHide", "onUnload"]) {
+    let requests = 0;
+    const { load, storage } = session(online, (q) => {
+      requests++;
+      q.success({ statusCode: 200, data: { state: "pending", direction } });
+    });
+    const page = load("me");
+    page[leave]();
+    const snapshot = JSON.stringify(page.data);
+    await page.lookup(event(receipt));
+    await page.lookup(event({ receipt }));
+    assert.equal(requests, 0);
+    page.edit();
+    page.confirmClear();
+    page.cancelClear();
+    page.clear();
+    assert.equal(JSON.stringify(page.data), snapshot);
+    assert.equal(storage.size, 0);
+    if (leave === "onHide") {
+      page.onShow();
+      await page.lookup(event({ receipt }));
+      assert.equal(requests, 1);
+      assert.equal(page.data.item.direction, direction);
+      page.onHide();
+      assert.equal(page.data.item, null);
+      assert.equal(JSON.stringify(page.data).includes(receipt), false);
+    }
+  }
+});
+
+test("unloading during a receipt request ignores late success and failure", async () => {
+  for (const fail of [true, false]) {
+    const calls = [];
+    const { load, alerts } = session(online, (q) => calls.push(q));
+    const page = load("me");
+    const pending = page.lookup(event(receipt));
+    page.onUnload();
+    const snapshot = JSON.stringify(page.data);
+    if (fail) calls[0].fail({});
+    else
+      calls[0].success({
+        statusCode: 200,
+        data: { state: "pending", direction },
+      });
+    await pending;
+    assert.equal(JSON.stringify(page.data), snapshot);
+    assert.deepEqual(alerts, []);
+  }
+});
+
 test("local read errors are distinct from empty results, and clearing can be cancelled or retried", async (t) => {
   const { load, service, storage } = session(offline);
   const key = service.storageKey;
@@ -302,20 +353,23 @@ test("local read errors are distinct from empty results, and clearing can be can
   await me.lookup();
   assert.equal(me.data.issue, "");
   assert.deepEqual({ ...me.data.item }, { state: "local", direction });
+  const button = () => ({
+    currentTarget: { dataset: { confirmation: me.data.confirmation } },
+  });
   me.confirmClear();
-  me.cancelClear();
+  me.cancelClear(button());
   assert.equal(me.data.confirming, false);
   assert.equal(storage.has(key), true);
   me.confirmClear();
   const remove = t.mock.method(storage, "delete", () => {
     throw Error();
   });
-  me.clear();
+  me.clear(button());
   assert.ok(me.data.issue);
   assert.equal(me.data.confirming, true);
   assert.equal(me.data.item.direction, direction);
   remove.mock.restore();
-  me.clear();
+  me.clear(button());
   assert.equal(me.data.cleared, true);
   assert.equal(me.data.issue, "");
   assert.equal(me.data.item, null);

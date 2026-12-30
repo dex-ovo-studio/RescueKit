@@ -81,6 +81,41 @@ test("a long feed keeps every original id reachable, including after filtering, 
   }
 });
 
+test("a full month and day cannot match digits inside another event date", () => {
+  const { load, nav, storage } = session({
+    ...feed,
+    events: ["01", "02", "11", "12"].flatMap((month) =>
+      ["02", "20"].map((day) => ({
+        ...events[1],
+        id: "day-" + month + "-" + day,
+        month,
+        day,
+      })),
+    ),
+  });
+  const list = load("detail", { view: "event" });
+  for (const month of [1, 2, 11, 12]) {
+    const mm = String(month).padStart(2, "0");
+    for (const term of [
+      month + "月2日",
+      mm + "月02日",
+      month + "/2",
+      mm + "-02",
+      month + "-2",
+      mm + "/02",
+    ]) {
+      list.search(query(term + " West"));
+      assert.equal(list.data.total, 1, term);
+      assert.equal(list.data.events[0].id, "day-" + mm + "-02", term);
+    }
+  }
+  list.search(query("11月2日 East"));
+  assert.equal(list.data.total, 0);
+  list.reset();
+  assert.equal(list.data.total, 8);
+  assert.equal(nav.length + storage.size, 0);
+});
+
 test("date and subject terms can be combined without changing order", () => {
   const { load } = session(feed);
   const list = load("detail", { view: "event" });

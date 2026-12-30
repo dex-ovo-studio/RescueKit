@@ -185,6 +185,8 @@ try {
           step("me", ".confirm .secondary");
           step("confirm", ".secondary");
           step("cleared", ".confirm .primary");
+          if (!get(".tip")?.textContent.includes("本机记录已清除") || get(".selection,.confirm"))
+            throw Error("The cleared example still contains a record");
           step("home", "nav [data-go=home]");
           step("empty", ".profile");
           step("home", "#back");

@@ -18,7 +18,16 @@ function matches(item, words, activity) {
       ]
     : [item.title, item.date, item.detail];
   const text = fields.join(" ").toLowerCase();
-  return words.every((word) => text.includes(word));
+  return words.every((word) => {
+    // A complete date is a filter. Otherwise "1月2日" also matches "11月2日".
+    const date =
+      activity && /^(\d{1,2})(?:月(\d{1,2})日|[-/](\d{1,2}))$/.exec(word);
+    if (!date) return text.includes(word);
+    return (
+      Number(item.month) === Number(date[1]) &&
+      Number(item.day) === Number(date[2] ?? date[3])
+    );
+  });
 }
 
 // Keep guidance independent of matching. An article is never an emergency channel.

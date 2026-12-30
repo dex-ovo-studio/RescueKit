@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "7d977b1dcfea6c8f6db3d8d1c6b49988035d6658d9d0cbfb9ce981e68bd63416")
+  if (sampleDigest(load) !== "df308a7d947bb093767714738eef6085db5fe61ec8a4adfadc45474268032afb")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
@@ -250,7 +250,8 @@ async function scenes(draw) {
   record("me", "查看本机记录", "这是已保存的示例。点“清除本机记录”查看确认步骤。", "confirm");
   me.confirmClear();
   record("confirm", "确认清除", "可以保留示例或查看清除后的画面。导览不会更改设备中的数据。", "cleared");
-  me.clear();
+  me.clear({ currentTarget: { dataset: { confirmation: me.data.confirmation } } });
+  if (!me.data.cleared || me.data.item) throw Error("The sample record was not cleared");
   record("cleared", "记录已清除", "演示到此结束。回首页重新浏览，或从这里再看一次申请流程。", "home");
   return templates.join("\n");
 }

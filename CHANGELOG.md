@@ -25,6 +25,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.11
+
+- The personal page now requires the current confirmation to clear a local record. A changed record is reloaded for review. Leaving the page invalidates pending confirmations and suppresses delayed inputs and lookup results.
+- A complete event date is compared to both month and day, so a January search no longer picks up November by accident. The tour checks the result of clearing a sample record. [Test report](docs/mini/rc.11.md)
+
 ## Mini 0.2.0-rc.10
 
 - Common urgent queries in Mini Program event and news lists now show how to reach local emergency services. Matching articles remain available. The application buttons stay hidden until the visitor changes or clears the urgent query.
