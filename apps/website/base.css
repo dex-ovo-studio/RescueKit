@@ -229,19 +229,6 @@ header .wrap {
   color: #83531d;
   border-radius: 5px;
 }
-.step {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
-}
-.step b {
-  color: #b98a43;
-}
-.step small {
-  margin-left: auto;
-}
 .panel,
 article,
 aside {

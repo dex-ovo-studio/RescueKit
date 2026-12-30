@@ -20,6 +20,14 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 | `apiPath`, `miniOrigin` | Same-origin API prefix, e.g. `/api`, and optional bare HTTPS origin for WeChat / 官网同源前缀与小程序服务域名 |
 | `demo` | Default true restricts email to example.org. Offline Mini Program always uses demo validation. / 演示开关无法代替上线审查 |
 
+## Website updates and recruitment / 官网动态与招募
+
+- Enable `features.news` and `features.events` independently. A single section fills the content width. With both enabled, the two sections stack on small screens. An enabled but empty feed still has a heading and an empty state.
+- When `features.apply` is enabled, the recruitment section at `#join` links to both `#apply` and `#status`. Their labels come from `nav.apply` and `nav.status`. Keep the latter short enough to read in the last step as well. Disabling intake hides the section and both shortcuts.
+- After rebuilding, use Tab and Enter to verify that a section jump focuses its heading and that both actions work. Run `pnpm run test:browser` and `pnpm run test:brand` for the narrow and wide layouts.
+
+公告和活动可独立开关。单栏铺满内容区，双栏在手机上依次排列。打开栏目但没有条目时仍显示栏目名和空状态。启用报名后，招募区同时提供报名与回执查询，按钮沿用导航配置，最后一步也会显示查询名称。关闭报名后，招募区和两个入口一起隐藏。重新构建后，可用键盘跳到各栏目，检查标题焦点、报名和查询是否正常。
+
 ## Optional website video / 官网可选短片
 
 Keep `hero` as the still image. For an optional silent loop, place your approved files under `configs/media/` and add this top-level member to `configs/brand.json`.
