@@ -2,6 +2,7 @@
 import {
   mkdtempSync,
   copyFileSync,
+  existsSync,
   cpSync,
   readFileSync as read,
   writeFileSync,
@@ -14,6 +15,7 @@ import assert from "node:assert/strict";
 import { config } from "../tools/config.mjs";
 const dir = mkdtempSync(resolve(".test-brand-"));
 try {
+  const optional = "configs/acknowledgments.local.json";
   for (const item of [
     "apps",
     "configs",
@@ -26,7 +28,10 @@ try {
     "NOTICE",
     "THIRD_PARTY_NOTICES.txt",
   ])
-    cpSync(item, join(dir, item), { recursive: true });
+    cpSync(item, join(dir, item), {
+      recursive: true,
+      filter: (path) => resolve(path) !== resolve(optional),
+    });
   symlinkSync(
     resolve("node_modules"),
     join(dir, "node_modules"),
@@ -65,6 +70,27 @@ try {
     stdio: "inherit",
     env: { ...process.env, CAPTURE: "0" },
   };
+  const input = join(dir, optional);
+  writeFileSync(
+    input,
+    JSON.stringify({
+      label: "伙伴计划",
+      note: "感谢各位一起完善社区地图。",
+      projects: [
+        {
+          id: "spring",
+          round: "春季",
+          title: "社区读图",
+          aliases: [
+            "<Sample & Fern>",
+            "SampleCedar".repeat(5),
+            ...Array.from({ length: 14 }, (_, i) => "Tree " + i),
+          ],
+        },
+        { id: "autumn", round: "秋季", title: "公园导览", aliases: [] },
+      ],
+    }),
+  );
   run(process.execPath, ["tools/build.mjs"], options);
   const load = (f) => read(join(dir, "dist", f), "utf8");
   assert.deepEqual(JSON.parse(load("runtime.json")), cfg);
@@ -81,10 +107,25 @@ try {
       read("docs/rescuekit.png"),
     ),
   );
-  run(process.execPath, ["tests/browser.mjs"], options);
+  assert.match(load("website/acknowledgments.json"), /SampleCedar/);
+  for (const file of ["runtime.json", "website/app.js", "miniprogram/brand.js"])
+    assert.doesNotMatch(load(file), /SampleCedar/);
+  assert.equal(
+    existsSync(join(dir, "dist/miniprogram/acknowledgments.json")),
+    false,
+  );
+  run(process.execPath, ["tests/browser.mjs"], {
+    ...options,
+    env: { ...options.env, CHECK_PUBLIC_PROJECTS: "fixture" },
+  });
+  rmSync(input);
   const testWebsite = () => {
     writeFileSync(join(dir, "configs/brand.json"), JSON.stringify(cfg));
     run(process.execPath, ["tools/build.mjs", "web"], options);
+    assert.equal(
+      existsSync(join(dir, "dist/website/acknowledgments.json")),
+      false,
+    );
     run(process.execPath, ["tests/browser.mjs"], options);
   };
   cfg.features.apply = true;

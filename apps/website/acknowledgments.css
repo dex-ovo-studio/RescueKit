@@ -1,0 +1,43 @@
+.acknowledgments article,
+footer .thanksLink {
+  overflow-wrap: anywhere;
+}
+.acknowledgments ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  border-top: 2px solid var(--brand);
+}
+.acknowledgments .publishedProjects a {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem 0;
+}
+.acknowledgments li {
+  border-bottom: 1px solid var(--line);
+}
+.publicAliases {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.publicAliases li {
+  display: grid;
+  place-items: center;
+  padding: 1.4rem 0.4rem;
+  font-weight: 600;
+  font-size: 1.125rem;
+  text-align: center;
+}
+.publicAliases bdi {
+  max-width: 100%;
+  min-width: 0;
+}
+.acknowledgments button {
+  display: flex;
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 42rem) {
+  .publicAliases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

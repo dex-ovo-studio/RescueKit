@@ -12,7 +12,7 @@ const git = (...args) =>
 const decode = (b) => b.toString("utf8");
 const errors = new Set();
 const forbidden =
-  /(^|\/)(\.env(?:\..+)?|project\.private\.config\.json|node_modules|\.state|dist|\.npmrc|\.ssh|id_rsa|.*\.(?:pem|key|pfx|p12|crt|der|cer|sqlite.*|db|log|sql|zip|gz|bundle|tar|7z|bak|map))($|\/)/i;
+  /(^|\/)(acknowledgments\.local\.json|\.env(?:\..+)?|project\.private\.config\.json|node_modules|\.state|dist|\.npmrc|\.ssh|id_rsa|.*\.(?:pem|key|pfx|p12|crt|der|cer|sqlite.*|db|log|sql|zip|gz|bundle|tar|7z|bak|map))($|\/)/i;
 const rules = {
   privateKey: /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/,
   serviceId: /\bwx[a-f0-9]{16}\b/i,

@@ -19,6 +19,7 @@ test-results/
 *.tar*
 *.bundle
 project.private.config.json
+configs/acknowledgments.local.json
 configs/media/*.mp4
 configs/media/*.webm
 .DS_Store
