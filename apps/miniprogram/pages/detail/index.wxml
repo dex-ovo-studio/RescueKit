@@ -28,7 +28,8 @@
       </view>
       <view wx:if="{{hasRecords && !total}}" class="no-matches">
         <text class="muted">没有匹配的内容</text>
-        <text wx:if="{{intent==='me' && connected}}" class="tip">请在下方「{{cfg.nav.status}}」凭申请回执查询。</text>
+        <text wx:if="{{intent==='course'}}" class="tip course-note">培训报名请查看活动说明。{{cfg.features.contact?'如有疑问，请在首页选择「'+cfg.nav.contact+'」。':''}}</text>
+        <text wx:elif="{{intent==='me' && connected}}" class="tip">请在下方「{{cfg.nav.status}}」凭申请回执查询。</text>
         <text wx:elif="{{intent==='me'}}" class="tip">离线演示仅支持查看下方「本机记录」。</text>
         <text wx:elif="{{intent==='apply'}}" class="tip">如需申请加入，请选择下方「{{cfg.nav.apply}}」。{{connected?'':'演示申请仅保存在本机，不会发送。'}}</text>
         <button class="link" bindtap="reset">查看全部</button>

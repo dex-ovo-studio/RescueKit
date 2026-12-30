@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "df308a7d947bb093767714738eef6085db5fe61ec8a4adfadc45474268032afb")
+  if (sampleDigest(load) !== "83f7e22a250e6b0d94792bb1970649911229f42929670acc148891b58288181b")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
@@ -182,6 +182,13 @@ async function scenes(draw) {
         "event-urgent",
         "紧急求助提示",
         "这里不能呼救。遇险请立即拨打当地报警或急救电话。点“查看全部”清除搜索。",
+        "event-course",
+      );
+      page.search(input("防溺水培训报名"));
+      list(
+        "event-course",
+        "查找培训活动",
+        "这是课程查询。请在活动说明中查找报名方式，团队入队申请不能代替课程报名。",
         next,
       );
     } else {

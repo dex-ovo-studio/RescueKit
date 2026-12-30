@@ -8,7 +8,7 @@ A website, a native WeChat Mini Program and an optional application queue for re
 
 **Starter 0.1.0-rc.1 · Pre-release** · [Apache License 2.0](LICENSE)
 
-[Website prerelease and verification](docs/website/rc.2.md) · [Mini Program builds and verification](docs/mini/README.md) · [Download the offline Mini Program tour](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.11/RescueKit-Mini-0.2.0-rc.11-guide.html)
+[Website prerelease and verification](docs/website/rc.2.md) · [Mini Program builds and verification](docs/mini/README.md) · [Download the offline Mini Program tour](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.12/RescueKit-Mini-0.2.0-rc.12-guide.html)
 
 Use fictional data in the demo. This project does not handle emergency calls or dispatch.
 
