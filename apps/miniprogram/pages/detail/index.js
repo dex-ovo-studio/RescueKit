@@ -36,24 +36,34 @@ function searchIntent(words, hasMatches) {
     .join("")
     .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
     .replace(/[，。！？、,!?：:·.‐–—-]/g, "");
+  // Remove only named topics followed by a course format. A separate report
+  // of danger anywhere else in the same query must still take precedence.
+  const report = term.replace(
+    /(?:防溺水|溺水预防|人员走失搜救|防走失|失温预防|防失温|心梗预防|心肺复苏|心脏骤停急救|急救)(?:急救|安全|知识)?(?:培训|讲座|课程|演练|课堂|课)/g,
+    "",
+  );
+  const course = report !== term;
   // Ignore each administrative hotline separately so a second, urgent one wins.
-  const remaining = term.replace(/(?:入队|报名|招募|咨询|办公)热线/g, "");
+  const remaining = report.replace(/(?:入队|报名|招募|咨询|办公)热线/g, "");
   if (
-    /求救|救命|呼救|求助|求援|遇险|被困|报警|救护车|\bsos\b/.test(term) ||
-    /昏倒|昏迷|失踪|失联|走散|走失|溺水|被淹|被埋|受伤|失温|流血|出血|不省人事/.test(
-      term,
+    /求救|救命|呼救|求助|求援|遇险|被困|报警|救护车|\bsos\b/.test(report) ||
+    /昏倒|昏迷|失踪|失联|走散|走失|溺水|落水|被淹|被埋|受伤|失温|流血|出血|不省人事|失去意识|心梗|心肌梗/.test(
+      report,
     ) ||
     /心(?:脏|跳)?骤停|呼吸(?:停止|困难|骤停)|没(?:有)?呼吸|掉(?:进|入|到)水里/.test(
-      term,
+      report,
     ) ||
-    /(?:紧急|申请|需要|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(
-      term,
+    /(?:紧急|申请|需要|急需|急求|亟需|寻求|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(
+      report,
     ) ||
-    /^(?:紧急|急救|救援)$/.test(term) ||
+    /^(?:紧急|急救|救援)$/.test(report) ||
     remaining.includes("热线")
   )
     return "urgent";
-  if (hasMatches || !cfg.features.apply) return "";
+  if (hasMatches) return "";
+  if (course && !/入队|加入|招募|申请|进度|回执|本机记录/.test(report))
+    return "course";
+  if (!cfg.features.apply) return "";
   if (/进度|回执|查[看询]?申请|申请查询|申请状态|审核结果|本机记录/.test(term))
     return "me";
   if (/报名|入队|加入我们|(?:申请|我要|我想|如何)加入|招募|^申请$/.test(term))

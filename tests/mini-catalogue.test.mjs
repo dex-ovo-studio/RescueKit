@@ -300,3 +300,67 @@ test("only unmatched service terms suggest enabled application or record actions
     }
   }
 });
+
+test("course enquiries stay separate from urgent reports in both catalogues", () => {
+  for (const view of ["news", "event"]) {
+    for (const apply of [true, false]) {
+      const { load, nav, storage } = session({
+        ...feed,
+        features: { ...feed.features, apply },
+      });
+      const list = load("detail", { view });
+      const check = (term, intent) => {
+        list.search(query(term));
+        assert.equal(list.data.intent, intent, term);
+        assert.equal(list.data.query, term);
+      };
+      for (const text of [
+        "防溺水培训报名",
+        "防溺水安全讲座",
+        "防溺水急救培训报名",
+        "心脏骤停急救培训报名",
+        "人员走失搜救培训咨询",
+        "失温预防课程",
+        "急救课报名",
+      ])
+        check(text, "course");
+      for (const text of [
+        "报名时有人溺水",
+        "突发心梗，正在报名",
+        "防溺水培训现场有人落水",
+        "急救培训现场有人急需救援",
+        "参加防溺水急救培训 有人请求救援",
+        "心脏骤停急救培训 现场有人心脏骤停",
+        "有人落水，防溺水培训报名",
+        "防溺水安全讲座期间有人失联",
+        "急救课报名时有人失去意识",
+        "人员走失搜救培训，现场又有人走失",
+        "失温预防课程 有人失温",
+        "防溺水培训报名 ＳＯＳ",
+      ])
+        check(text, "urgent");
+      check("防溺水培训 申请入队", apply ? "apply" : "");
+      check("防溺水培训 查询申请进度", apply ? "me" : "");
+      list.reset();
+      assert.equal(list.data.intent, "");
+      assert.equal(nav.length + storage.size, 0);
+    }
+  }
+});
+
+test("course topics retain matching articles and independent danger cues", () => {
+  const name = "防溺水培训报名";
+  const { load } = session({
+    ...feed,
+    news: [{ ...news[0], title: name }],
+    events: [{ ...events[0], name }],
+  });
+  for (const view of ["news", "event"]) {
+    const list = load("detail", { view });
+    list.search(query(name));
+    assert.equal(list.data.total, 1);
+    assert.equal(list.data.intent, "");
+    list.search(query(name + " 现场有人落水"));
+    assert.equal(list.data.intent, "urgent");
+  }
+});

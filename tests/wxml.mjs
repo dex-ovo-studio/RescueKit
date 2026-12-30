@@ -468,7 +468,7 @@ try {
     for (const apply of [true, false]) {
       const client = session({
         miniOrigin: online ? "https://example.org" : "",
-        features: { events: true, news: true, apply },
+        features: { events: true, news: true, apply, contact: !online },
         events: [{ ...events[0], name: "求救信号演练" }],
         news: [{ id: "lesson", title: "求救信号演练", date: "2027-03-12" }],
         nav: { ...cfg.nav, status: "凭回执核对结果", apply: "填写报名资料" },
@@ -482,7 +482,14 @@ try {
           await trigger(list, "wx-input", "bindinput", term);
           await drawPage("detail", list);
         };
-        for (const term of ["求救", "救命", "报名时有人昏倒了"]) {
+        await search("防溺水培训报名");
+        const note = await p.locator(".course-note").innerText();
+        assert.match(note, /活动说明/);
+        assert.equal(note.includes(cfg.nav.contact), !online);
+        assert.equal(await p.locator(".urgent").count(), 0);
+        assert.equal(await actions.count(), apply ? 2 : 0);
+        assert.match(await p.locator(".footnote").innerText(), /报警或急救/);
+        for (const term of ["求救", "救命", "报名时有人昏倒了", "防溺水培训现场有人落水"]) {
           await search(term);
           assert.match(await p.locator(".urgent").innerText(), /报警或急救/);
           assert.match(await p.locator(".urgent").innerText(), /不受理紧急求助/);

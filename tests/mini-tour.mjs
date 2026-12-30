@@ -199,6 +199,14 @@ try {
           step("event-urgent", "#next");
           if (!get('.urgent[role="alert"]')?.textContent.includes("报警或急救") || get(".story-actions"))
             throw Error("Urgent guidance must replace applications");
+          step("event-course", "#next");
+          if (
+            get(".urgent") ||
+            !get(".course-note")?.textContent.includes("活动说明") ||
+            !get(".footnote")?.textContent.includes("报警或急救") ||
+            get(".story-actions")?.querySelectorAll("wx-button").length !== 2
+          )
+            throw Error("Expected course guidance and ordinary actions");
           step("event", ".no-matches .link");
           if (get(".urgent")) throw Error("Stale emergency guidance");
           step("event-filter", "wx-input");
@@ -238,6 +246,7 @@ try {
     "event-filter",
     "event-class",
     "event-urgent",
+    "event-course",
     "news",
     "news-filter",
     "news-route",

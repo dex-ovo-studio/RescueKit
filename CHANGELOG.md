@@ -25,6 +25,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.12
+
+- Searches for prevention courses keep matching articles and ordinary actions. When no course matches, the Mini Program points visitors to activity instructions and the optional contact entry.
+- A separate report of immediate danger in the same query still takes priority. The offline tour includes a course example after the emergency guidance. [Report](docs/mini/rc.12.md)
+
 ## Mini 0.2.0-rc.11
 
 - The personal page now requires the current confirmation to clear a local record. A changed record is reloaded for review. Leaving the page invalidates pending confirmations and suppresses delayed inputs and lookup results.
