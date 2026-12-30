@@ -39,7 +39,7 @@ function searchIntent(words, hasMatches) {
   // Remove only named topics followed by a course format. A separate report
   // of danger anywhere else in the same query must still take precedence.
   const report = term.replace(
-    /(?:防溺水|溺水预防|人员走失搜救|防走失|失温预防|防失温|心梗预防|心肺复苏|急救)(?:安全|知识)?(?:培训|讲座|课程|演练|课堂|课)/g,
+    /(?:防溺水|溺水预防|人员走失搜救|防走失|失温预防|防失温|心梗预防|心肺复苏|心脏骤停急救|急救)(?:急救|安全|知识)?(?:培训|讲座|课程|演练|课堂|课)/g,
     "",
   );
   const course = report !== term;
@@ -53,7 +53,7 @@ function searchIntent(words, hasMatches) {
     /心(?:脏|跳)?骤停|呼吸(?:停止|困难|骤停)|没(?:有)?呼吸|掉(?:进|入|到)水里/.test(
       report,
     ) ||
-    /(?:紧急|申请|需要|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(
+    /(?:紧急|申请|需要|急需|急求|亟需|寻求|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(
       report,
     ) ||
     /^(?:紧急|急救|救援)$/.test(report) ||

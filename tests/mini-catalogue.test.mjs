@@ -317,6 +317,8 @@ test("course enquiries stay separate from urgent reports in both catalogues", ()
       for (const text of [
         "防溺水培训报名",
         "防溺水安全讲座",
+        "防溺水急救培训报名",
+        "心脏骤停急救培训报名",
         "人员走失搜救培训咨询",
         "失温预防课程",
         "急救课报名",
@@ -326,6 +328,9 @@ test("course enquiries stay separate from urgent reports in both catalogues", ()
         "报名时有人溺水",
         "突发心梗，正在报名",
         "防溺水培训现场有人落水",
+        "急救培训现场有人急需救援",
+        "参加防溺水急救培训 有人请求救援",
+        "心脏骤停急救培训 现场有人心脏骤停",
         "有人落水，防溺水培训报名",
         "防溺水安全讲座期间有人失联",
         "急救课报名时有人失去意识",
