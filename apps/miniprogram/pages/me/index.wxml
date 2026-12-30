@@ -37,8 +37,8 @@
       <view wx:if="{{confirming}}" class="confirm">
         <text class="tip">确定清除这条本机记录吗？清除后无法恢复。</text>
         <view class="actions">
-          <button class="secondary" bindtap="cancelClear">保留记录</button>
-          <button class="primary" bindtap="clear">{{item && issue?'重试清除':'确认清除'}}</button>
+          <button class="secondary" data-confirmation="{{confirmation}}" bindtap="cancelClear">保留记录</button>
+          <button class="primary" data-confirmation="{{confirmation}}" bindtap="clear">{{item && issue?'重试清除':'确认清除'}}</button>
         </view>
       </view>
       <block wx:else>

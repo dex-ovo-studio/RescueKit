@@ -83,6 +83,7 @@ try {
                 "mode",
                 "data-key",
                 "data-view",
+                "data-confirmation",
                 "name",
                 "formType",
                 "confirmType",
@@ -140,11 +141,16 @@ try {
     }
   }
   async function trigger(page, selector, binding, value) {
-    const method = await p
-      .locator(selector)
-      .getAttribute(binding, { timeout: 2000 });
+    const { method, dataset } = await p.locator(selector).evaluate(
+      (el, name) => ({
+        method: el.getAttribute(name),
+        dataset: { ...el.dataset },
+      }),
+      binding,
+      { timeout: 2000 },
+    );
     assert.equal(typeof page[method], "function");
-    await page[method]({ detail: { value } });
+    await page[method]({ currentTarget: { dataset }, detail: { value } });
   }
   const home = await render("home", {}, true);
   await p.getByText(cfg.name, { exact: true }).waitFor();

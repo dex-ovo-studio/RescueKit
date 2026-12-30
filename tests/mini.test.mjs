@@ -71,7 +71,12 @@ test("home → detail, offline application, personal record and local clearing",
   const me = load("me");
   await new Promise((r) => setImmediate(r));
   assert.equal(me.data.item.direction, data.direction);
-  me.clear();
+  me.confirmClear();
+  assert.equal(me.data.confirming, true);
+  assert.equal(storage.size, 1);
+  me.clear({
+    currentTarget: { dataset: { confirmation: String(me.data.confirmation) } },
+  });
   assert.equal(storage.size, 0);
   for (const patch of [{ consent: false }, { email: "a@example.net" }])
     await assert.rejects(service.apply({ ...data, ...patch }));
