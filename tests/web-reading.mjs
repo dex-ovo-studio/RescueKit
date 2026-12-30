@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 
-export async function checkReading(page, root, cfg) {
+export async function checkReading(page, root, cfg, ready) {
   const hash = () => new URL(page.url()).hash;
   const current = page.locator("nav [aria-current]");
   const article = page.locator("main article");
   const visible = async (target) => {
     await target.waitFor();
+    await ready();
     assert.ok(
       await target.evaluate((el) => {
         const box = el.getBoundingClientRect();
@@ -15,7 +16,7 @@ export async function checkReading(page, root, cfg) {
           document.documentElement.scrollWidth <= innerWidth + 1
         );
       }),
-      "Reading focus or overflow at " + hash(),
+      "Reading focus or overflow",
     );
   };
 
@@ -62,6 +63,7 @@ export async function checkReading(page, root, cfg) {
     await page.goto("about:blank");
     await page.goto(root + "/#" + feed + "/" + stale + "/read");
     await page.locator(".hero").waitFor();
+    await ready();
     if (items.length) await visible(page.locator("#" + feed + " h2:focus"));
     assert.equal(
       await current.getAttribute("href"),
