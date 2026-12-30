@@ -166,6 +166,14 @@ try {
             requestAnimationFrame(() => requestAnimationFrame(resolve)),
           ),
       );
+    if (mode === "desktop" && cfg.features.news && cfg.news.length) {
+      await p.goto(root + "/#news/" + cfg.news[0].id + "/read");
+      await p.locator("article h1:focus").waitFor();
+      await settle();
+      assert.equal(await p.locator(".hero video").count(), 0);
+      assert.equal(media.size, 0, "A shared article must not fetch the film");
+      await p.goto("about:blank");
+    }
     await p.goto(root);
     const video = p.locator(".hero video");
     const play = p.locator('.hero .heroPlayback[aria-label="播放背景视频"]');

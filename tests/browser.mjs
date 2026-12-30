@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
+import { checkReading } from "./web-reading.mjs";
 
 async function checkStepContrast(steps) {
   const ratios = await steps
@@ -397,6 +398,7 @@ try {
     await p.goto(root);
     await hero.waitFor();
   }
+  await checkReading(p, root, cfg);
   await p.setViewportSize({ width: 390, height: 844 });
 
   const skip = async (route, next) => {

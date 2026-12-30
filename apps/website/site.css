@@ -279,10 +279,14 @@ details {
   text-underline-offset: 4px;
 }
 .updates details {
+  display: flow-root;
   border-top: 1px solid var(--line);
 }
 .updates details:last-child {
   border-bottom: 1px solid var(--line);
+}
+.updates details[open] summary {
+  margin-bottom: 8px;
 }
 .updates details p {
   max-width: 46em;
@@ -290,9 +294,83 @@ details {
   line-height: 1.8;
   margin: 0 0 22px;
 }
-.updates details[open] svg {
+.updates details[open] summary svg {
   color: var(--brand);
 }
+.readLink,
+.readingView a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  color: #173a52;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.readLink {
+  float: inline-end;
+  margin-inline-start: 18px;
+}
+.readingView {
+  flex: 1;
+  background: white;
+}
+.readingView article {
+  width: min(90%, 42rem);
+  margin: auto;
+  padding: clamp(32px, 6vw, 80px) 0;
+  border: 0;
+}
+.readingMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: #43576a;
+}
+.readingMeta span:first-child {
+  color: #173a52;
+  font-weight: 650;
+  border-inline-start: 4px solid var(--brand);
+  padding-inline-start: 12px;
+}
+.readingView h1 {
+  margin: 16px 0 24px;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.readingView h1:focus-visible {
+  outline-width: 2px;
+  outline-offset: 5px;
+}
+.readingView dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 20px;
+  margin: 0;
+  padding-block: 18px;
+  border-block: 1px solid var(--line);
+}
+.readingView dt {
+  color: #43576a;
+}
+.readingView dd {
+  margin: 0;
+  font-weight: 600;
+}
+.readingView p {
+  margin: 24px 0;
+  color: #243747;
+  font-size: clamp(1.0625rem, 2vw, 1.1875rem);
+  line-height: 1.95;
+}
+.readingView svg {
+  flex: none;
+}
+.readLink:focus-visible,
+.readingView :focus-visible,
 .updates h2:focus-visible,
 #join h2:focus-visible {
   outline-color: currentColor;
@@ -389,7 +467,7 @@ summary span {
   gap: 5px;
   flex: 1;
 }
-details[open] svg {
+details[open] summary svg {
   transform: rotate(90deg);
 }
 .date {

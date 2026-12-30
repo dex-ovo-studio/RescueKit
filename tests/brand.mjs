@@ -118,6 +118,11 @@ try {
   cfg.features.events = false;
   cfg.nav.news = "社区公告";
   cfg.news[0].title = "周末社区志愿者交流会及下月服务方向说明会安排";
+  cfg.news[0].detail =
+    "请在交流会上了解各小组的日常活动，选出感兴趣的志愿服务方向。".repeat(20) +
+    "阅读资料编号 " +
+    "ABC".repeat(48) +
+    " <示例>";
   testWebsite();
   cfg.news = [];
   testWebsite();

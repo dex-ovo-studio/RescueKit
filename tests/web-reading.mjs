@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+
+export async function checkReading(page, root, cfg) {
+  const hash = () => new URL(page.url()).hash;
+  const current = page.locator("nav [aria-current]");
+  const article = page.locator("main article");
+  const visible = async (target) => {
+    await target.waitFor();
+    assert.ok(
+      await target.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return (
+          box.top >= 0 &&
+          box.top < innerHeight &&
+          document.documentElement.scrollWidth <= innerWidth + 1
+        );
+      }),
+      "Reading focus or overflow at " + hash(),
+    );
+  };
+
+  for (const feed of ["news", "events"]) {
+    const items = cfg.features[feed] ? cfg[feed] : [];
+    const anchor = (item) => "#" + feed + "/" + item.id;
+    const entry = (item) => page.locator(`details[id="${feed}/${item.id}"]`);
+    const checkSummary = async (item) => {
+      await visible(entry(item).locator("summary:focus"));
+      await entry(item).locator("p").waitFor();
+      assert.equal(hash(), anchor(item));
+      assert.equal(await page.title(), cfg.name);
+      assert.equal(await article.count(), 0);
+    };
+    const checkArticle = async (item) => {
+      const title = item.title ?? item.name;
+      await visible(article.locator("h1:focus"));
+      assert.equal(hash(), anchor(item) + "/read");
+      assert.equal(await current.getAttribute("href"), "#" + feed);
+      assert.equal(await page.title(), title + " · " + cfg.name);
+      assert.equal(await article.locator("h1").textContent(), title);
+      assert.equal(await article.locator("p").textContent(), item.detail);
+      assert.deepEqual(
+        await article.locator(".readingMeta span").allTextContents(),
+        [cfg.nav[feed], item.date ?? item.month + " 月 " + item.day + " 日"],
+      );
+      assert.deepEqual(
+        await article.locator("dd").allTextContents(),
+        feed === "events" ? [item.time, item.place, item.status] : [],
+      );
+      assert.equal(
+        await article.locator("a").getAttribute("href"),
+        anchor(item),
+      );
+      assert.equal(await page.locator(".hero, details").count(), 0);
+    };
+
+    await page.setViewportSize({ width: 320, height: 740 });
+    // Disabled feeds can still contain a valid ID, even one used by the other feed.
+    let missing = "removed";
+    while (items.some((item) => item.id === missing)) missing += "_";
+    const stale =
+      !cfg.features[feed] && cfg[feed][0] ? cfg[feed][0].id : missing;
+    await page.goto("about:blank");
+    await page.goto(root + "/#" + feed + "/" + stale + "/read");
+    await page.locator(".hero").waitFor();
+    if (items.length) await visible(page.locator("#" + feed + " h2:focus"));
+    assert.equal(
+      await current.getAttribute("href"),
+      items.length ? "#" + feed : "#home",
+    );
+    assert.equal(await page.locator("article, details[open]").count(), 0);
+    if (!items.length) {
+      assert.equal(await page.locator(`a[href^="#${feed}/"]`).count(), 0);
+      continue;
+    }
+
+    // A native disclosure may have been opened without a matching URL.
+    const last = items.at(-1);
+    await page.goto(root + "/#" + feed);
+    await entry(last).locator("summary").press("Enter");
+    await page.keyboard.press("Tab");
+    const link = entry(last).locator("a:focus");
+    assert.equal(await link.getAttribute("href"), anchor(last) + "/read");
+    await page.keyboard.press("Enter");
+    await checkArticle(last);
+    await page.goBack();
+    await checkSummary(last);
+    await page.goForward();
+    await checkArticle(last);
+    await page.reload();
+    await checkArticle(last);
+    await page.keyboard.press("Tab");
+    await article.locator("a:focus").waitFor();
+    await page.keyboard.press("Enter");
+    await checkSummary(last);
+
+    // Shared links also work without history or a previous visit to the feed.
+    const first = items[0];
+    await page.goto("about:blank");
+    await page.goto(root + "/" + anchor(first) + "/read");
+    await checkArticle(first);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await checkArticle(first);
+    await article.locator("a").click();
+    await checkSummary(first);
+    await entry(first).locator("a").click();
+    await checkArticle(first);
+    await page.goto(root + "/" + anchor(first) + "/read/extra");
+    await visible(page.locator("#" + feed + " h2:focus"));
+    assert.equal(await page.locator("article, details[open]").count(), 0);
+  }
+}
