@@ -1,5 +1,38 @@
 import assert from "node:assert/strict";
 
+async function checkModifiedClicks(link) {
+  // Observe the event after the app handles it, then suppress the browser's
+  // own new window or download. The current tab must remain untouched.
+  const unchanged = await link.evaluate((a) => {
+    const before = () =>
+      JSON.stringify([location.href, history.length, history.state]);
+    const initial = before();
+    return ["ctrlKey", "metaKey", "shiftKey", "altKey"].every((key) => {
+      let native = false;
+      window.addEventListener(
+        "click",
+        (event) => {
+          native = !event.defaultPrevented;
+          event.preventDefault();
+        },
+        { once: true },
+      );
+      a.dispatchEvent(
+        new MouseEvent("click", {
+          [key]: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      return native && before() === initial;
+    });
+  });
+  assert.ok(
+    unchanged,
+    "Modified headline clicks preserve native behavior and history",
+  );
+}
+
 export async function checkReading(page, root, cfg, ready) {
   const hash = () => new URL(page.url()).hash;
   const current = page.locator("nav [aria-current]");
@@ -75,9 +108,51 @@ export async function checkReading(page, root, cfg, ready) {
       continue;
     }
 
+    // The headline is a direct link, even when the home page has a fragment.
+    const first = items[0];
+    const headline = page.locator(`.headlines a[href="${anchor(first)}/read"]`);
+    await page.goto(root + "/#home");
+    await page.locator(".hero").waitFor();
+    await ready();
+    await checkModifiedClicks(headline);
+    await headline.press("Enter");
+    await checkArticle(first);
+    await page.goBack();
+    await visible(page.locator(".headlines a:focus"));
+    assert.equal(hash(), "#home");
+    assert.ok(await headline.evaluate((a) => a === document.activeElement));
+    assert.equal(await page.locator("details[open]").count(), 0);
+    await page.goForward();
+    await checkArticle(first);
+    await page.keyboard.press("Tab");
+    await article.locator("a:focus").waitFor();
+    await page.keyboard.press("Enter");
+    await checkSummary(first);
+
+    // Clicking a headline from the list still returns to that headline on Back.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await headline.click();
+    await checkArticle(first);
+    await page.goBack();
+    await visible(page.locator(".headlines a:focus"));
+    assert.equal(hash(), anchor(first));
+    assert.ok(await headline.evaluate((a) => a === document.activeElement));
+
+    // The same history entry can then be reused by the list. The old
+    // headline must not take focus away from the newly selected summary.
+    await entry(first).locator("summary").press("Enter");
+    await entry(first).locator("a").click();
+    await checkArticle(first);
+    await page.goBack();
+    await checkSummary(first);
+    await page.setViewportSize({ width: 320, height: 740 });
+
     // A native disclosure may have been opened without a matching URL.
     const last = items.at(-1);
+    await page.goto("about:blank");
     await page.goto(root + "/#" + feed);
+    await page.locator(".hero").waitFor();
+    await ready();
     await entry(last).locator("summary").press("Enter");
     await page.keyboard.press("Tab");
     const link = entry(last).locator("a:focus");
@@ -96,7 +171,6 @@ export async function checkReading(page, root, cfg, ready) {
     await checkSummary(last);
 
     // Shared links also work without history or a previous visit to the feed.
-    const first = items[0];
     await page.goto("about:blank");
     await page.goto(root + "/" + anchor(first) + "/read");
     await checkArticle(first);

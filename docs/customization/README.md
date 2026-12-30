@@ -57,9 +57,9 @@ Links to removed items lead to the feed heading, or to the homepage if the feed 
 
 ### Read and share an entry
 
-Expand a notice or event and select **阅读全文** to read it on its own page. Copy the address to share the full text, including the final `/read`. For example, `#news/orientation/read` opens a notice and `#events/map/read` opens an event. Both use the existing plain-text `detail` field. No extra configuration or server route is required.
+Select a headline below the hero to open the full notice or event in one step. In the list, expand an entry to preview it and select **阅读全文** to open the same reading page. Copy the address to share the full text, including the final `/read`. For example, `#news/orientation/read` opens a notice and `#events/map/read` opens an event. Both use the existing plain-text `detail` field. No extra configuration or server route is required.
 
-The return link opens the same entry in the list and focuses its summary. Browser Back also restores that entry when you followed the reading link. Try Tab and Enter, then Back and Forward. After renaming or reordering entries, check that bookmarks still lead to the intended item. A stale reading link follows the same fallback as a stale summary link.
+The return arrow always opens the matching entry in the list and focuses its summary. Browser Back restores focus to the headline or list summary you came from. Try Tab and Enter, then Back and Forward. After renaming or reordering entries, check that bookmarks still lead to the intended item. A stale reading link follows the same fallback as a stale summary link.
 
 ### Application shortcuts
 
