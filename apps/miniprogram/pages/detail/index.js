@@ -24,12 +24,13 @@ function matches(item, words, activity) {
 // Keep guidance independent of matching. An article is never an emergency channel.
 function searchIntent(words, hasMatches) {
   const term = words.join("").replace(/[，。！？、,!?：:·.]/g, "");
-  const ordinary = /(?:入队|报名|招募|咨询|办公)热线/.test(term);
+  // Ignore each administrative hotline separately so a second, urgent one wins.
+  const remaining = term.replace(/(?:入队|报名|招募|咨询|办公)热线/g, "");
   if (
     /求救|救命|呼救|求助|求援|遇险|被困|报警|救护车|\bsos\b/.test(term) ||
     /(?:紧急|申请|需要|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(term) ||
     /^(?:紧急|急救|救援)$/.test(term) ||
-    (term.includes("热线") && !ordinary)
+    remaining.includes("热线")
   )
     return "urgent";
   if (hasMatches || !cfg.features.apply) return "";

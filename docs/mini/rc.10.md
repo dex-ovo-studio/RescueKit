@@ -20,7 +20,7 @@ The offline tour uses three new fixed examples. Follow Next from the activity an
 
 ## Verification
 
-Three catalogue regression cases failed against the previous public implementation. All seven catalogue tests passed after the change. Tests cover matching articles, pagination, clearing, mixed terms, ordinary course registration, disabled modules and offline versus connected labels.
+Three catalogue regression cases failed against the previous public implementation. A follow-up check found that a registration hotline could mask a second, urgent hotline in the same search. The fix ignores only individual administrative phrases. Both word orders now show emergency guidance. All seven catalogue tests passed after the change. Tests cover matching articles, pagination, clearing, mixed terms, ordinary course registration, disabled modules and offline versus connected labels.
 
 | Check | Result |
 | --- | --- |

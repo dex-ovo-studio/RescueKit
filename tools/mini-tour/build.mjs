@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "f2cbf6569ff9140a6cc682ad367835c9f90b71e5e084995b4ad9e2be5ef280a7")
+  if (sampleDigest(load) !== "597c06b932055217944d8239a73e6ca7954ec11e833fb0e1dba39f79153df4a2")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
