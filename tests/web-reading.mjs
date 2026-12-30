@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-async function checkModifiedClicks(link) {
+export async function checkModifiedClicks(link) {
   // Observe the event after the app handles it, then suppress the browser's
   // own new window or download. The current tab must remain untouched.
   const unchanged = await link.evaluate((a) => {
@@ -27,10 +27,7 @@ async function checkModifiedClicks(link) {
       return native && before() === initial;
     });
   });
-  assert.ok(
-    unchanged,
-    "Modified headline clicks preserve native behavior and history",
-  );
+  assert.ok(unchanged, "Modified clicks preserve native behavior and history");
 }
 
 export async function checkReading(page, root, cfg, ready) {

@@ -29,6 +29,8 @@ Create `configs/acknowledgments.local.json` locally. The example uses fictional 
 
 Run `pnpm run build:web` and serve the complete website export from the site root. The footer label opens `/#thanks`. The directory lives at `/#thanks/projects`. A direct link such as `/#thanks/project/spring-map` opens one roster. Keep IDs stable across edits. Links to removed projects return to the directory while the feature is enabled.
 
+To check keyboard navigation, focus the footer link and press Enter. The note's heading receives focus. Tab moves to the project list link. Browser Back returns to the same visible footer link. Opening the note from the project list instead keeps Back within the directory.
+
 The directory follows the order in the file. Arrange aliases in the agreed order before building, for example alphabetically by the preferred pronunciation. All entries have equal visual weight. An empty array publishes the project with a short notice that there are no public bylines yet.
 
 ## Input limits

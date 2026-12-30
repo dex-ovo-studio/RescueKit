@@ -210,7 +210,9 @@ function showDestination(id: string, changed = false) {
   else {
     if (
       changed &&
-      (page !== id || (f.apply && (id === "status" || id === "apply")))
+      (page !== id ||
+        (f.apply &&
+          (id === "status" || id === "apply" || (f.admin && id === "admin"))))
     )
       document.getElementById("main-content")?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -251,6 +253,19 @@ function rememberHeadline(e: React.MouseEvent<HTMLAnchorElement>) {
   );
 }
 
+function followFooter(e: React.MouseEvent<HTMLAnchorElement>) {
+  if (!followsInPlace(e)) return;
+  const hash = e.currentTarget.hash;
+  if (hash === location.hash) return revisit(e);
+  e.preventDefault();
+  // The same note can appear on both sides of a directory visit. Pair the
+  // exact history entries without storing a URL, form value or account data.
+  const visit = crypto.getRandomValues(new Uint32Array(2)).join("-");
+  history.replaceState({ ...history.state, footerSource: visit }, "");
+  location.hash = hash;
+  history.replaceState({ ...history.state, footerVisit: visit }, "");
+}
+
 // Save a fixed control name on the originating entry, never a field value.
 function rememberApplicant(e: React.MouseEvent<HTMLElement>) {
   if (!followsInPlace(e) || !(e.target instanceof Element)) return;
@@ -283,12 +298,23 @@ function restoreApplicant(previous: string) {
   return true;
 }
 
-function restoreHeadline(previous: string) {
-  const hash = history.state?.headline;
-  if (hash !== "#" + previous) return false;
-  const links = document.querySelectorAll<HTMLAnchorElement>(".headlines a");
+function restoreLink(previous: string, page: string, visit?: string) {
+  const footer = previous === "thanks" || previous === "admin";
+  const hash = "#" + previous;
+  if (footer) {
+    if (!visit || visit !== history.state?.footerSource) return false;
+  } else if (hash !== history.state?.headline) return false;
+  const links = document.querySelectorAll<HTMLAnchorElement>(
+    footer ? 'footer a[href^="#"]' : ".headlines a",
+  );
   const link = Array.from(links).find((a) => a.hash === hash);
   if (!link) return false;
+  // Returning to a bookmarked entry still expands its summary. Keep focus
+  // on the footer instead of moving it twice while the page mounts.
+  if (footer) {
+    const entry = document.getElementById(page);
+    if (entry instanceof HTMLDetailsElement) entry.open = true;
+  }
   link.focus({ preventScroll: true });
   link.scrollIntoView({ block: "center" });
   return true;
@@ -726,6 +752,7 @@ function App() {
   const [page, go] = useState(route);
   const application = useApplication();
   const previous = useRef(page);
+  const footerVisit = useRef<string | undefined>(history.state?.footerVisit);
   const reading = readingEntry(page);
   const thanks = acknowledgmentEntry(page);
   useEffect(() => {
@@ -736,16 +763,19 @@ function App() {
   useEffect(() => {
     const title = thanks?.title ?? reading?.title ?? sectionTitle(page);
     document.title = title ? title + " · " + cfg.name : cfg.name;
-    if (!restoreApplicant(previous.current)) {
+    if (
+      !restoreApplicant(previous.current) &&
+      !restoreLink(previous.current, page, footerVisit.current)
+    ) {
       if (reading || thanks) {
         document
           .getElementById(thanks ? "thanks-title" : "reading-title")
           ?.focus({ preventScroll: true });
         window.scrollTo(0, 0);
-      } else if (!restoreHeadline(previous.current))
-        showDestination(page, page !== previous.current);
+      } else showDestination(page, page !== previous.current);
     }
     previous.current = page;
+    footerVisit.current = history.state?.footerVisit;
   }, [page]);
   return (
     <>
@@ -772,11 +802,15 @@ function App() {
             </a>
           )}
           {directory && (
-            <a href="#thanks" className="thanksLink" onClick={revisit}>
+            <a href="#thanks" className="thanksLink" onClick={followFooter}>
               {directory.label}
             </a>
           )}
-          {f.apply && f.admin && <a href="#admin">管理后台</a>}
+          {f.apply && f.admin && (
+            <a href="#admin" onClick={followFooter}>
+              管理后台
+            </a>
+          )}
           <small>本平台不受理紧急求助</small>
         </div>
       </footer>

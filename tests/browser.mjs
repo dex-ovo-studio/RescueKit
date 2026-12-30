@@ -10,6 +10,7 @@ import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
 import { checkAcknowledgments } from "./web-acknowledgments.mjs";
 import { checkReading } from "./web-reading.mjs";
+import { checkFooter } from "./web-footer.mjs";
 import { watchResources } from "./web-resources.mjs";
 
 async function checkContrast(scope, selector, expected) {
@@ -597,6 +598,7 @@ try {
   }
   if (process.env.CHECK_PUBLIC_PROJECTS === "fixture")
     await checkAcknowledgments(b, root);
+  await checkFooter(p, root, cfg, ready);
   if (!existsSync("dist/website/acknowledgments.json")) {
     assert.equal(await p.locator('footer a[href="#thanks"]').count(), 0);
     assert.equal((await fetch(root + "/acknowledgments.json")).status, 404);
