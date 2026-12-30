@@ -20,4 +20,8 @@ Try two events at the same place on January 2 and November 2. A search for `1月
 - Six of 26 focused page and storage tests failed before the lifecycle changes. All 26 then passed using synthetic events and mock storage. The checks cover cancellation, replacement, interrupted reads, retries and late actions.
 - The compiled-template tests forward the confirmation identifier from the displayed button. The tour builder checks that its cleared example has no selected record.
 
+## Integrated candidate
+
+The candidate includes [the previous search fixes](https://github.com/dex-ovo-studio/RescueKit/pull/52). All 86 Node tests passed on the integrated revision based on `17c8628`. The website browser and optional media suites, rebranding, historical examples and repository audit passed. WCC/WCSC compiled the four pages, including the current confirmation binding. Tests rendered seven widths and checked 144 appearance and inset combinations. Each of Chrome and Edge completed the 26-scene tour at 1,040 layouts with six sample guards and zero external requests.
+
 Development used Windows, Node 24.22.3 and pnpm 11.25.0. WCC/WCSC compilation and Chromium checks exercise the compiled tree with simulated platform calls. Real device event timing, native import, platform permissions and screen readers remain open under [#6](https://github.com/dex-ovo-studio/RescueKit/issues/6).

@@ -12,6 +12,7 @@ for (const changed of [
   "dist/miniprogram/brand.js",
   "dist/miniprogram/assets/training.jpg",
   "dist/miniprogram/pages/home/index.wxml",
+  "dist/miniprogram/pages/detail/index.wxml",
 ]) {
   assert.throws(
     () => checkSample((path) => (path === changed ? Buffer.from("custom") : read(path))),
@@ -193,12 +194,30 @@ try {
           step("event-filter", "wx-input");
           step("event-class", ".event");
           step("event-filter", "#back");
+          if (document.activeElement !== get(".event")) throw Error("Lost event focus on Back");
+          step("event-class", ".event");
+          step("event-urgent", "#next");
+          if (!get('.urgent[role="alert"]')?.textContent.includes("报警或急救") || get(".story-actions"))
+            throw Error("Urgent guidance must replace applications");
+          step("event", ".no-matches .link");
+          if (get(".urgent")) throw Error("Stale emergency guidance");
+          step("event-filter", "wx-input");
           step("event", ".clear");
           step("news", "nav [data-go=news]");
           step("news-orientation", "wx-button.line");
           step("news", "#back");
           step("news-filter", "wx-input");
           step("news-route", "wx-button.line");
+          step("news-progress", "#next");
+          if (
+            !get(".no-matches .tip")?.textContent.includes("本机记录") ||
+            !get('.story-actions [data-go="records"]') ||
+            get('.story-actions [data-go="apply"]')
+          )
+            throw Error("Expected local records only");
+          step("news-join", "#next");
+          if (!get('.story-actions [data-go="apply"]') || get('.story-actions [data-go="records"]'))
+            throw Error("Expected application only");
           step("apply", ".primary");
           step("home", "nav [data-go=home]");
           return seen;
@@ -218,9 +237,12 @@ try {
     "event",
     "event-filter",
     "event-class",
+    "event-urgent",
     "news",
     "news-filter",
     "news-route",
+    "news-progress",
+    "news-join",
     "apply",
     "errors",
     "sample",
@@ -243,6 +265,14 @@ try {
   assert.equal(await p.locator(".cover").getAttribute("data-image"), "training.jpg");
   await p.keyboard.press("Escape");
   assert.equal(await p.locator(".cover").getAttribute("data-image"), "ridge.jpg");
+  await p.locator("nav [data-go=event]").click();
+  await p.locator("wx-input").press("Enter");
+  await p.locator(".event").first().press("Enter");
+  await p.keyboard.press("Escape");
+  assert(await p.locator(".event").first().evaluate((el) => el === document.activeElement));
+  await p.keyboard.press("Escape");
+  assert(await p.locator("wx-input").evaluate((el) => el === document.activeElement));
+  await p.locator("nav [data-go=home]").click();
   await p.locator(".tasks .primary").click();
   await p.locator("wx-form .primary").click();
   await p.locator("wx-picker").press("Space");
@@ -270,7 +300,7 @@ try {
     states.size,
     "scenes,",
     count,
-    "layout checks, 5 sample guards, guide and keyboard OK, no external requests",
+    "layout checks, 6 sample guards, guide and keyboard OK, no external requests",
   );
 } finally {
   await browser.close();

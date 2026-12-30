@@ -6,7 +6,7 @@ const trail = [];
 let current,
   recorded = false;
 
-function show(target, previous, anchor) {
+function show(target, previous, anchor, trigger) {
   const id = target === "records" ? (recorded ? "me" : "empty") : target;
   if (current === id && !previous) {
     preview.querySelector(".error")?.scrollIntoView({ block: "center" });
@@ -17,6 +17,8 @@ function show(target, previous, anchor) {
       id: current.replace(/-contact$/, ""),
       recorded,
       top: scrollY,
+      // Store the activating item in the immutable snapshot, not a DOM reference.
+      item: Array.from(preview.querySelectorAll("[data-go]")).indexOf(trigger),
     });
   if (trail.length > 60) trail.shift();
   if (previous) recorded = previous.recorded;
@@ -44,7 +46,8 @@ function show(target, previous, anchor) {
     if (anchor === ".contact-toggle" && id.endsWith("-contact"))
       preview.querySelector(".enquiries").scrollIntoView({ block: "nearest" });
   } else if (current) {
-    byId("topic").focus({ preventScroll: true });
+    const item = previous && preview.querySelectorAll("[data-go]")[previous.item];
+    (item || byId("topic")).focus({ preventScroll: true });
     scrollTo(0, previous ? previous.top : 0);
   }
   current = id;
@@ -59,7 +62,7 @@ document.addEventListener("click", (e) => {
   const button = e.target.closest("[data-go]");
   if (!button) return;
   const anchor = [".next-story", ".agree", ".contact-toggle"].find((name) => button.matches(name));
-  show(button.dataset.go, null, anchor);
+  show(button.dataset.go, null, anchor, button);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") back.click();
