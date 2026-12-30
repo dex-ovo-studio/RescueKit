@@ -137,6 +137,17 @@ try {
             seen.push(id);
           };
           step("home");
+          step("home-contact", ".contact-toggle");
+          if (
+            !get(".address")?.textContent.includes("@example.org") ||
+            get(".contact-toggle").getAttribute("aria-expanded") !== "true"
+          )
+            throw Error("Missing public address");
+          step("cover-contact", ".next-story");
+          step("cover", ".contact-toggle");
+          if (get(".address") || get(".contact-toggle").getAttribute("aria-expanded") !== "false")
+            throw Error("Stale address");
+          step("home", ".next-story");
           step("cover", ".next-story");
           step("event-map", ".hero-hit");
           step("cover", "#back");
@@ -209,6 +220,11 @@ try {
     assert.equal(await p.locator("#next").getAttribute("data-go"), id);
     await p.locator("#next").click();
   }
+  await p.locator(".contact-toggle").press("Enter");
+  assert(await p.locator(".contact-panel").isVisible());
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".contact-panel").count(), 0);
+  assert(await p.locator(".contact-toggle").evaluate((el) => el === document.activeElement));
   await p.locator(".next-story").press("Enter");
   assert.equal(await p.locator(".cover").getAttribute("data-image"), "training.jpg");
   await p.keyboard.press("Escape");

@@ -17,6 +17,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.8
+
+- A general contact row on the home page works independently of volunteer intake. The visitor can read and collapse the configured public address without starting a message or losing the selected cover.
+- Two new offline scenes cover the contact row on both slides. The native action area now has larger targets. [Report](docs/mini/rc.8.md)
+
 ## Mini 0.2.0-rc.7
 
 - A supported WeChat host can warn before the visitor leaves unfinished work. An inline note explains unsaved changes when the API is unavailable. The form keeps no persistent draft.

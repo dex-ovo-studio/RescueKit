@@ -37,9 +37,25 @@
         </button>
       </view>
 
-      <view class="tasks" wx:if="{{cfg.features.apply}}">
-        <button class="primary" data-view="apply" bindtap="open">{{cfg.nav.apply}}</button>
-        <button class="secondary" data-view="me" bindtap="open">{{connected?cfg.nav.status:'本机记录'}}</button>
+      <view class="actions {{cfg.features.contact?'with-contact':''}}" wx:if="{{cfg.features.apply || cfg.features.contact}}">
+        <view class="tasks" wx:if="{{cfg.features.apply}}">
+          <button class="primary" data-view="apply" bindtap="open">{{cfg.nav.apply}}<view class="arrow" aria-hidden="true"></view></button>
+          <button class="secondary" data-view="me" bindtap="open">{{connected?cfg.nav.status:'本机记录'}}</button>
+        </view>
+        <view wx:if="{{cfg.features.contact}}" class="enquiries">
+          <button class="contact-toggle row" bindtap="toggleContact"
+                  aria-label="{{cfg.nav.contact}}，{{displayContact?'收起':'查看'}}公开联系方式"
+                  aria-expanded="{{!!displayContact}}">
+            <view class="letter" aria-hidden="true"></view>
+            <text class="flex">{{cfg.nav.contact}}</text>
+            <text class="toggle-label">{{displayContact?'收起':'查看'}}</text>
+            <view class="arrow {{displayContact?'up':''}}" aria-hidden="true"></view>
+          </button>
+          <view wx:if="{{displayContact}}" class="contact-panel">
+            <text class="address" user-select="{{true}}">{{displayContact}}</text>
+            <text class="tip">长按选择文字，仅供日常咨询。本平台不受理紧急求助。</text>
+          </view>
+        </view>
       </view>
       <button wx:if="{{featured}}" class="notice row"
               data-view="news" data-key="{{featured.id}}" bindtap="open">

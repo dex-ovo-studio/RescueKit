@@ -80,8 +80,50 @@
 .dot { width: 5px; height: 5px; border-radius: 4px; background: rgba(255,255,255,.58); }
 .dot.current { width: 18px; background: #fff; }
 .next-story .arrow { margin-left: 4px; color: white; }
-.tasks { display: flex; flex-wrap: wrap; gap: 12px; padding: 16px 0; }
-.tasks button { flex: 1 1 120px; }
+.actions { padding-block: 16px; }
+.tasks { display: flex; flex-wrap: wrap; gap: 10px; }
+.tasks button { flex: 1 1 118px; min-height: 56px; text-wrap: balance; }
+.tasks .primary {
+  flex-grow: 1.6;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.0625em;
+}
+.tasks .primary .arrow { color: inherit; }
+.tasks + .enquiries { margin-top: 10px; }
+.enquiries { border-block: 1px solid var(--line); }
+.contact-toggle { width: 100%; gap: 12px; min-height: 52px; padding-block: 8px; }
+.contact-toggle .flex { font-weight: 600; }
+.contact-toggle .toggle-label { color: var(--muted); font-size: .875em; }
+.contact-toggle .arrow { transform: rotate(135deg); margin-bottom: 4px; }
+.contact-toggle .up { transform: rotate(-45deg); margin-bottom: -4px; }
+.letter {
+  flex: none;
+  width: 21px;
+  height: 16px;
+  border: 1.8px solid currentColor;
+  border-radius: 3px;
+  position: relative;
+  color: var(--accent);
+}
+.letter::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border: solid currentColor;
+  border-width: 0 1.8px 1.8px 0;
+}
+.contact-panel { padding-bottom: 16px; }
+.contact-panel .address { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.contact-panel .tip { margin-top: 8px; }
+.with-contact { padding-bottom: 0; }
+.with-contact + .notice { border-top: 0; }
 .notice {
   width: 100%;
   border-top: 1px solid var(--line);

@@ -173,6 +173,37 @@ try {
     await render("detail", Object.fromEntries(target.searchParams));
     await p.getByText(cfg.events[0].name, { exact: true }).waitFor();
   } else await render("detail", { view: "about" });
+  // A personal-page visit is not required to see a public contact address.
+  for (const contact of [false, true])
+    for (const apply of [false, true]) {
+      const alias = "community-team-for-general-questions@example.org";
+      const client = session({
+        contact: alias,
+        nav: { ...cfg.nav, contact: "合作与日常咨询" },
+        features: { contact, apply, about: false, events: false, news: false },
+      });
+      const page = await render("home", {}, false, 0, client);
+      assert.equal(await p.locator(".contact-toggle").count(), Number(contact));
+      assert.equal(await p.locator(".tasks .primary").count(), Number(apply));
+      assert.equal(await p.locator(".address").count(), 0);
+      if (contact) {
+        await trigger(page, ".contact-toggle", "bindtap");
+        await drawPage("home", page);
+        assert.equal(await p.locator(".address").textContent(), alias);
+        assert.match(
+          await p.locator(".contact-panel").innerText(),
+          /不受理紧急求助/,
+        );
+        assert.match(
+          await p.locator(".contact-toggle").innerText(),
+          /合作与日常咨询/,
+        );
+        await trigger(page, ".contact-toggle", "bindtap");
+        await drawPage("home", page);
+        assert.equal(await p.locator(".address").count(), 0);
+      }
+      assert.equal(client.storage.size + client.nav.length, 0);
+    }
   for (const online of [true, false]) {
     const named = {
       miniOrigin: online ? "https://example.org" : "",
@@ -272,7 +303,10 @@ try {
           },
         });
         await drawPage("apply", delayed);
-        assert.match(await p.locator(".leave-hint").innerText(), /核对申请结果/);
+        assert.match(
+          await p.locator(".leave-hint").innerText(),
+          /核对申请结果/,
+        );
         assert.equal(await p.locator(".receipt").count(), 0);
         delayed.onHide();
         if (returnsFirst) delayed.onShow();
@@ -302,12 +336,10 @@ try {
     assert.equal(await p.locator(".leave-hint").count(), 0);
     assert.equal(await p.locator("[data-view=me]").count(), 1);
 
-    const nextButton = await p
-      .locator("[data-view=me]")
-      .evaluate((el) => ({
-        method: el.getAttribute("bindtap"),
-        dataset: { ...el.dataset },
-      }));
+    const nextButton = await p.locator("[data-view=me]").evaluate((el) => ({
+      method: el.getAttribute("bindtap"),
+      dataset: { ...el.dataset },
+    }));
     const actions = [];
     client.wx.navigateBack = ({ delta, complete }) => {
       actions.push(delta);
