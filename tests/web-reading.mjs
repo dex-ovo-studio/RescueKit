@@ -61,7 +61,7 @@ export async function checkReading(page, root, cfg, ready) {
       await visible(entry(item).locator("summary:focus"));
       await entry(item).locator("p").waitFor();
       assert.equal(hash(), anchor(item));
-      assert.equal(await page.title(), cfg.name);
+      assert.equal(await page.title(), cfg.nav[feed] + " · " + cfg.name);
       assert.equal(await article.count(), 0);
     };
     const checkArticle = async (item) => {
@@ -102,6 +102,10 @@ export async function checkReading(page, root, cfg, ready) {
       await current.getAttribute("href"),
       items.length ? "#" + feed : "#home",
     );
+    assert.equal(
+      await page.title(),
+      items.length ? cfg.nav[feed] + " · " + cfg.name : cfg.name,
+    );
     assert.equal(await page.locator("article, details[open]").count(), 0);
     if (!items.length) {
       assert.equal(await page.locator(`a[href^="#${feed}/"]`).count(), 0);
@@ -120,6 +124,7 @@ export async function checkReading(page, root, cfg, ready) {
     await page.goBack();
     await visible(page.locator(".headlines a:focus"));
     assert.equal(hash(), "#home");
+    assert.equal(await page.title(), cfg.name);
     assert.ok(await headline.evaluate((a) => a === document.activeElement));
     assert.equal(await page.locator("details[open]").count(), 0);
     await page.goForward();
