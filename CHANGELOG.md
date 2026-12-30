@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Website tabs now identify the current section. Returning from a full notice or event restores the appropriate section or home title.
 - Website headlines now open the [full notice or event](docs/customization/README.md#read-and-share-an-entry) in one step. Browser Back restores focus to the headline or list summary used to open it.
 - Website notices and events have shareable reading pages. Visitors can still expand entries in place. The return arrow reopens the matching entry and focuses its summary.
 - Website announcements and events now share the available width when one feed is disabled. Keyboard navigation lands on the section heading. [Recruitment](docs/customization/README.md) gives applicants direct links to both the form and receipt lookup, with clearer steps on phones and desktops.

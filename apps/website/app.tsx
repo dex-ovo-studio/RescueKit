@@ -22,6 +22,8 @@ import "./base.css";
 import "./site.css";
 
 const { features: f, nav: n } = cfg;
+const recruitmentTitle = "志愿者招募";
+
 function Header({ page }: { page: string }) {
   const [menu, setMenu] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -158,6 +160,21 @@ function navigationPage(id: string) {
   if (feed !== "news" && feed !== "events") return id;
   if (!f[feed] || (entry !== undefined && !cfg[feed].length)) return "home";
   return feed;
+}
+
+// Use the visible section's label, never the raw hash, input or receipt.
+function sectionTitle(id: string) {
+  const page = navigationPage(id);
+  if (page === "join" && f.apply) return recruitmentTitle;
+  if (page === "apply" || page === "status") return f.apply ? n[page] : "";
+  if (
+    page === "news" ||
+    page === "events" ||
+    page === "about" ||
+    page === "contact"
+  )
+    return f[page] ? n[page] : "";
+  return "";
 }
 
 function showDestination(id: string, changed = false) {
@@ -353,7 +370,7 @@ function Home() {
       {f.apply && (
         <section className="wrap block cols" id="join">
           <div>
-            <Title eyebrow="JOIN THE TEAM" title="志愿者招募" />
+            <Title eyebrow="JOIN THE TEAM" title={recruitmentTitle} />
             <p className="lead">{cfg.recruit}</p>
             <div className="joinActions">
               <a className="cta" href="#apply">
@@ -551,12 +568,12 @@ function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
+    const title = reading?.title ?? sectionTitle(page);
+    document.title = title ? title + " · " + cfg.name : cfg.name;
     if (reading) {
-      document.title = reading.title + " · " + cfg.name;
       document.getElementById("reading-title")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     } else {
-      document.title = cfg.name;
       if (!restoreHeadline(previous.current))
         showDestination(page, page !== previous.current);
     }

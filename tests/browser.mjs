@@ -326,6 +326,25 @@ try {
     await homeReady();
   }
 
+  // Fragment input never supplies title text. Disabled sections keep the home title.
+  for (const id of [
+    "about",
+    "contact",
+    "apply",
+    "status",
+    "join",
+    "unknown-token",
+  ]) {
+    await visit(id);
+    const enabled =
+      cfg.features[id === "join" || id === "status" ? "apply" : id];
+    const label = id === "join" ? "志愿者招募" : cfg.nav[id];
+    const title = enabled ? label + " · " + cfg.name : cfg.name;
+    await p.waitForFunction((expected) => document.title === expected, title);
+  }
+  await visit("home");
+  await homeReady();
+
   // Headlines and legacy summary bookmarks address the same item.
   for (const section of ["news", "events"]) {
     const first = cfg.features[section] && cfg[section][0];
@@ -344,6 +363,10 @@ try {
             .locator('[aria-current="page"]')
             .evaluateAll((links) => links.map((a) => a.hash)),
           [enabled ? "#" + section : "#home"],
+        );
+        assert.equal(
+          await p.title(),
+          enabled ? cfg.nav[section] + " · " + cfg.name : cfg.name,
         );
         if (enabled) await p.locator("#" + section + " > p").waitFor();
         else {
@@ -486,6 +509,7 @@ try {
     await p.locator("select").selectOption(cfg.directions[0]);
     await p.locator("[type=checkbox]").check();
     await snap("application");
+    assert.equal(await p.title(), cfg.nav.apply + " · " + cfg.name);
     await btn("提交申请").click();
     const receipt = await p.locator("code").innerText();
     assert.match(receipt, /^[0-9a-f]{48}$/);

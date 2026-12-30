@@ -57,6 +57,8 @@ Links to removed items lead to the feed heading, or to the homepage if the feed 
 
 ### Read and share an entry
 
+Browser tabs show the configured navigation label and organization name for enabled sections. The recruitment overview uses its heading. Full entries use their published titles. The home page and disabled sections show just the organization name. Form values and raw URL fragments stay out of the title.
+
 Select a headline below the hero to open the full notice or event in one step. In the list, expand an entry to preview it and select **阅读全文** to open the same reading page. Copy the address to share the full text, including the final `/read`. For example, `#news/orientation/read` opens a notice and `#events/map/read` opens an event. Both use the existing plain-text `detail` field. No extra configuration or server route is required.
 
 The return arrow always opens the matching entry in the list and focuses its summary. Browser Back restores focus to the headline or list summary you came from. Try Tab and Enter, then Back and Forward. After renaming or reordering entries, check that bookmarks still lead to the intended item. A stale reading link follows the same fallback as a stale summary link.
