@@ -5,7 +5,7 @@ export async function checkSubmission(browser, root, cfg) {
   const p = await browser.newPage({ viewport: { width: 320, height: 720 } });
   p.setDefaultTimeout(4000);
   const errors = [];
-  p.on("pageerror", (error) => errors.push(error.message));
+  p.on("pageerror", () => errors.push("Page error"));
   const endpoint = root + cfg.apiPath + "/apply";
   let requests = 0;
   let reply;

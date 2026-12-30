@@ -18,6 +18,7 @@ import { createApp } from "../server/main.ts";
 import { config } from "../tools/config.mjs";
 import { mobileBrand } from "./mini-runtime.mjs";
 import { checkCover } from "./cover-contrast.mjs";
+import { readyImages, staticPath } from "./web-resources.mjs";
 
 async function film(page, width, height) {
   const bytes = await page.evaluate(
@@ -132,7 +133,7 @@ try {
       reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
     });
     p.setDefaultTimeout(8000);
-    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("pageerror", () => errors.push("Page error"));
     const media = new Set();
     await p.route("**/*", (route) => {
       const url = new URL(route.request().url());
@@ -144,7 +145,7 @@ try {
         route.request().resourceType() === "media" ||
         /\.(webm|mp4)$/.test(url.pathname)
       ) {
-        media.add(url.pathname);
+        media.add(staticPath(root, url.href) ?? "resource");
         if (broken)
           return route.fulfill({
             contentType: "video/webm",
@@ -166,6 +167,15 @@ try {
             requestAnimationFrame(() => requestAnimationFrame(resolve)),
           ),
       );
+    if (mode === "desktop" && cfg.features.news && cfg.news.length) {
+      await p.goto(root + "/#news/" + cfg.news[0].id + "/read");
+      await p.locator("article h1:focus").waitFor();
+      await readyImages(p);
+      await settle();
+      assert.equal(await p.locator(".hero video").count(), 0);
+      assert.equal(media.size, 0, "A shared article must not fetch the film");
+      await p.goto("about:blank");
+    }
     await p.goto(root);
     const video = p.locator(".hero video");
     const play = p.locator('.hero .heroPlayback[aria-label="播放背景视频"]');

@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
+import { checkReading } from "./web-reading.mjs";
+import { watchResources } from "./web-resources.mjs";
 
 async function checkStepContrast(steps) {
   const ratios = await steps
@@ -70,10 +72,7 @@ try {
   });
   p.setDefaultTimeout(5000);
   const errors = [];
-  p.on("pageerror", (e) => errors.push(e.message));
-  p.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
-  });
+  const ready = watchResources(p, root, errors);
   await p.route("**/*", (route) => {
     if (new URL(route.request().url()).origin !== root) {
       errors.push("External request");
@@ -81,20 +80,18 @@ try {
     }
     return route.continue();
   });
-  const check = async () =>
+  const check = async () => {
+    await ready();
     assert.ok(
       await p.evaluate(
         () =>
           document.documentElement.scrollWidth <= innerWidth + 1 &&
           Array.from(document.images).every((i) => i.naturalWidth > 0),
       ),
-      p.url() + " overflow or missing asset",
+      "Viewport overflow or missing asset",
     );
+  };
   const snap = async (name) => {
-    await p.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all([...document.images].map((x) => x.decode()));
-    });
     await check();
     if (process.env.CAPTURE === "1") {
       mkdirSync("docs/screenshots", { recursive: true });
@@ -125,6 +122,10 @@ try {
   }
   await snap("website");
   const hero = p.locator(".hero");
+  const homeReady = async () => {
+    await hero.waitFor();
+    await ready();
+  };
   assert.deepEqual(
     await hero.locator(".buttons").getByRole("button").allInnerTexts(),
     cfg.features.apply ? [cfg.nav.apply, cfg.nav.status] : [],
@@ -272,12 +273,12 @@ try {
       assert.ok(await focused("main"));
       assert.equal(await p.locator("[name=receipt]").inputValue(), "demo");
       await visit("home");
-      await hero.waitFor();
+      await homeReady();
     }
   } else {
     assert.equal(await lookup.count(), 0);
     await visit("status");
-    await hero.waitFor();
+    await homeReady();
     assert.equal(await p.locator("form").count(), 0);
   }
 
@@ -303,6 +304,7 @@ try {
           await p.locator('main a[href="#join"]').click();
         else await visit("join");
         await headingInView("join");
+        await ready();
         assert.equal(new URL(p.url()).hash, "#join");
         await press("Tab");
         if (route === "status") await press("Tab");
@@ -321,7 +323,7 @@ try {
       assert.equal(new URL(p.url()).hash, "#" + id);
     }
     await visit("home");
-    await hero.waitFor();
+    await homeReady();
   }
 
   // A shared item link must work on a fresh load and after collapsing the item.
@@ -329,6 +331,27 @@ try {
     const first = cfg.features[section] && cfg[section][0];
     const link = p.locator(`.headlines a[href^="#${section}/"]`);
     assert.equal(await link.count(), first ? 1 : 0);
+    // A bare bookmark still names an empty section, but never a disabled one.
+    if (!first) {
+      const enabled = cfg.features[section];
+      for (const width of [320, 1440]) {
+        await p.setViewportSize({ width, height: 740 });
+        await p.goto("about:blank");
+        await visit(section);
+        await homeReady();
+        assert.deepEqual(
+          await nav
+            .locator('[aria-current="page"]')
+            .evaluateAll((links) => links.map((a) => a.hash)),
+          [enabled ? "#" + section : "#home"],
+        );
+        if (enabled) await p.locator("#" + section + " > p").waitFor();
+        else {
+          assert.equal(await p.locator("#" + section).count(), 0);
+          assert.equal(await p.evaluate(() => scrollY), 0);
+        }
+      }
+    }
     // An old bookmark can still have a valid ID in a disabled feed.
     let missing = "removed";
     while (cfg[section].some((item) => item.id === missing)) missing += "_";
@@ -337,7 +360,7 @@ try {
       : (cfg[section][0]?.id ?? missing);
     await p.goto("about:blank");
     await visit(section + "/" + stale);
-    await hero.waitFor();
+    await homeReady();
     assert.equal(
       await nav.locator("[aria-current]").getAttribute("href"),
       first ? "#" + section : "#home",
@@ -395,14 +418,16 @@ try {
     }
     await p.goto("about:blank");
     await p.goto(root);
-    await hero.waitFor();
+    await homeReady();
   }
+  await checkReading(p, root, cfg, ready);
   await p.setViewportSize({ width: 390, height: 844 });
 
   const skip = async (route, next) => {
     await p.goto("about:blank");
     await p.goto(root + "/" + (route ? "#" + route : ""));
     await p.locator("main").waitFor();
+    await ready();
     const initialUrl = p.url();
     await press("Tab");
     assert.ok(await focused('a[href="#main-content"]'));
@@ -432,6 +457,7 @@ try {
   await skip("", cfg.features.apply ? ".hero button" : null);
   await p.goto(root);
   await p.locator("main").waitFor();
+  await ready();
   if (cfg.features.news && cfg.news.length) {
     await p.locator("summary").first().click();
     await p.locator("details[open]").waitFor();
@@ -447,6 +473,7 @@ try {
     await p.locator("[name=receipt]").waitFor();
     assert.equal(new URL(p.url()).hash, "#status");
     await visit("home");
+    await homeReady();
     await hero
       .getByRole("button", { name: cfg.nav.apply, exact: true })
       .click();

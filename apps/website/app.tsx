@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import cfg from "./config.ts";
 import { Hero } from "./Hero.tsx";
+import { ReadLink, ReadingView, readingEntry } from "./ReadingView.tsx";
 import { Admin } from "./admin.tsx";
 import { Form, flash, time } from "./common.tsx";
 import { api, states, submitApplication, type Progress } from "./api.ts";
@@ -154,8 +155,9 @@ function Title({ eyebrow, title }: { eyebrow: string; title: string }) {
 }
 function navigationPage(id: string) {
   const [feed, entry] = id.split("/", 2);
-  if (entry === undefined || (feed !== "news" && feed !== "events")) return id;
-  return f[feed] && cfg[feed].length ? feed : "home";
+  if (feed !== "news" && feed !== "events") return id;
+  if (!f[feed] || (entry !== undefined && !cfg[feed].length)) return "home";
+  return feed;
 }
 
 function showDestination(id: string, changed = false) {
@@ -277,6 +279,7 @@ function Home() {
                       </span>
                       <ChevronRight size={19} />
                     </summary>
+                    <ReadLink anchor={"#news/" + x.id} title={x.title} />
                     <p>{x.detail}</p>
                   </details>
                 ))}
@@ -301,6 +304,7 @@ function Home() {
                       </span>
                       <ChevronRight size={19} />
                     </summary>
+                    <ReadLink anchor={"#events/" + x.id} title={x.name} />
                     <p>{x.detail}</p>
                   </details>
                 ))}
@@ -504,20 +508,29 @@ function App() {
   const route = () => location.hash.slice(1) || "home";
   const [page, go] = useState(route);
   const previous = useRef(page);
+  const reading = readingEntry(page);
   useEffect(() => {
     const change = () => go(route());
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
-    document.title = cfg.name;
-    showDestination(page, page !== previous.current);
+    if (reading) {
+      document.title = reading.title + " · " + cfg.name;
+      document.getElementById("reading-title")?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    } else {
+      document.title = cfg.name;
+      showDestination(page, page !== previous.current);
+    }
     previous.current = page;
   }, [page]);
   return (
     <>
       <Header page={navigationPage(page)} />
-      {f.apply && page === "apply" ? (
+      {reading ? (
+        <ReadingView {...reading} />
+      ) : f.apply && page === "apply" ? (
         <Apply />
       ) : f.apply && page === "status" ? (
         <Status />

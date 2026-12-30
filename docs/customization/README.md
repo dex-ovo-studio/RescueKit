@@ -55,6 +55,14 @@ The first item in each enabled, nonempty feed appears just below the website her
 
 Links to removed items lead to the feed heading, or to the homepage if the feed is empty or disabled. 条目移除后，旧链接会定位到栏目标题，栏目为空或停用时则回到首页。
 
+### Read and share an entry
+
+Expand a notice or event and select **阅读全文** to read it on its own page. Copy the address to share the full text, including the final `/read`. For example, `#news/orientation/read` opens a notice and `#events/map/read` opens an event. Both use the existing plain-text `detail` field. No extra configuration or server route is required.
+
+The return link opens the same entry in the list and focuses its summary. Browser Back also restores that entry when you followed the reading link. Try Tab and Enter, then Back and Forward. After renaming or reordering entries, check that bookmarks still lead to the intended item. A stale reading link follows the same fallback as a stale summary link.
+
+### Application shortcuts
+
 The desktop navigation and mobile menu also use `nav.status` for receipt lookup. Turning off `features.apply` removes both menu entries.
 
 桌面导航和手机菜单也可直接进入回执查询，名称读取 `nav.status`。关闭 `features.apply` 会同时隐藏菜单中的申请和查询入口。
