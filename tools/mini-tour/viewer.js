@@ -12,7 +12,12 @@ function show(target, previous, anchor) {
     preview.querySelector(".error")?.scrollIntoView({ block: "center" });
     return;
   }
-  if (current && !previous) trail.push({ id: current, recorded, top: scrollY });
+  if (current && !previous && anchor !== ".contact-toggle")
+    trail.push({
+      id: current.replace(/-contact$/, ""),
+      recorded,
+      top: scrollY,
+    });
   if (trail.length > 60) trail.shift();
   if (previous) recorded = previous.recorded;
   else if (id === "saved" || id === "me") recorded = true;
@@ -31,11 +36,13 @@ function show(target, previous, anchor) {
     if (active) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
-  back.disabled = !trail.length;
+  back.disabled = !trail.length && !id.endsWith("-contact");
   if (anchor) {
     const el = preview.querySelector(anchor);
     el.focus({ preventScroll: true });
     el.scrollIntoView({ block: "nearest" });
+    if (anchor === ".contact-toggle" && id.endsWith("-contact"))
+      preview.querySelector(".enquiries").scrollIntoView({ block: "nearest" });
   } else if (current) {
     byId("topic").focus({ preventScroll: true });
     scrollTo(0, previous ? previous.top : 0);
@@ -44,13 +51,14 @@ function show(target, previous, anchor) {
 }
 
 back.onclick = () => {
+  if (current.endsWith("-contact")) return show(current.slice(0, -8), null, ".contact-toggle");
   const previous = trail.pop();
   if (previous) show(previous.id, previous);
 };
 document.addEventListener("click", (e) => {
   const button = e.target.closest("[data-go]");
   if (!button) return;
-  const anchor = [".next-story", ".agree"].find((name) => button.matches(name));
+  const anchor = [".next-story", ".agree", ".contact-toggle"].find((name) => button.matches(name));
   show(button.dataset.go, null, anchor);
 });
 document.addEventListener("keydown", (e) => {

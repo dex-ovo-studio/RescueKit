@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "7e64c543333f11ca2fa9eef8ddddcc24c75830c78aa01de8ccd79ba8830f8854")
+  if (sampleDigest(load) !== "d7d4fe2cd0d8a58b730b7104d41ae08af1cd979aeac14de700c98711a2772028")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
@@ -82,7 +82,8 @@ function snapshot(node, id, group) {
     target = a["data-view"]
       ? [a["data-view"], a["data-key"]].filter(Boolean).join("-")
       : {
-          nextStory: id === "home" ? "cover" : "home",
+          nextStory: id.replace(/^(home|cover)/, (name) => (name === "home" ? "cover" : "home")),
+          toggleContact: id.endsWith("-contact") ? id.slice(0, -8) : id + "-contact",
           reset: group,
           confirmClear: "confirm",
           cancelClear: "me",
@@ -90,9 +91,13 @@ function snapshot(node, id, group) {
         }[a.bindtap];
     if (target === "me" && id !== "saved") target = "records";
     if (a.formType === "submit")
-      target = { apply: "errors", errors: "errors", sample: "missing", missing: "missing", agreed: "saved" }[
-        id
-      ];
+      target = {
+        apply: "errors",
+        errors: "errors",
+        sample: "missing",
+        missing: "missing",
+        agreed: "saved",
+      }[id];
     if (!target) throw Error("Unmapped tour button");
   }
   if (tag === "wx-input") {
@@ -112,6 +117,7 @@ function snapshot(node, id, group) {
     attrs += ' aria-pressed="' + (id === "agreed") + '"';
     target = id === "agreed" ? "sample" : "agreed";
   }
+  if (a.bindtap === "toggleContact") attrs += ' aria-expanded="' + id.endsWith("-contact") + '"';
   if (label) attrs += ' aria-label="' + html(label) + '"';
   if (target) attrs += ' role="button" tabindex="0" data-go="' + html(target) + '"';
   return `<${tag}${attrs}>${inner}</${tag}>`;
@@ -133,9 +139,16 @@ async function scenes(draw) {
 
   const home = client.load("home");
   const start = capture("home", home);
-  start("home", "从首页出发", "点封面认识团队，或跟着导览查看活动、公告和申请。", "event");
+  function contact(id) {
+    home.toggleContact();
+    start(id + "-contact", "查看联系方式", "这是虚构的联系地址。点“收起”可继续浏览，不会发送消息。", "event");
+    home.toggleContact();
+  }
+  start("home", "从首页出发", "点封面认识团队，点“联系我们”查看日常咨询方式。", "event");
+  contact("home");
   home.nextStory();
   start("cover", "切换封面", "点图片查看这场活动，右下角的箭头可以切回第一张图。", "event-map");
+  contact("cover");
   capture("detail", client.load("detail", { view: "about" }), "home")(
     "about",
     "认识团队",

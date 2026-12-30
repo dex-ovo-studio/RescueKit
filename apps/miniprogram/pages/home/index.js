@@ -40,6 +40,7 @@ const screen = {
     stories,
     shortcuts,
     slide: 0,
+    displayContact: "",
     featured:
       f.news && cfg.news.length
         ? { id: cfg.news[0].id, title: cfg.news[0].title }
@@ -49,6 +50,17 @@ const screen = {
       : [],
   },
   open,
+  toggleContact() {
+    if (this.away || this.moving || !f.contact || !cfg.contact) return;
+    this.setData({ displayContact: this.data.displayContact ? "" : cfg.contact });
+  },
+  onHide() {
+    if (this.data.displayContact) this.setData({ displayContact: "" });
+  },
+  onUnload() {
+    // The view has been disposed. Do not issue a render after unloading.
+    this.data.displayContact = "";
+  },
   slideChange(e) {
     const slide = e.detail.current;
     if (Number.isInteger(slide) && slide >= 0 && slide < stories.length)

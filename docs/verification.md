@@ -34,6 +34,12 @@ Run `pnpm run test:browser` after building. The check allows the loopback servic
 
 提交后没有拿到有效回执时，组织仍可能已收到申请。请先核实，避免重复提交。点击「返回填写」只会恢复提交按钮。当前页面保留已填内容，刷新或离开后不会恢复。服务明确拒绝申请时，可直接修改。请勿公开个人资料或回执。
 
+## General enquiries / 日常咨询
+
+After building, run `node --test tests/mini-contact.test.mjs`. It checks the contact switch independently of applications and the three information modules. In the Mini Program choose the second cover, expand the public contact and collapse it. The selected cover should remain in view. Change pages and return to confirm that the row is collapsed. With contact disabled there should be no contact action. No app-initiated copy, message or call is needed. A public setting is still part of the distributed configuration.
+
+在小程序首页先切换封面，再展开和收起“联系我们”。检查封面位置、长地址换行和无障碍标签。仅关闭申请时仍能按配置查看日常联系方式。关闭联系栏目后入口消失。开关控制显示，公开配置中只能填写可公开的内容。
+
 ## Keyboard navigation / 键盘导航
 
 Run `pnpm run test:browser` after building. At 844 × 390, open the menu with Enter and tab to a link. Escape should close it and return focus to the menu button. Reopen it and tab past the final link. The next control should receive focus with the menu closed. On a fresh application page, Tab then Enter should focus the main content and keep `#apply` in the address bar. The next Tab should reach the nickname field.
