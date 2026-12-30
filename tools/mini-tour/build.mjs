@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "1e1f2d733080bf82f4aa357ec4ffea15875c51819418374e373ae594898a98c2")
+  if (sampleDigest(load) !== "c5c4a94caba1fb1bd730ba24b5980601fa9a3bff0c04b65c5c287c058bf4d8fe")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
@@ -189,6 +189,13 @@ async function scenes(draw) {
         "event-course",
         "查找培训活动",
         "这是课程查询。请在活动说明中查找报名方式，团队入队申请不能代替课程报名。",
+        "event-records",
+      );
+      page.search(input("志愿服务时长申请进度"));
+      list(
+        "event-records",
+        "时长查询提示",
+        "这里查不到个人服务时长或培训记录。点“查看全部”返回活动列表，或继续浏览公告。",
         next,
       );
     } else {

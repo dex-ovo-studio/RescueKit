@@ -6,14 +6,16 @@ import { checkSample } from "../tools/mini-tour/build.mjs";
 
 // Exercise the packaging guard in memory, without touching the developer's files.
 checkSample();
-for (const changed of [
+const guardedInputs = [
   "configs/brand.json",
   "configs/media/mark.png",
   "dist/miniprogram/brand.js",
   "dist/miniprogram/assets/training.jpg",
   "dist/miniprogram/pages/home/index.wxml",
+  "dist/miniprogram/pages/detail/index.js",
   "dist/miniprogram/pages/detail/index.wxml",
-]) {
+];
+for (const changed of guardedInputs) {
   assert.throws(
     () => checkSample((path) => (path === changed ? Buffer.from("custom") : read(path))),
     /reviewed public sample/,
@@ -207,8 +209,26 @@ try {
             get(".story-actions")?.querySelectorAll("wx-button").length !== 2
           )
             throw Error("Expected course guidance and ordinary actions");
+          if (get("#next").dataset.go !== "event-records")
+            throw Error("Missing records example");
+          step("event-records", "#next");
+          if (
+            get("wx-input")?.textContent !== "志愿服务时长申请进度" ||
+            get(".no-matches .tip")?.textContent !==
+              "此目录只检索公开内容，不提供个人时长或证明查询。" ||
+            get(".story-actions,.course-note,.urgent")
+          )
+            throw Error(
+              "A personal record search must explain the limits of the public catalogue",
+            );
           step("event", ".no-matches .link");
-          if (get(".urgent")) throw Error("Stale emergency guidance");
+          if (
+            get(".no-matches,.urgent") ||
+            get(".story-actions")?.querySelectorAll("wx-button").length !== 2
+          )
+            throw Error(
+              "Clearing a search must restore ordinary catalogue actions",
+            );
           step("event-filter", "wx-input");
           step("event", ".clear");
           step("news", "nav [data-go=news]");
@@ -247,6 +267,7 @@ try {
     "event-class",
     "event-urgent",
     "event-course",
+    "event-records",
     "news",
     "news-filter",
     "news-route",
@@ -309,7 +330,9 @@ try {
     states.size,
     "scenes,",
     count,
-    "layout checks, 6 sample guards, guide and keyboard OK, no external requests",
+    "layout checks,",
+    guardedInputs.length,
+    "sample guards, guide and keyboard OK, no external requests",
   );
 } finally {
   await browser.close();

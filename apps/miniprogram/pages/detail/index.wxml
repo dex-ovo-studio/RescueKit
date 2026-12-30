@@ -29,6 +29,7 @@
       <view wx:if="{{hasRecords && !total}}" class="no-matches">
         <text class="muted">没有匹配的内容</text>
         <text wx:if="{{intent==='course'}}" class="tip course-note">培训报名请查看活动说明。{{cfg.features.contact?'如有疑问，请在首页选择「'+cfg.nav.contact+'」。':''}}</text>
+        <text wx:elif="{{intent==='records'}}" class="tip">此目录只检索公开内容，不提供个人时长或证明查询。</text>
         <text wx:elif="{{intent==='me' && connected}}" class="tip">请在下方「{{cfg.nav.status}}」凭申请回执查询。</text>
         <text wx:elif="{{intent==='me'}}" class="tip">离线演示仅支持查看下方「本机记录」。</text>
         <text wx:elif="{{intent==='apply'}}" class="tip">如需申请加入，请选择下方「{{cfg.nav.apply}}」。{{connected?'':'演示申请仅保存在本机，不会发送。'}}</text>
@@ -50,7 +51,7 @@
       <button wx:if="{{more}}" class="secondary" bindtap="next">查看更多</button>
     </block>
   </view>
-  <view wx:if="{{cfg.features.apply && available && intent!=='urgent'}}" class="story-actions">
+  <view wx:if="{{cfg.features.apply && available && intent!=='urgent' && intent!=='records'}}" class="story-actions">
     <button wx:if="{{intent!=='me'}}" class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>
     <button wx:if="{{intent!=='apply'}}" class="{{intent==='me'?'primary':'secondary'}}" bindtap="open" data-view="me">{{connected?cfg.nav.status:'本机记录'}}</button>
   </view>
