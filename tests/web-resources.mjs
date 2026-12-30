@@ -74,7 +74,12 @@ export function watchResources(page, root, errors) {
   });
   page.on("request", (request) => {
     if (
-      ["image", "font", "stylesheet", "script"].includes(request.resourceType())
+      ["image", "font", "stylesheet", "script"].includes(
+        request.resourceType(),
+      ) ||
+      // Chromium can request the tab icon again after a hash navigation.
+      (request.resourceType() === "other" &&
+        staticPath(root, request.url()) === "/mark.png")
     )
       pending.add(request);
   });

@@ -68,3 +68,20 @@ test("browser failures stay fatal and only report known local assets and statuse
     errors.map((error) => [error]),
   );
 });
+
+test("a pending tab icon blocks navigation but unrelated requests do not", async () => {
+  const { page, ready } = fixture();
+  const icon = { resourceType: () => "other", url: () => root + "/mark.png" };
+  const another = { ...icon, url: () => root + "/other/mark.png" };
+  page.emit("request", icon);
+  page.emit("request", another);
+  let done = false;
+  const check = ready().then(() => {
+    done = true;
+  });
+  await setImmediate();
+  assert.equal(done, false);
+  page.emit("requestfinished", icon);
+  await check;
+  assert.equal(done, true);
+});

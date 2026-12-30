@@ -326,7 +326,7 @@ try {
     await homeReady();
   }
 
-  // A shared item link must work on a fresh load and after collapsing the item.
+  // Headlines and legacy summary bookmarks address the same item.
   for (const section of ["news", "events"]) {
     const first = cfg.features[section] && cfg[section][0];
     const link = p.locator(`.headlines a[href^="#${section}/"]`);
@@ -394,16 +394,17 @@ try {
       await check();
     };
     assert.equal(await link.locator("strong").innerText(), cfg.nav[section]);
+    assert.equal(await link.getAttribute("href"), "#" + id + "/read");
     assert.equal(
       await link.locator("span").innerText(),
       first.title ?? first.name,
     );
     await p.setViewportSize({ width: 320, height: 740 });
-    await link.press("Enter");
+    await visit(id);
     await opened();
     await press("Enter");
     await article.locator("p").waitFor({ state: "hidden" });
-    await link.click();
+    await article.locator("summary").click();
     await opened();
     await p.setViewportSize({ width: 1440, height: 900 });
     await p.reload();
@@ -415,6 +416,7 @@ try {
       await p
         .locator(`details[id="${section}/${next.id}"][open] summary:focus`)
         .waitFor();
+      await ready();
     }
     await p.goto("about:blank");
     await p.goto(root);

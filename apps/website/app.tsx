@@ -189,12 +189,44 @@ function showDestination(id: string, changed = false) {
   }
 }
 
+function followsInPlace(e: React.MouseEvent<HTMLAnchorElement>) {
+  return (
+    !e.defaultPrevented &&
+    e.button === 0 &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.shiftKey &&
+    !e.altKey
+  );
+}
+
 function revisit(e: React.MouseEvent<HTMLAnchorElement>) {
   // Reopening the same link emits no hashchange. Preserve native modified clicks.
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (!followsInPlace(e)) return;
   if (location.hash !== e.currentTarget.hash) return;
   e.preventDefault();
   showDestination(location.hash.slice(1), true);
+}
+
+function rememberHeadline(e: React.MouseEvent<HTMLAnchorElement>) {
+  if (!followsInPlace(e)) return;
+  // Mark only the source entry. Back can restore its link without adding
+  // a summary to history or changing where the article's return link leads.
+  history.replaceState(
+    { ...history.state, headline: e.currentTarget.hash },
+    "",
+  );
+}
+
+function restoreHeadline(previous: string) {
+  const hash = history.state?.headline;
+  if (hash !== "#" + previous) return false;
+  const links = document.querySelectorAll<HTMLAnchorElement>(".headlines a");
+  const link = Array.from(links).find((a) => a.hash === hash);
+  if (!link) return false;
+  link.focus({ preventScroll: true });
+  link.scrollIntoView({ block: "center" });
+  return true;
 }
 
 function Headlines() {
@@ -222,7 +254,11 @@ function Headlines() {
         ].map(
           (item) =>
             item && (
-              <a href={"#" + item.id} key={item.id} onClick={revisit}>
+              <a
+                href={"#" + item.id + "/read"}
+                key={item.id}
+                onClick={rememberHeadline}
+              >
                 <strong>
                   <item.icon size={18} aria-hidden />
                   {item.label}
@@ -521,7 +557,8 @@ function App() {
       window.scrollTo(0, 0);
     } else {
       document.title = cfg.name;
-      showDestination(page, page !== previous.current);
+      if (!restoreHeadline(previous.current))
+        showDestination(page, page !== previous.current);
     }
     previous.current = page;
   }, [page]);

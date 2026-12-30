@@ -33,21 +33,38 @@ async function film(page, width, height) {
         mimeType: "video/webm;codecs=vp8",
       });
       const chunks = [];
-      const done = new Promise((resolve, reject) => {
-        recorder.ondataavailable = (e) => chunks.push(e.data);
-        recorder.onstop = resolve;
-        recorder.onerror = reject;
-      });
-      recorder.start();
-      for (let frame = 0; frame < 8; frame++) {
+      const slices = 8;
+      const period = 65;
+      let frame = 0;
+      const paint = setInterval(() => {
         // Bright frames exercise the text overlay as well as playback.
-        ctx.fillStyle = frame % 2 ? "#fff" : "#fafafa";
+        ctx.fillStyle = frame++ % 2 ? "#fff" : "#fafafa";
         ctx.fillRect(0, 0, width, height);
-        await new Promise((resolve) => setTimeout(resolve, 65));
+      }, period);
+      let deadline;
+      try {
+        await new Promise((resolve, reject) => {
+          deadline = setTimeout(
+            () => reject(new Error("Video recording timed out")),
+            8000,
+          );
+          // A cold encoder can still be starting after eight canvas paints.
+          // Wait for encoded data and keep the final chunk emitted on stop.
+          recorder.ondataavailable = ({ data }) => {
+            if (!data.size) return;
+            chunks.push(data);
+            if (chunks.length === slices) recorder.stop();
+          };
+          recorder.onstop = resolve;
+          recorder.onerror = () => reject(new Error("Video recording failed"));
+          recorder.start(period);
+        });
+      } finally {
+        clearTimeout(deadline);
+        clearInterval(paint);
+        stream.getTracks().forEach((track) => track.stop());
       }
-      recorder.stop();
-      await done;
-      stream.getTracks().forEach((track) => track.stop());
+      if (chunks.length < slices) throw new Error("Incomplete video recording");
       return [...new Uint8Array(await new Blob(chunks).arrayBuffer())];
     },
     [width, height],

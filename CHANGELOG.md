@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Website notices and events have [shareable reading pages](docs/customization/README.md#read-and-share-an-entry). Visitors can still expand entries in place. Returning from a reading page reopens the matching entry and restores keyboard focus.
+- Website headlines now open the [full notice or event](docs/customization/README.md#read-and-share-an-entry) in one step. Browser Back restores focus to the headline or list summary used to open it.
+- Website notices and events have shareable reading pages. Visitors can still expand entries in place. The return arrow reopens the matching entry and focuses its summary.
 - Website announcements and events now share the available width when one feed is disabled. Keyboard navigation lands on the section heading. [Recruitment](docs/customization/README.md) gives applicants direct links to both the form and receipt lookup, with clearer steps on phones and desktops.
 - Website applications now keep the form visible when a response is lost or incomplete. Visitors can check with the organization before returning to the form. An explicit rejection still allows immediate correction.
 

@@ -28,6 +28,12 @@ export function ReadLink({ anchor, title }: { anchor: string; title: string }) {
         // Opening a native summary does not change the hash. Record its
         // exact destination for Back before following the reading link.
         if (location.hash !== anchor) history.pushState(null, "", anchor);
+        else if (history.state?.headline) {
+          // The visitor may have used a headline from this same bookmark
+          // earlier. This time Back should return to the list.
+          const { headline, ...state } = history.state;
+          history.replaceState(state, "");
+        }
       }}
     >
       <BookOpen size={17} aria-hidden /> 阅读全文
