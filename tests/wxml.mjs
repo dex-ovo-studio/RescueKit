@@ -252,6 +252,9 @@ try {
       }
     }
     const form = await render("apply", {}, false, 0, client);
+    assert.match(await p.locator(".progress-count").innerText(), /0 \/ 4/);
+    assert.equal(await p.locator(".progress-step").count(), 4);
+    assert.equal(await p.locator(".progress-step.done").count(), 0);
     const nickname = "wx-input[name=nickname]";
     assert.equal(await p.locator(nickname).getAttribute("confirmType"), "next");
     await trigger(form, nickname, "bindconfirm");
@@ -266,6 +269,8 @@ try {
     await drawPage("apply", form);
     assert.equal(form.data.choice, 0);
     assert.equal(form.data.consent, false);
+    assert.match(await p.locator(".progress-count").innerText(), /1 \/ 4/);
+    assert.equal(await p.locator(".progress-step.done").count(), 1);
     assert.match(await p.locator(".leave-hint").innerText(), /离开本页/);
     assert.equal(
       await p.getByText("请重新核对资料并勾选同意。", { exact: true }).count(),
@@ -285,6 +290,7 @@ try {
     if (online) {
       assert.equal(await p.locator("[formType=submit]").count(), 0);
       assert.match(await p.locator(".error").innerText(), /核实/);
+      assert.equal(await p.locator(".progress-area").count(), 0);
       await trigger(form, ".secondary", "bindtap");
       await drawPage("apply", form);
       await submit();
@@ -308,6 +314,7 @@ try {
           /核对申请结果/,
         );
         assert.equal(await p.locator(".receipt").count(), 0);
+        assert.equal(await p.locator(".progress-area").count(), 0);
         delayed.onHide();
         if (returnsFirst) delayed.onShow();
         calls[0].success({
