@@ -26,6 +26,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.13
+
+- Unmatched searches for personal hours, service records and proof now explain what the public catalogue can find. Application and enrollment shortcuts are hidden for those requests.
+- The offline tour demonstrates the message and how to reset the filter. Matching articles and emergency guidance keep their existing behavior. [Issue #60](https://github.com/dex-ovo-studio/RescueKit/issues/60) · [Report](docs/mini/rc.13.md)
+
 ## Mini 0.2.0-rc.12
 
 - Searches for prevention courses keep matching articles and ordinary actions. When no course matches, the Mini Program points visitors to activity instructions and the optional contact entry.

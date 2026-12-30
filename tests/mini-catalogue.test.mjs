@@ -301,6 +301,74 @@ test("only unmatched service terms suggest enabled application or record actions
   }
 });
 
+test("unmatched hours and records never suggest recruitment or course registration", () => {
+  for (const view of ["news", "event"]) {
+    for (const apply of [true, false]) {
+      for (const miniOrigin of ["", "https://example.org"]) {
+        const { load, nav, storage } = session({
+          ...feed,
+          miniOrigin,
+          features: { ...feed.features, apply },
+        });
+        const list = load("detail", { view });
+        for (const text of [
+          "志愿服务时长申请进度",
+          "志愿服务时长申请查询",
+          "培训记录审核结果",
+          "防溺水培训记录查询",
+          "急救培训时长",
+          "志愿服务时长",
+          "培训时长",
+          "志愿服务记录",
+          "时长证明",
+          "培训记录",
+          "查看服务时长",
+          "培训记录查询",
+          "志愿服务时长申请",
+          "服务证明申请回执",
+          "培训证明申请进度",
+          "志愿服务时长报名",
+          "志愿 服务 时长，申请 进度",
+        ]) {
+          list.search(query(text));
+          assert.equal(list.data.total, 0, text);
+          assert.equal(list.data.intent, "records", text);
+          assert.equal(list.data.query, text);
+        }
+        for (const [text, intent] of [
+          ["志愿服务时长申请进度 ＳＯＳ", "urgent"],
+          ["急救培训记录 现场有人落水", "urgent"],
+          ["查询申请进度", apply ? "me" : ""],
+          ["本机记录", apply ? "me" : ""],
+          ["志愿服务报名", apply ? "apply" : ""],
+          ["急救培训报名", "course"],
+        ]) {
+          list.search(query(text));
+          assert.equal(list.data.intent, intent, text);
+        }
+        list.reset();
+        assert.equal(list.data.intent, "");
+        assert.equal(nav.length + storage.size, 0);
+      }
+    }
+  }
+});
+
+test("public articles about records remain searchable in both catalogues", () => {
+  const name = "防溺水培训记录查询";
+  const { load } = session({
+    ...feed,
+    news: [{ ...news[0], title: name }],
+    events: [{ ...events[0], name }],
+  });
+  for (const view of ["news", "event"]) {
+    const list = load("detail", { view });
+    list.search(query(name));
+    assert.equal(list.data.total, 1);
+    assert.equal(list.data.intent, "");
+  }
+});
+
 test("course enquiries stay separate from urgent reports in both catalogues", () => {
   for (const view of ["news", "event"]) {
     for (const apply of [true, false]) {

@@ -61,6 +61,10 @@ function searchIntent(words, hasMatches) {
   )
     return "urgent";
   if (hasMatches) return "";
+  // Check the original topic before course and application hints. The report
+  // above may already have stripped the training name from a records query.
+  if (/(?:志愿|服务|培训)(?:时长|记录|证明)|时长证明/.test(term))
+    return "records";
   if (course && !/入队|加入|招募|申请|进度|回执|本机记录/.test(report))
     return "course";
   if (!cfg.features.apply) return "";

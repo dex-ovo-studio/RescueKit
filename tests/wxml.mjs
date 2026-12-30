@@ -482,6 +482,19 @@ try {
           await trigger(list, "wx-input", "bindinput", term);
           await drawPage("detail", list);
         };
+        for (const term of ["志愿服务时长申请进度", "防溺水培训记录查询"]) {
+          await search(term);
+          assert.equal(
+            await p.locator(".no-matches .tip").innerText(),
+            "此目录只检索公开内容，不提供个人时长或证明查询。",
+          );
+          assert.equal(await actions.count(), 0);
+          assert.equal(await p.locator(".urgent").count(), 0);
+          assert.equal(
+            await p.locator(".no-matches [bindtap=reset]").count(),
+            1,
+          );
+        }
         await search("防溺水培训报名");
         const note = await p.locator(".course-note").innerText();
         assert.match(note, /活动说明/);

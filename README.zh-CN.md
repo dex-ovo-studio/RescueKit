@@ -8,7 +8,7 @@
 
 **整套项目 0.1.0-rc.1 预发布版** · [Apache License 2.0](LICENSE)
 
-[官网独立预发布包与验收记录](docs/website/rc.2.md) · [小程序独立预发布包与验收记录](docs/mini/README.md) · [下载小程序离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.12/RescueKit-Mini-0.2.0-rc.12-guide.html)
+[官网独立预发布包与验收记录](docs/website/rc.2.md) · [小程序独立预发布包与验收记录](docs/mini/README.md) · [下载小程序离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.13/RescueKit-Mini-0.2.0-rc.13-guide.html)
 
 演示组织和数据均属虚构，请勿输入真实个人信息。本项目不受理紧急求助，也不承担救援调度。
 
