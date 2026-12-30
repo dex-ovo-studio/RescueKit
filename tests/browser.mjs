@@ -6,6 +6,43 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
+
+async function checkStepContrast(steps) {
+  const ratios = await steps
+    .locator(":is(b, small):visible")
+    .evaluateAll((labels) => {
+      // Composite the solid backgrounds, including transparent list elements.
+      const ctx = new OffscreenCanvas(1, 1).getContext("2d", {
+        willReadFrequently: true,
+      });
+      const paint = (color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+      };
+      const luminance = () => {
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (v) => {
+          const x = v / 255;
+          return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.05 + 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return labels.map((label) => {
+        const layers = [];
+        for (let el = label; el; el = el.parentElement)
+          layers.push(getComputedStyle(el).backgroundColor);
+        paint("white");
+        layers.reverse().forEach(paint);
+        const bg = luminance();
+        paint(getComputedStyle(label).color);
+        const fg = luminance();
+        return Math.max(bg / fg, fg / bg);
+      });
+    });
+  assert.equal(ratios.length, 6);
+  for (const ratio of ratios)
+    assert.ok(ratio >= 4.5, "Recruitment step contrast " + ratio.toFixed(2));
+}
+
 const cfg = JSON.parse(readFileSync("dist/runtime.json", "utf8"));
 const key = randomBytes(32).toString("hex");
 const server = createApp({ cfg, dbPath: ":memory:", adminKey: key });
@@ -107,9 +144,50 @@ try {
     ),
     cfg.color,
   );
+  const feeds = ["news", "events"].filter((id) => cfg.features[id]);
+  const columns = p.locator(".updates > .cols > :is(#news, #events)");
+  const join = p.locator("#join");
+  const steps = join.locator("ol.joinSteps > li.step");
+  assert.equal(await join.count(), Number(cfg.features.apply));
+  if (cfg.features.apply) {
+    assert.equal(await steps.count(), 3);
+    const actions = join.locator(".joinActions a");
+    assert.equal(await actions.count(), 2);
+    for (const route of ["apply", "status"]) {
+      const link = join.locator('.joinActions a[href="#' + route + '"]');
+      assert.equal((await link.textContent()).trim(), cfg.nav[route]);
+    }
+  } else {
+    assert.equal(await p.locator('a[href="#join"]').count(), 0);
+  }
   for (const width of [320, 390, 640, 641, 768, 900, 901, 960, 1024, 1440]) {
     await p.setViewportSize({ width, height: width < 500 ? 844 : 900 });
     await check();
+    if (width === 320 || width === 1440) {
+      const boxes = await columns.evaluateAll((els) =>
+        els.map((el) => {
+          const { left, right, width } = el.getBoundingClientRect();
+          const unused = el.parentElement.clientWidth - width;
+          return { id: el.id, left, right, unused };
+        }),
+      );
+      assert.deepEqual(
+        boxes.map((box) => box.id),
+        feeds,
+      );
+      if (width === 1440 && boxes.length === 2)
+        assert.ok(
+          boxes[0].right <= boxes[1].left,
+          "Desktop feeds must sit side by side",
+        );
+      else
+        for (const box of boxes)
+          assert.ok(
+            Math.abs(box.unused) <= 1,
+            box.id + " must fill the row at " + width,
+          );
+      if (cfg.features.apply) await checkStepContrast(steps);
+    }
     if (!cfg.heroVideo && [320, 390, 640, 641, 960, 1440].includes(width))
       await checkCover(p);
     if (width === 390) {
@@ -203,6 +281,49 @@ try {
     assert.equal(await p.locator("form").count(), 0);
   }
 
+  const headingInView = async (id) => {
+    const heading = p.locator("#" + id + " h2:focus");
+    await heading.waitFor();
+    assert.ok(
+      await heading.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= innerHeight;
+      }),
+      "Focused heading must be visible: " + id,
+    );
+  };
+  for (const width of [320, 1440]) {
+    await p.setViewportSize({ width, height: 740 });
+    if (cfg.features.apply) {
+      for (const [route, field] of [
+        ["apply", "nickname"],
+        ["status", "receipt"],
+      ]) {
+        if (route === "apply" && cfg.features.about)
+          await p.locator('main a[href="#join"]').click();
+        else await visit("join");
+        await headingInView("join");
+        assert.equal(new URL(p.url()).hash, "#join");
+        await press("Tab");
+        if (route === "status") await press("Tab");
+        assert.ok(await focused('.joinActions a[href="#' + route + '"]'));
+        await press("Enter");
+        await p.locator("main:focus [name=" + field + "]").waitFor();
+        assert.equal(new URL(p.url()).hash, "#" + route);
+      }
+    }
+    // Return from lookup, then move between sections without leaving home.
+    for (const id of feeds) {
+      if (width === 320) await menu.click();
+      await nav.locator('a[href="#' + id + '"]').press("Enter");
+      if (width === 320) await nav.waitFor({ state: "hidden" });
+      await headingInView(id);
+      assert.equal(new URL(p.url()).hash, "#" + id);
+    }
+    await visit("home");
+    await hero.waitFor();
+  }
+
   // A shared item link must work on a fresh load and after collapsing the item.
   for (const section of ["news", "events"]) {
     const first = cfg.features[section] && cfg[section][0];
@@ -221,18 +342,8 @@ try {
       await nav.locator("[aria-current]").getAttribute("href"),
       first ? "#" + section : "#home",
     );
-    if (first) {
-      const heading = p.locator(`#${section} h2:focus`);
-      await heading.waitFor();
-      assert.ok(
-        await heading.evaluate((el) => {
-          const box = el.getBoundingClientRect();
-          return box.top >= 0 && box.bottom <= innerHeight;
-        }),
-      );
-    } else {
-      assert.equal(await p.evaluate(() => scrollY), 0);
-    }
+    if (first) await headingInView(section);
+    else assert.equal(await p.evaluate(() => scrollY), 0);
     assert.equal(await p.locator("details[open]").count(), 0);
     if (cfg.features[section]) {
       // The plain section link still reaches an enabled, empty feed.

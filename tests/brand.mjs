@@ -82,10 +82,13 @@ try {
     ),
   );
   run(process.execPath, ["tests/browser.mjs"], options);
+  const testWebsite = () => {
+    writeFileSync(join(dir, "configs/brand.json"), JSON.stringify(cfg));
+    run(process.execPath, ["tools/build.mjs", "web"], options);
+    run(process.execPath, ["tests/browser.mjs"], options);
+  };
   cfg.features.apply = true;
-  writeFileSync(join(dir, "configs/brand.json"), JSON.stringify(cfg));
-  run(process.execPath, ["tools/build.mjs", "web"], options);
-  run(process.execPath, ["tests/browser.mjs"], options);
+  testWebsite();
   // A hidden feed can still contain data. It must not leak into the shortcuts.
   cfg.features.news = false;
   cfg.features.apply = false;
@@ -105,17 +108,22 @@ try {
       detail: "与新伙伴一起认识地图符号。",
     },
   ];
-  writeFileSync(join(dir, "configs/brand.json"), JSON.stringify(cfg));
-  run(process.execPath, ["tools/build.mjs", "web"], options);
-  run(process.execPath, ["tests/browser.mjs"], options);
+  testWebsite();
   // Both feeds can use the same numeric string. Scope links to their own feed.
   cfg.features.news = true;
   cfg.news[0].id = cfg.events[0].id = "0";
   cfg.news.push({ ...cfg.news[0], id: "001-A_b", title: "往期公告" });
-  writeFileSync(join(dir, "configs/brand.json"), JSON.stringify(cfg));
-  run(process.execPath, ["tools/build.mjs", "web"], options);
-  run(process.execPath, ["tests/browser.mjs"], options);
-  console.log("Rebrand, stale links, scoped IDs and both intake modes OK");
+  testWebsite();
+  // The remaining column must fill the row even when its list is empty.
+  cfg.features.events = false;
+  cfg.nav.news = "社区公告";
+  cfg.news[0].title = "周末社区志愿者交流会及下月服务方向说明会安排";
+  testWebsite();
+  cfg.news = [];
+  testWebsite();
+  console.log(
+    "Rebrand, single feeds, stale links, scoped IDs and both intake modes OK",
+  );
 } finally {
   // This unique directory is created by this test. The modules junction is never traversed.
   rmSync(dir, { force: true, recursive: true, maxRetries: 3 });

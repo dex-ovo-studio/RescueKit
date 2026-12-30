@@ -119,7 +119,7 @@ function Header({ page }: { page: string }) {
                   className="link"
                   key={x}
                   href={"#" + x}
-                  onClick={x === "status" ? revisit : undefined}
+                  onClick={revisit}
                   aria-current={page === x ? "page" : undefined}
                 >
                   {n[x]}
@@ -164,8 +164,12 @@ function showDestination(id: string, changed = false) {
   if (target instanceof HTMLDetailsElement) {
     target.open = true;
     target.querySelector("summary")?.focus({ preventScroll: true });
-  } else if (page !== id) {
-    // Removed entries lead to the feed heading without opening a replacement.
+  } else if (
+    page !== id ||
+    (changed && ["news", "events", "join"].includes(page))
+  ) {
+    // Give keyboard users a stable starting point after a section jump.
+    // Removed entries still lead to the feed without opening a replacement.
     const heading = target?.querySelector("h2");
     if (heading) {
       heading.tabIndex = -1;
@@ -248,7 +252,7 @@ function Home() {
               ))}
             </div>
             {f.apply && (
-              <a className="next" href="#join">
+              <a className="next" href="#join" onClick={revisit}>
                 了解志愿者招募 <ArrowRight size={17} />
               </a>
             )}
@@ -262,7 +266,7 @@ function Home() {
         <section className="updates">
           <div className="wrap block cols">
             {f.news && (
-              <div id="news">
+              <section id="news" aria-label={n.news}>
                 <Title eyebrow="NOTICES" title={n.news} />
                 {cfg.news.map((x) => (
                   <details key={x.id} id={"news/" + x.id}>
@@ -277,10 +281,10 @@ function Home() {
                   </details>
                 ))}
                 {!cfg.news.length && <p>暂无公告</p>}
-              </div>
+              </section>
             )}
             {f.events && (
-              <div id="events">
+              <section id="events" aria-label={n.events}>
                 <Title eyebrow="CALENDAR" title={n.events} />
                 {cfg.events.map((x) => (
                   <details key={x.id} id={"events/" + x.id}>
@@ -301,7 +305,7 @@ function Home() {
                   </details>
                 ))}
                 {!cfg.events.length && <p>暂无活动</p>}
-              </div>
+              </section>
             )}
           </div>
         </section>
@@ -311,23 +315,28 @@ function Home() {
           <div>
             <Title eyebrow="JOIN THE TEAM" title="志愿者招募" />
             <p className="lead">{cfg.recruit}</p>
-            <a className="cta" href="#apply">
-              {n.apply} <ArrowRight size={17} />
-            </a>
+            <div className="joinActions">
+              <a className="cta" href="#apply">
+                {n.apply} <ArrowRight size={17} aria-hidden />
+              </a>
+              <a className="lookup" href="#status">
+                {n.status} <ChevronRight size={17} aria-hidden />
+              </a>
+            </div>
           </div>
-          <div>
+          <ol className="joinSteps" role="list" aria-label="报名流程">
             {[
               ["01", "提交意向", "选择服务方向"],
               ["02", "保存回执", "请妥善保管查询凭据"],
               ["03", n.status, "查看审核结果"],
             ].map(([no, x, sub]) => (
-              <div className="step" key={no}>
-                <b>{no}</b>
+              <li className="step" key={no}>
+                <b aria-hidden>{no}</b>
                 <strong>{x}</strong>
                 <small>{sub}</small>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
       )}
     </main>

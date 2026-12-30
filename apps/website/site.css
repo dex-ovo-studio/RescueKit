@@ -103,10 +103,17 @@ nav .link[aria-current]:after {
   isolation: isolate;
   /* Keep the name and bottom caption legible as the image and film alternate. */
   --hero-shade:
-    linear-gradient(90deg, #081f35c0, #081f35ba max(47%, 330px), transparent 70%),
+    linear-gradient(
+      90deg,
+      #081f35c0,
+      #081f35ba max(47%, 330px),
+      transparent 70%
+    ),
     linear-gradient(0deg, #061d36d9, #061d36ad 12%, transparent 28%);
   --cover-position: center 48%;
-  background: var(--hero-shade), url(/ridge.jpg) var(--cover-position) / cover;
+  background:
+    var(--hero-shade),
+    url(/ridge.jpg) var(--cover-position) / cover;
   color: white;
 }
 .heroFilm,
@@ -249,9 +256,122 @@ details {
 .updates {
   background: white;
 }
-details,
-.step {
+.updates .cols > :only-child {
+  grid-column: 1 / -1;
+}
+.updates summary > span {
+  min-width: 0;
+}
+.updates summary svg {
+  flex: none;
+  color: #43576a;
+}
+.updates summary small {
+  color: #43576a;
+}
+.updates summary strong {
+  font-size: 1.1em;
+  line-height: 1.5;
+}
+.updates summary:is(:hover, :focus-visible) strong,
+.joinActions a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.updates details {
   border-top: 1px solid var(--line);
+}
+.updates details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.updates details p {
+  max-width: 46em;
+  color: #43576a;
+  line-height: 1.8;
+  margin: 0 0 22px;
+}
+.updates details[open] svg {
+  color: var(--brand);
+}
+.updates h2:focus-visible,
+#join h2:focus-visible {
+  outline-color: currentColor;
+}
+#join {
+  align-items: center;
+}
+.joinActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.joinActions a {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  max-width: 100%;
+  min-height: 46px;
+  font-weight: 600;
+  border-radius: 7px;
+  line-height: 1.5;
+  padding: 11px 18px;
+}
+.joinActions svg {
+  flex: none;
+}
+.joinActions .lookup {
+  border: 1px solid currentColor;
+  color: #173a52;
+}
+.joinSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.joinSteps .step {
+  display: grid;
+  position: relative;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 18px;
+}
+.step:not(:last-child) {
+  padding-bottom: 24px;
+}
+.joinSteps .step::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 19px;
+  inset-block: 0;
+  width: 2px;
+  background: #c8d6de;
+}
+.joinSteps .step:first-child::before {
+  top: calc(50% - 12px);
+}
+.joinSteps .step:last-child::before {
+  bottom: 50%;
+}
+.step b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  grid-row: 1 / span 2;
+  height: 40px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--gold);
+  background: white;
+  font-variant-numeric: tabular-nums;
+}
+.step strong {
+  color: #132d44;
+  font-size: 18px;
+}
+.step small {
+  font-size: 15px;
+  color: #43576a;
 }
 summary {
   display: flex;
@@ -521,9 +641,10 @@ main:focus-visible {
   article {
     padding: 18px;
   }
-  .step {
-    gap: 10px;
-    flex-wrap: wrap;
+  .joinActions a {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 12px;
   }
   footer .wrap {
     align-items: flex-start;
