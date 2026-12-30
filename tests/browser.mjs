@@ -330,6 +330,27 @@ try {
     const first = cfg.features[section] && cfg[section][0];
     const link = p.locator(`.headlines a[href^="#${section}/"]`);
     assert.equal(await link.count(), first ? 1 : 0);
+    // A bare bookmark still names an empty section, but never a disabled one.
+    if (!first) {
+      const enabled = cfg.features[section];
+      for (const width of [320, 1440]) {
+        await p.setViewportSize({ width, height: 740 });
+        await p.goto("about:blank");
+        await visit(section);
+        await hero.waitFor();
+        assert.deepEqual(
+          await nav
+            .locator('[aria-current="page"]')
+            .evaluateAll((links) => links.map((a) => a.hash)),
+          [enabled ? "#" + section : "#home"],
+        );
+        if (enabled) await p.locator("#" + section + " > p").waitFor();
+        else {
+          assert.equal(await p.locator("#" + section).count(), 0);
+          assert.equal(await p.evaluate(() => scrollY), 0);
+        }
+      }
+    }
     // An old bookmark can still have a valid ID in a disabled feed.
     let missing = "removed";
     while (cfg[section].some((item) => item.id === missing)) missing += "_";

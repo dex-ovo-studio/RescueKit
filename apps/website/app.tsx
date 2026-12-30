@@ -155,8 +155,9 @@ function Title({ eyebrow, title }: { eyebrow: string; title: string }) {
 }
 function navigationPage(id: string) {
   const [feed, entry] = id.split("/", 2);
-  if (entry === undefined || (feed !== "news" && feed !== "events")) return id;
-  return f[feed] && cfg[feed].length ? feed : "home";
+  if (feed !== "news" && feed !== "events") return id;
+  if (!f[feed] || (entry !== undefined && !cfg[feed].length)) return "home";
+  return feed;
 }
 
 function showDestination(id: string, changed = false) {
