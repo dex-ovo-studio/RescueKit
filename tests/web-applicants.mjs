@@ -42,8 +42,33 @@ export async function checkApplicants(p, root, cfg, checkContrast) {
     for (const width of [320, 1440]) {
       posts.length = 0;
       await p.setViewportSize({ width, height: 700 });
-      await p.goto(root + "/#join");
       const actions = p.locator("#join .joinActions");
+      for (const start of ["home", "join"]) {
+        await p.goto(root + "/#" + start);
+        for (const route of ["apply", "status"]) {
+          const entry =
+            start === "home"
+              ? p
+                  .locator(".hero .buttons")
+                  .getByRole("button", { name: cfg.nav[route], exact: true })
+              : actions.locator('a[href="#' + route + '"]');
+          await entry.press("Enter");
+          await page.locator("main:focus").waitFor();
+          await p.goBack();
+          await entry.and(p.locator(":focus")).waitFor();
+          assert.ok(
+            await entry.evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              return (
+                el === document.activeElement &&
+                box.top >= 0 &&
+                box.bottom <= innerHeight
+              );
+            }),
+            "Back must focus the original visible control",
+          );
+        }
+      }
       await actions.waitFor();
       assert.ok(
         await p.evaluate(() => {
@@ -72,7 +97,16 @@ export async function checkApplicants(p, root, cfg, checkContrast) {
       await nickname.fill("Pine");
       await p.locator("[name=email]").fill("pine@example.org");
       await p.locator("select").selectOption(cfg.directions[0]);
-      await p.locator("[name=consent]").check();
+      const consent = p.locator("[name=consent]");
+      assert.ok(
+        await consent.evaluate(
+          (el) =>
+            document.getElementById(el.getAttribute("aria-describedby"))
+              ?.textContent ===
+            document.querySelector("form .info")?.textContent,
+        ),
+      );
+      await consent.check();
       const note = page.locator(".recruitNote");
       await note.locator("summary").press("Enter");
       await note.locator("p").waitFor();

@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
+import { checkContinuity } from "./web-continuity.mjs";
 import { checkApplicants } from "./web-applicants.mjs";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
@@ -591,6 +592,7 @@ try {
   if (cfg.features.apply) {
     await checkApplicants(p, root, cfg, checkContrast);
     await checkSubmission(b, root, cfg);
+    await checkContinuity(b, root, cfg);
   }
   assert.deepEqual(errors, []);
   console.log(

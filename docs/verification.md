@@ -28,9 +28,13 @@ The guide generator checks the sample configuration, licensed media, notices and
 
 ## Website application replies / 官网申请回执
 
-The website waits up to 15 seconds for the application response. A timeout, lost connection, gateway error or malformed receipt can follow a successful write. Check with the organization before submitting again. The warning stays on the current form. Returning to the form does not send a request. The page stores no persistent draft and the service does not deduplicate separate requests.
+The website waits up to 15 seconds for the application response. A timeout, lost connection, gateway error or malformed receipt can follow a successful write. Check with the organization before submitting again. The warning follows a visitor back to the form during same-tab section changes. Returning to the form does not send a request. The page stores no persistent draft and the service does not deduplicate separate requests.
 
 Run `pnpm run test:browser` after building. The check allows the loopback service to save one synthetic submission, then drops the response. It also simulates gateway errors, incomplete replies and a validation rejection. For a manual check use a disposable local demo, never a live intake service.
+
+The [continuity test](../tests/web-continuity.mjs) runs at 320 and 1440 pixels. It submits twice in one JavaScript task, holds one response and opens receipt lookup. It checks both return orders, a lost response, a rejected request and a reload before revealing a late receipt. Each case must send exactly one application request. The [keyboard check](../tests/web-applicants.mjs) uses Enter and browser Back for both actions in the home banner and recruitment section.
+
+The single-request guard applies to the open document only. A new tab, reload or new visit starts a separate session. Save a displayed receipt before navigating away. If you leave before delivery, return in the original tab and reveal the receipt before closing or refreshing it.
 
 提交后没有拿到有效回执时，组织仍可能已收到申请。请先核实，避免重复提交。点击「返回填写」只会恢复提交按钮。当前页面保留已填内容，刷新或离开后不会恢复。服务明确拒绝申请时，可直接修改。请勿公开个人资料或回执。
 

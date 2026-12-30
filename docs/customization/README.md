@@ -32,8 +32,11 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 
 Use distinct names for `nav.apply` and `nav.status`. The website reuses them in page headings and links. Both pages link to each other and back to `#join`. Keep the guidance in `recruit` separate from the required `privacy` notice.
 
-- **First application** (`#apply`). Visitors can expand the recruitment guidance without losing their entries. Leaving the form discards the draft. After a successful submission, save the receipt before following any link. Anyone with the receipt can look up the result.
+- **First application** (`#apply`). Visitors can expand the recruitment guidance without losing their entries. Leaving the form discards the draft. If a submission is still pending, returning in the same tab shows its progress and keeps the form locked.
+- **Receipt delivery**. A successful submission shows the receipt on the original form. If you left that form before delivery, return to `#apply` in the same tab and choose **查看申请回执** to reveal it. Save it privately before leaving. Leaving after viewing, refreshing or closing the page discards the receipt. Anyone with the receipt can look up the result.
 - **Existing application** (`#status`). Enter the saved 48-character receipt to see the review status, service direction and submission time. The website never puts the receipt in the link or fills it in for the next visitor. Clearing a lookup empties the field and removes the result from the page. The application remains on the server.
+
+When a visitor opens either page from the home banner or recruitment section, browser Back restores keyboard focus to the same button or link. Only its fixed name goes into browser history.
 
 The website uses a light palette even when the operating system prefers dark colors. After changing the brand, run `pnpm run test:browser` to check both paths at 320 and 1440 pixels with a dark system preference. The test uses a temporary in-memory service, checks text contrast and verifies the fields sent in each request.
 

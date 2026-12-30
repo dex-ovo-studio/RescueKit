@@ -23,7 +23,8 @@ import { Hero } from "./Hero.tsx";
 import { ReadLink, ReadingView, readingEntry } from "./ReadingView.tsx";
 import { Admin } from "./admin.tsx";
 import { Form, flash, time } from "./common.tsx";
-import { api, states, submitApplication, type Progress } from "./api.ts";
+import { api, states, type Progress } from "./api.ts";
+import { useApplication } from "./useApplication.ts";
 import "./base.css";
 import "./site.css";
 import "./acknowledgments.css";
@@ -213,7 +214,7 @@ function showDestination(id: string, changed = false) {
   }
 }
 
-function followsInPlace(e: React.MouseEvent<HTMLAnchorElement>) {
+function followsInPlace(e: React.MouseEvent<HTMLElement>) {
   return (
     !e.defaultPrevented &&
     e.button === 0 &&
@@ -245,6 +246,28 @@ function rememberHeadline(e: React.MouseEvent<HTMLAnchorElement>) {
     { ...history.state, headline: e.currentTarget.hash },
     "",
   );
+}
+
+// Save a fixed control name on the originating home entry, never a field value.
+function rememberApplicant(e: React.MouseEvent<HTMLElement>) {
+  if (!followsInPlace(e) || !(e.target instanceof Element)) return;
+  const entry =
+    e.target.closest<HTMLElement>("[data-applicant]")?.dataset.applicant;
+  if (entry) history.replaceState({ ...history.state, applicant: entry }, "");
+}
+
+function restoreApplicant(previous: string) {
+  if (previous !== "apply" && previous !== "status") return false;
+  const entry = history.state?.applicant;
+  if (entry !== "hero-" + previous && entry !== "join-" + previous)
+    return false;
+  const target = document.querySelector<HTMLElement>(
+    '[data-applicant="' + entry + '"]',
+  );
+  if (!target) return false;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "center" });
+  return true;
 }
 
 function restoreHeadline(previous: string) {
@@ -303,9 +326,9 @@ function Headlines() {
   );
 }
 
-function Home() {
+function Home({ hint }: { hint: string }) {
   return (
-    <main id="main-content" tabIndex={-1}>
+    <main id="main-content" tabIndex={-1} onClickCapture={rememberApplicant}>
       <Hero />
       <Headlines />
       {f.about && (
@@ -386,14 +409,20 @@ function Home() {
             <p className="lead">{cfg.recruit}</p>
             <div className="joinActions">
               <div>
-                <span id="apply-hint">首次申请</span>
-                <a className="cta" href="#apply" aria-describedby="apply-hint">
+                <span id="apply-hint">{hint || "首次申请"}</span>
+                <a
+                  data-applicant="join-apply"
+                  className="cta"
+                  href="#apply"
+                  aria-describedby="apply-hint"
+                >
                   {n.apply} <ArrowRight size={17} aria-hidden />
                 </a>
               </div>
               <div>
                 <span id="lookup-hint">已有申请回执</span>
                 <a
+                  data-applicant="join-status"
                   className="lookup"
                   href="#status"
                   aria-describedby="lookup-hint"
@@ -425,9 +454,11 @@ function Home() {
 // Only the destination is shared between pages, never a form value.
 function ApplicantPage({
   mode,
+  hint,
   children,
 }: {
   mode: "apply" | "status" | "submitted";
+  hint?: string;
   children: ReactNode;
 }) {
   const lookup = mode === "status";
@@ -441,8 +472,8 @@ function ApplicantPage({
         </a>
         {!submitted && (
           <a href={lookup ? "#apply" : "#status"}>
-            <span>{lookup ? "首次申请？" : "已有申请回执？"}</span>
-            <strong>{lookup ? n.apply : n.status}</strong>
+            <span>{lookup ? hint || "首次申请？" : "已有申请回执？"}</span>
+            <strong>{lookup ? (hint ? "返回申请" : n.apply) : n.status}</strong>
             <ArrowRight size={17} aria-hidden />
           </a>
         )}
@@ -458,21 +489,29 @@ function ApplicantPage({
   );
 }
 
-function Apply() {
+function Apply({
+  application,
+}: {
+  application: ReturnType<typeof useApplication>;
+}) {
   const [receipt, save] = useState("");
-  const [unconfirmed, setUnconfirmed] = useState(false);
+  const { outcome, submit, reset, instruction } = application;
+  const pending = outcome === "pending";
+  const unconfirmed = outcome === "uncertain";
   const notice = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (unconfirmed) notice.current?.focus();
   }, [unconfirmed]);
   useEffect(() => {
-    if (receipt) {
+    if (receipt || typeof outcome === "object") {
       document.getElementById("main-content")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [receipt]);
+  }, [receipt, outcome]);
   return (
-    <ApplicantPage mode={receipt ? "submitted" : "apply"}>
+    <ApplicantPage
+      mode={receipt || typeof outcome === "object" ? "submitted" : "apply"}
+    >
       {receipt ? (
         <>
           <p>
@@ -496,19 +535,25 @@ function Apply() {
             <a href="#status">{n.status}</a>
           </div>
         </>
+      ) : typeof outcome === "object" ? (
+        <>
+          <p role="status">{instruction}</p>
+          <button
+            type="button"
+            onClick={() => {
+              save(outcome.receipt);
+              reset();
+            }}
+          >
+            查看申请回执
+          </button>
+        </>
       ) : (
         <>
-          <p>首次申请请填写以下信息。提交成功后，请保存申请回执。</p>
+          <p role="status">{instruction}</p>
           <Form
-            send={async (data) => {
-              if (unconfirmed) return;
-              const result = await submitApplication({
-                ...data,
-                consent: data.consent === "on",
-              });
-              if (result === null) setUnconfirmed(true);
-              else save(result);
-            }}
+            pending={pending}
+            send={(data, form) => submit(data, form, save)}
           >
             <div className="grid">
               <label>
@@ -550,9 +595,16 @@ function Apply() {
               </summary>
               <p>{cfg.recruit}</p>
             </details>
-            <p className="info">{cfg.privacy}</p>
+            <p className="info" id="application-privacy">
+              {cfg.privacy}
+            </p>
             <label className="check">
-              <input type="checkbox" required name="consent" />
+              <input
+                type="checkbox"
+                required
+                name="consent"
+                aria-describedby="application-privacy"
+              />
               我已阅读并同意以上说明
             </label>
             {unconfirmed && (
@@ -572,7 +624,7 @@ function Apply() {
                   type="button"
                   className="light"
                   onClick={(event) => {
-                    setUnconfirmed(false);
+                    reset();
                     event.currentTarget.form?.querySelector("input")?.focus();
                   }}
                 >
@@ -580,7 +632,8 @@ function Apply() {
                 </button>
               ) : (
                 <button key="submit" type="submit">
-                  提交申请 <ArrowRight size={17} />
+                  {pending ? "正在提交，请稍候" : "提交申请"}{" "}
+                  <ArrowRight size={17} aria-hidden />
                 </button>
               )}
             </div>
@@ -590,11 +643,11 @@ function Apply() {
     </ApplicantPage>
   );
 }
-function Status() {
+function Status({ hint }: { hint: string }) {
   const [item, setItem] = useState<Progress>();
   const field = useRef<HTMLInputElement>(null);
   return (
-    <ApplicantPage mode="status">
+    <ApplicantPage mode="status" hint={hint}>
       <p id="receipt-help">
         输入保存的 48 位申请回执查看审核结果。请勿转发回执。
       </p>
@@ -658,6 +711,7 @@ function Status() {
 function App() {
   const route = () => location.hash.slice(1) || "home";
   const [page, go] = useState(route);
+  const application = useApplication();
   const previous = useRef(page);
   const reading = readingEntry(page);
   const thanks = acknowledgmentEntry(page);
@@ -675,7 +729,10 @@ function App() {
         ?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     } else {
-      if (!restoreHeadline(previous.current))
+      if (
+        !restoreApplicant(previous.current) &&
+        !restoreHeadline(previous.current)
+      )
         showDestination(page, page !== previous.current);
     }
     previous.current = page;
@@ -688,13 +745,13 @@ function App() {
       ) : reading ? (
         <ReadingView {...reading} />
       ) : f.apply && page === "apply" ? (
-        <Apply />
+        <Apply application={application} />
       ) : f.apply && page === "status" ? (
-        <Status />
+        <Status hint={application.hint} />
       ) : f.apply && f.admin && page === "admin" ? (
         <Admin />
       ) : (
-        <Home />
+        <Home hint={application.hint} />
       )}
       <footer id="contact">
         <div className="wrap">

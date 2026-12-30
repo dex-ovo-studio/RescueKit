@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- [Website applications](docs/customization/README.md#applicant-pages) now stay locked during submission, even across section changes in the same tab. A late receipt waits for the applicant to reveal it. Browser Back restores focus to the home button or recruitment link that opened the form or lookup.
 - The website now distinguishes [first applications and receipt lookup](docs/customization/README.md#applicant-pages). Visitors can read recruitment guidance while filling out the form and clear a lookup on a shared screen. Both pages keep a light appearance when the system prefers dark colors.
 - The website can now show an optional [thank-you note and project directory](docs/website/acknowledgments.md). Public aliases load when a visitor opens a roster. Existing sites and Mini Programs need no configuration changes.
 - Website tabs now identify the current section. Returning from a full notice or event restores the appropriate section or home title.
