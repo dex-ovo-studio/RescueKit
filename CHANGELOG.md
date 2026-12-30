@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Website applications now keep the form visible when a response is lost or incomplete. Visitors can check with the organization before returning to the form. An explicit rejection still allows immediate correction.
+
 ## Website 0.2.0-rc.2
 
 - Improved the contrast of the team name and location on the home page. Still images and optional video share the same shading so the labels stay readable during playback and fallback.
