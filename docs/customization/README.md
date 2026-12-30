@@ -7,7 +7,7 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 | Fields | Meaning / 用法 |
 | --- | --- |
 | `name`, `english`, `motto`, `region` | Display name, Latin wordmark, slogan and service area / 名称、副标题、口号与服务区域 |
-| `color` | Six-digit CSS hex color / 六位十六进制主色，需保证白字对比度 |
+| `color` | Six-digit CSS hex color with at least 4.5:1 contrast against white / 六位十六进制主色，需保证白字对比度 |
 | `logo`, `hero`, `teamImage` | Filenames under `configs/media/`. Square PNG and two JPGs. Use letters, digits, hyphens or underscores. / 方形标志、宽幅主图、横版介绍图 |
 | `heroVideo` | Optional local website clips. See below. / 可选官网横竖版短片，见下文 |
 | `intro`, `recruit`, `privacy` | Introduction, application guidance and consent notice / 组织介绍、申请指引、资料用途与同意说明 |
@@ -27,6 +27,15 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 - After rebuilding, use Tab and Enter to verify that a section jump focuses its heading and that both actions work. Run `pnpm run test:browser` and `pnpm run test:brand` for the narrow and wide layouts.
 
 公告和活动可独立开关。单栏铺满内容区，双栏在手机上依次排列。打开栏目但没有条目时仍显示栏目名和空状态。启用报名后，招募区同时提供报名与回执查询，按钮沿用导航配置，最后一步也会显示查询名称。关闭报名后，招募区和两个入口一起隐藏。重新构建后，可用键盘跳到各栏目，检查标题焦点、报名和查询是否正常。
+
+### Applicant pages
+
+Use distinct names for `nav.apply` and `nav.status`. The website reuses them in page headings and links. Both pages link to each other and back to `#join`. Keep the guidance in `recruit` separate from the required `privacy` notice.
+
+- **First application** (`#apply`). Visitors can expand the recruitment guidance without losing their entries. Leaving the form discards the draft. After a successful submission, save the receipt before following any link. Anyone with the receipt can look up the result.
+- **Existing application** (`#status`). Enter the saved 48-character receipt to see the review status, service direction and submission time. The website never puts the receipt in the link or fills it in for the next visitor. Clearing a lookup empties the field and removes the result from the page. The application remains on the server.
+
+The website uses a light palette even when the operating system prefers dark colors. After changing the brand, run `pnpm run test:browser` to check both paths at 320 and 1440 pixels with a dark system preference. The test uses a temporary in-memory service, checks text contrast and verifies the fields sent in each request.
 
 ## Optional website video / 官网可选短片
 

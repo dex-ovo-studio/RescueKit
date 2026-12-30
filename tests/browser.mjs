@@ -4,15 +4,16 @@ import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
+import { checkApplicants } from "./web-applicants.mjs";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
 import { checkAcknowledgments } from "./web-acknowledgments.mjs";
 import { checkReading } from "./web-reading.mjs";
 import { watchResources } from "./web-resources.mjs";
 
-async function checkStepContrast(steps) {
-  const ratios = await steps
-    .locator(":is(b, small):visible")
+async function checkContrast(scope, selector, expected) {
+  const ratios = await scope
+    .locator(selector + ":visible")
     .evaluateAll((labels) => {
       // Composite the solid backgrounds, including transparent list elements.
       const ctx = new OffscreenCanvas(1, 1).getContext("2d", {
@@ -36,14 +37,18 @@ async function checkStepContrast(steps) {
         paint("white");
         layers.reverse().forEach(paint);
         const bg = luminance();
-        paint(getComputedStyle(label).color);
+        const pseudo = label.matches(":placeholder-shown")
+          ? "::placeholder"
+          : null;
+        paint(getComputedStyle(label, pseudo).color);
         const fg = luminance();
         return Math.max(bg / fg, fg / bg);
       });
     });
-  assert.equal(ratios.length, 6);
+  if (expected) assert.equal(ratios.length, expected);
+  else assert.ok(ratios.length);
   for (const ratio of ratios)
-    assert.ok(ratio >= 4.5, "Recruitment step contrast " + ratio.toFixed(2));
+    assert.ok(ratio >= 4.5, "Applicant text contrast " + ratio.toFixed(2));
 }
 
 const cfg = JSON.parse(readFileSync("dist/runtime.json", "utf8"));
@@ -188,7 +193,7 @@ try {
             Math.abs(box.unused) <= 1,
             box.id + " must fill the row at " + width,
           );
-      if (cfg.features.apply) await checkStepContrast(steps);
+      if (cfg.features.apply) await checkContrast(steps, ":is(b, small)", 6);
     }
     if (!cfg.heroVideo && [320, 390, 640, 641, 960, 1440].includes(width))
       await checkCover(p);
@@ -280,7 +285,10 @@ try {
     assert.equal(await lookup.count(), 0);
     await visit("status");
     await homeReady();
-    assert.equal(await p.locator("form").count(), 0);
+    assert.equal(
+      await p.locator("form, .applicantPage, .joinActions").count(),
+      0,
+    );
   }
 
   const headingInView = async (id) => {
@@ -513,7 +521,7 @@ try {
     assert.equal(await p.title(), cfg.nav.apply + " · " + cfg.name);
     await btn("提交申请").click();
     const receipt = await p.locator("code").innerText();
-    assert.match(receipt, /^[0-9a-f]{48}$/);
+    assert.ok(/^[0-9a-f]{48}$/.test(receipt));
     const status = async (expected) => {
       await visit("status");
       await p.locator("[name=receipt]").fill(receipt);
@@ -580,7 +588,10 @@ try {
     await homeReady();
     assert.equal(await p.locator("#thanks-title").count(), 0);
   }
-  if (cfg.features.apply) await checkSubmission(b, root, cfg);
+  if (cfg.features.apply) {
+    await checkApplicants(p, root, cfg, checkContrast);
+    await checkSubmission(b, root, cfg);
+  }
   assert.deepEqual(errors, []);
   console.log(
     "Browser OK:",

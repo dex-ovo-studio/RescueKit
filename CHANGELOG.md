@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The website now distinguishes [first applications and receipt lookup](docs/customization/README.md#applicant-pages). Visitors can read recruitment guidance while filling out the form and clear a lookup on a shared screen. Both pages keep a light appearance when the system prefers dark colors.
 - The website can now show an optional [thank-you note and project directory](docs/website/acknowledgments.md). Public aliases load when a visitor opens a roster. Existing sites and Mini Programs need no configuration changes.
 - Website tabs now identify the current section. Returning from a full notice or event restores the appropriate section or home title.
 - Website headlines now open the [full notice or event](docs/customization/README.md#read-and-share-an-entry) in one step. Browser Back restores focus to the headline or list summary used to open it.
