@@ -53,5 +53,5 @@
     <button wx:if="{{intent!=='me'}}" class="primary" bindtap="open" data-view="apply">{{cfg.nav.apply}}</button>
     <button wx:if="{{intent!=='apply'}}" class="{{intent==='me'?'primary':'secondary'}}" bindtap="open" data-view="me">{{connected?cfg.nav.status:'本机记录'}}</button>
   </view>
-  <text wx:if="{{intent!=='urgent'}}" class="footnote">{{demo?'虚构演示 · ':''}}本平台不受理紧急求助</text>
+  <text wx:if="{{intent!=='urgent'}}" class="footnote">{{demo?'虚构演示 · ':''}}本平台不受理紧急求助{{query?'。遇险请立即拨打当地报警或急救电话。':''}}</text>
 </view>

@@ -23,12 +23,23 @@ function matches(item, words, activity) {
 
 // Keep guidance independent of matching. An article is never an emergency channel.
 function searchIntent(words, hasMatches) {
-  const term = words.join("").replace(/[，。！？、,!?：:·.]/g, "");
+  const term = words
+    .join("")
+    .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/[，。！？、,!?：:·.‐–—-]/g, "");
   // Ignore each administrative hotline separately so a second, urgent one wins.
   const remaining = term.replace(/(?:入队|报名|招募|咨询|办公)热线/g, "");
   if (
     /求救|救命|呼救|求助|求援|遇险|被困|报警|救护车|\bsos\b/.test(term) ||
-    /(?:紧急|申请|需要|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(term) ||
+    /昏倒|昏迷|失踪|失联|走散|走失|溺水|被淹|被埋|受伤|失温|流血|出血|不省人事/.test(
+      term,
+    ) ||
+    /心(?:脏|跳)?骤停|呼吸(?:停止|困难|骤停)|没(?:有)?呼吸|掉(?:进|入|到)水里/.test(
+      term,
+    ) ||
+    /(?:紧急|申请|需要|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(
+      term,
+    ) ||
     /^(?:紧急|急救|救援)$/.test(term) ||
     remaining.includes("热线")
   )
@@ -36,7 +47,8 @@ function searchIntent(words, hasMatches) {
   if (hasMatches || !cfg.features.apply) return "";
   if (/进度|回执|查[看询]?申请|申请查询|申请状态|审核结果|本机记录/.test(term))
     return "me";
-  if (/报名|入队|加入我们|申请加入|招募|^申请$/.test(term)) return "apply";
+  if (/报名|入队|加入我们|(?:申请|我要|我想|如何)加入|招募|^申请$/.test(term))
+    return "apply";
   return "";
 }
 

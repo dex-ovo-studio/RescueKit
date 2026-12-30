@@ -14,7 +14,7 @@ A visitor searching for help could previously see only an empty list and a reset
 | Search for `入队` without a matching story | The application action appears if intake is enabled. An offline build explains where the example stays. |
 | Clear the query | The original results and configured actions return. |
 
-These are keyword hints. They cannot recognize every way of asking for help. Urgent guidance remains available when intake is disabled. Ordinary application hints follow the intake switch. A disabled or empty feed has no search field.
+These are keyword hints. They cannot recognize every way of asking for help. Every nonempty search retains an instruction to contact local emergency services, including ordinary matches and no-result pages. Common descriptions of immediate danger take precedence even when the same query mentions registration. Urgent guidance remains available when intake is disabled. Ordinary application hints follow the intake switch. A disabled or empty feed has no search field.
 
 The offline tour uses three new fixed examples. Follow Next from the activity and news details, or select a filtered result and press Escape to return to it. The tour accepts no free text.
 

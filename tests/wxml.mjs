@@ -476,7 +476,7 @@ try {
           await trigger(list, "wx-input", "bindinput", term);
           await drawPage("detail", list);
         };
-        for (const term of ["求救", "救命"]) {
+        for (const term of ["求救", "救命", "报名时有人昏倒了"]) {
           await search(term);
           assert.match(await p.locator(".urgent").innerText(), /报警或急救/);
           assert.match(await p.locator(".urgent").innerText(), /不受理紧急求助/);
@@ -489,6 +489,7 @@ try {
         ]) {
           await search(term);
           assert.equal(await p.locator(".urgent").count(), 0);
+          assert.match(await p.locator(".footnote").innerText(), /报警或急救/);
           const tip = p.locator(".no-matches .tip");
           assert.equal(await tip.count(), Number(apply));
           assert.equal(await actions.count(), Number(apply));
