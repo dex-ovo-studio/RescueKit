@@ -62,6 +62,7 @@ async function body(req: IncomingMessage) {
 const assets: Record<string, string> = {
   "/": "text/html; charset=utf-8",
   "/index.html": "text/html; charset=utf-8",
+  "/acknowledgments.json": "application/json; charset=utf-8",
   "/app.js": "text/javascript; charset=utf-8",
   "/app.css": "text/css; charset=utf-8",
   "/theme.css": "text/css; charset=utf-8",

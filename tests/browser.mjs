@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
+import { checkAcknowledgments } from "./web-acknowledgments.mjs";
 import { checkReading } from "./web-reading.mjs";
 import { watchResources } from "./web-resources.mjs";
 
@@ -569,6 +570,15 @@ try {
     await visit("apply");
     await p.getByRole("heading", { name: cfg.name }).waitFor();
     assert.equal(await p.locator("form").count(), 0);
+  }
+  if (process.env.CHECK_PUBLIC_PROJECTS === "fixture")
+    await checkAcknowledgments(b, root);
+  if (!existsSync("dist/website/acknowledgments.json")) {
+    assert.equal(await p.locator('footer a[href="#thanks"]').count(), 0);
+    assert.equal((await fetch(root + "/acknowledgments.json")).status, 404);
+    await visit("thanks/project/retired");
+    await homeReady();
+    assert.equal(await p.locator("#thanks-title").count(), 0);
   }
   if (cfg.features.apply) await checkSubmission(b, root, cfg);
   assert.deepEqual(errors, []);

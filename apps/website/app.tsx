@@ -13,6 +13,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import cfg from "./config.ts";
+import {
+  Acknowledgments,
+  acknowledgmentEntry,
+  directory,
+} from "./Acknowledgments.tsx";
 import { Hero } from "./Hero.tsx";
 import { ReadLink, ReadingView, readingEntry } from "./ReadingView.tsx";
 import { Admin } from "./admin.tsx";
@@ -20,6 +25,7 @@ import { Form, flash, time } from "./common.tsx";
 import { api, states, submitApplication, type Progress } from "./api.ts";
 import "./base.css";
 import "./site.css";
+import "./acknowledgments.css";
 
 const { features: f, nav: n } = cfg;
 const recruitmentTitle = "志愿者招募";
@@ -222,6 +228,11 @@ function revisit(e: React.MouseEvent<HTMLAnchorElement>) {
   if (!followsInPlace(e)) return;
   if (location.hash !== e.currentTarget.hash) return;
   e.preventDefault();
+  if (directory && location.hash === "#thanks") {
+    document.getElementById("thanks-title")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+    return;
+  }
   showDestination(location.hash.slice(1), true);
 }
 
@@ -562,16 +573,19 @@ function App() {
   const [page, go] = useState(route);
   const previous = useRef(page);
   const reading = readingEntry(page);
+  const thanks = acknowledgmentEntry(page);
   useEffect(() => {
     const change = () => go(route());
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
   useEffect(() => {
-    const title = reading?.title ?? sectionTitle(page);
+    const title = thanks?.title ?? reading?.title ?? sectionTitle(page);
     document.title = title ? title + " · " + cfg.name : cfg.name;
-    if (reading) {
-      document.getElementById("reading-title")?.focus({ preventScroll: true });
+    if (reading || thanks) {
+      document
+        .getElementById(thanks ? "thanks-title" : "reading-title")
+        ?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     } else {
       if (!restoreHeadline(previous.current))
@@ -582,7 +596,9 @@ function App() {
   return (
     <>
       <Header page={navigationPage(page)} />
-      {reading ? (
+      {thanks ? (
+        <Acknowledgments {...thanks} />
+      ) : reading ? (
         <ReadingView {...reading} />
       ) : f.apply && page === "apply" ? (
         <Apply />
@@ -599,6 +615,11 @@ function App() {
           {f.contact && (
             <a href={"mailto:" + cfg.contact}>
               <Mail size={17} /> {cfg.contact}
+            </a>
+          )}
+          {directory && (
+            <a href="#thanks" className="thanksLink" onClick={revisit}>
+              {directory.label}
             </a>
           )}
           {f.apply && f.admin && <a href="#admin">管理后台</a>}

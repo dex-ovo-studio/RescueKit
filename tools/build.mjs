@@ -1,6 +1,7 @@
 import { cpSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { config } from "./config.mjs";
+import { prepareAcknowledgments } from "./acknowledgments.mjs";
 import { prepareClips } from "./hero.mjs";
 const cfg = config();
 const variant = process.argv[2] || "all";
@@ -25,6 +26,7 @@ function media(dir) {
 }
 if (variant !== "mini") {
   const clips = prepareClips(cfg.heroVideo);
+  const thanks = prepareAcknowledgments();
   execFileSync(
     process.execPath,
     ["node_modules/typescript/bin/tsc", "--noEmit"],
@@ -40,10 +42,14 @@ if (variant !== "mini") {
     target: "es2020",
     outfile: "dist/website/app.js",
     jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: {
+      __ACKNOWLEDGMENTS__: JSON.stringify(thanks.directory),
+      "process.env.NODE_ENV": '"production"',
+    },
   });
   media("dist/website");
   clips("dist/website");
+  thanks.write("dist/website");
   cpSync("apps/website/index.html", "dist/website/index.html");
   for (const file of ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.txt"]) {
     cpSync(file, "dist/website/" + file);

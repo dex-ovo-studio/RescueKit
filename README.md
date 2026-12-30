@@ -47,6 +47,7 @@ For persistent local testing use `pnpm start` and open [the local site](http://1
 
 - **Website** — Edit [the shared configuration](configs/brand.json) and replace media under `configs/media`. Run `pnpm run build:web`. Serve only `dist/website/` at the domain root with `features.apply` and `features.admin` disabled for a static site. For applications, run the Node service behind HTTPS.
 - **Mini Program** — Run `node tools/build.mjs mini` and import `dist/miniprogram/` into WeChat DevTools. The generated project uses a tourist identifier and checks request domains. Keep it offline for development or configure your own approved HTTPS origin. Use your own AppID in a separate packaging copy. Never embed an AppSecret.
+- **Acknowledgments** — Add an optional [thank-you note and project directory](docs/website/acknowledgments.md) to the website footer. Only publish approved aliases.
 - **Brand and content** — Name, logo, color, motto, contact, labels, modules, notices, events and API settings are documented in the [customization guide](docs/customization/README.md). Rebuild after changes. Configuration is public even when a section is hidden.
 
 ## Runtime views

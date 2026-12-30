@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The website can now show an optional [thank-you note and project directory](docs/website/acknowledgments.md). Public aliases load when a visitor opens a roster. Existing sites and Mini Programs need no configuration changes.
 - Website tabs now identify the current section. Returning from a full notice or event restores the appropriate section or home title.
 - Website headlines now open the [full notice or event](docs/customization/README.md#read-and-share-an-entry) in one step. Browser Back restores focus to the headline or list summary used to open it.
 - Website notices and events have shareable reading pages. Visitors can still expand entries in place. The return arrow reopens the matching entry and focuses its summary.

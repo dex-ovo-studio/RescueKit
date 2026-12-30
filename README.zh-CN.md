@@ -47,6 +47,7 @@ pnpm run demo
 
 - **官网**　修改[统一配置](configs/brand.json) 和 `configs/media` 下的素材，执行 `pnpm run build:web`。纯展示站关闭 `features.apply` 和 `features.admin`，站点根目录只托管 `dist/website/`。有申请功能时，在 HTTPS 反向代理后运行 Node 服务。
 - **小程序**　运行 `node tools/build.mjs mini`，在微信开发者工具中导入 `dist/miniprogram/`。默认使用游客标识并开启域名检查。需要联机时填写自有 HTTPS 服务地址并登记合法域名。在独立打包副本使用自己的 AppID，严禁将 AppSecret 放在客户端。
+- **共创项目**　可在官网页脚启用[致谢词和分期项目名单](docs/website/acknowledgments.md)。仅填写获准公开的署名。小程序不读取这份名单。
 - **品牌**　在[定制指南](docs/customization/README.md)中查看名称、Logo、颜色、标语、联络方式、导航、模块开关、内容及 API 的字段说明。改动后重新构建。关闭栏目不会从构建包中删除配置数据，配置中只能放公开信息。
 
 ## 运行截图
