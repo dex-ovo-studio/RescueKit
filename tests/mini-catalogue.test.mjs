@@ -203,11 +203,42 @@ test("urgent searches take priority over recruitment without contacting anyone",
         "联系活动方 有人没呼吸了",
         "心脏骤停 联系电话",
         "和家人走散了，怎么联系",
+        "有人溺水了",
+        "有人落水",
         "有人掉进水里了",
+        "有人掉水里了",
+        "有人落入水中",
+        "有人落入了水中",
+        "有人掉进河里了",
+        "有人掉下水了",
+        "有人在水里挣扎",
+        "有人在河里挣扎",
+        "有人快淹死了",
+        "有人晕倒了",
         "报名时呼吸困难",
+        "培训中有人无法呼吸",
+        "有人无呼吸",
+        "有人心跳骤停",
+        "参加培训被困在山上",
+        "训练时山洪暴发",
+        "培训的时候眼前有人大出血",
+        "急救培训时同事失去意识了",
+        "训练时摔伤",
+        "急救培训，有人受伤",
+        "训练，紧急求援",
+        "培训现场有人掉进河里了",
         "Ｓ－Ｏ－Ｓ！",
         "遇险 怎么查进度",
         "SOS",
+        "S.O.S.",
+        "please S.O.S.",
+        "help me",
+        "ＰＬＥＡＳＥ　ＨＥＬＰ　ＭＥ！",
+        "非紧急救援咨询，有人溺水",
+        "有人晕倒了，非紧急求助咨询",
+        "非紧急求助咨询热线 救援热线",
+        "非紧急救援咨询 需要紧急帮助",
+        "防溺水安全知识 现场有人掉河里了",
       ]) {
         list.search(query(text));
         assert.equal(list.data.total, 0);
@@ -220,6 +251,30 @@ test("urgent searches take priority over recruitment without contacting anyone",
       assert.deepEqual(nav, []);
       assert.equal(storage.size, 0);
     }
+  }
+});
+
+test("routine enquiries and safety topics keep published entries and ordinary actions", () => {
+  const titles = ["非紧急救援咨询", "非紧急求助咨询", "防溺水安全知识"];
+  const { load, nav, storage } = session({
+    ...feed,
+    news: titles.map((title, i) => ({ ...news[i], title })),
+    events: titles.map((name, i) => ({ ...events[i], name })),
+  });
+  for (const [view, field] of [
+    ["news", "items"],
+    ["event", "events"],
+  ]) {
+    const list = load("detail", { view });
+    for (const [i, text] of titles.entries()) {
+      list.search(query(text));
+      assert.equal(list.data.intent, "", text);
+      assert.equal(list.data.total, 1);
+      assert.equal(list.data[field][0].id, events[i].id);
+    }
+    list.reset();
+    assert.equal(list.data.total, titles.length);
+    assert.equal(nav.length + storage.size, 0);
   }
 });
 
@@ -280,6 +335,16 @@ test("only unmatched service terms suggest enabled application or record actions
           ["怎么报名", "apply"],
           ["加入我们", "apply"],
           ["非紧急咨询", ""],
+          ["非紧急救援咨询", ""],
+          ["非紧急求助咨询", ""],
+          ["非紧急救援咨询热线", ""],
+          ["非紧急帮助咨询", ""],
+          ["非紧急援助咨询热线", ""],
+          ["非紧急求助咨询，查进度", "me"],
+          ["非紧急救援咨询 入队", "apply"],
+          ["防溺水知识", ""],
+          ["help menu", ""],
+          ["isosceles", ""],
           ["报名入口", "apply"],
           ["如何报名", "apply"],
           ["我要加入", "apply"],
@@ -338,6 +403,8 @@ test("unmatched hours and records never suggest recruitment or course registrati
         for (const [text, intent] of [
           ["志愿服务时长申请进度 ＳＯＳ", "urgent"],
           ["急救培训记录 现场有人落水", "urgent"],
+          ["help me 查询培训记录", "urgent"],
+          ["非紧急求助咨询 培训记录", "records"],
           ["查询申请进度", apply ? "me" : ""],
           ["本机记录", apply ? "me" : ""],
           ["志愿服务报名", apply ? "apply" : ""],
@@ -390,8 +457,22 @@ test("course enquiries stay separate from urgent reports in both catalogues", ()
         "人员走失搜救培训咨询",
         "失温预防课程",
         "急救课报名",
+        "摔伤急救培训",
       ])
         check(text, "course");
+      for (const text of [
+        "火灾逃生演练",
+        "模拟发生火灾",
+        "如何避免发生火灾",
+        "发生火灾疏散演练",
+        "模拟有人摔伤了",
+        "如何预防训练时摔伤",
+        "紧急情况处置培训",
+        "发生紧急情况处置培训",
+        "发生火灾时如何逃生",
+        "假设发生紧急情况",
+      ])
+        check(text, "");
       for (const text of [
         "报名时有人溺水",
         "突发心梗，正在报名",
@@ -405,8 +486,26 @@ test("course enquiries stay separate from urgent reports in both catalogues", ()
         "人员走失搜救培训，现场又有人走失",
         "失温预防课程 有人失温",
         "防溺水培训报名 ＳＯＳ",
+        "急救培训现场急需帮助",
+        "防溺水培训，需要紧急帮助",
+        "急救课现场有人晕倒了",
+        "防溺水培训 help me!",
+        "S.O.S. please 防溺水培训",
+        "SOS 申请急救培训",
+        "培训 需要救护车",
+        "培训中发生火灾",
+        "训练时摔伤了",
+        "培训中发生紧急情况",
+        "防溺水培训发生火灾",
+        "模拟发生火灾，现场有人摔伤",
+        "火灾逃生演练中发生了火灾",
+        "防溺水培训记录 现场出现紧急情况",
+        "培训中发生火灾，培训记录查询",
+        "培训中发生紧急情况 演练内容",
       ])
         check(text, "urgent");
+      check("防溺水培训 非紧急求助咨询", "course");
+      check("急救培训需要帮助报名", "course");
       check("防溺水培训 申请入队", apply ? "apply" : "");
       check("防溺水培训 查询申请进度", apply ? "me" : "");
       list.reset();

@@ -8,6 +8,7 @@ test("Mini Program generates matching system navigation and light and dark backg
   const root = "dist/miniprogram/";
   const app = JSON.parse(read(root + "app.json"));
   assert.equal(app.darkmode, true);
+  assert.equal(app.lazyCodeLoading, "requiredComponents");
   assert.equal(app.themeLocation, "theme.json");
   const themes = JSON.parse(read(root + app.themeLocation));
   const style = read(root + "app.wxss", "utf8");

@@ -84,6 +84,7 @@ export function buildMini(cfg, media) {
   json("app.json", {
     pages: pages.map((p) => "pages/" + p + "/index"),
     resizable: true,
+    lazyCodeLoading: "requiredComponents",
     darkmode: true,
     themeLocation: "theme.json",
     window: {

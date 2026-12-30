@@ -502,7 +502,32 @@ try {
         assert.equal(await p.locator(".urgent").count(), 0);
         assert.equal(await actions.count(), apply ? 2 : 0);
         assert.match(await p.locator(".footnote").innerText(), /报警或急救/);
-        for (const term of ["求救", "救命", "报名时有人昏倒了", "防溺水培训现场有人落水"]) {
+        for (const term of [
+          "非紧急救援咨询",
+          "非紧急求助咨询",
+          "防溺水安全知识",
+          "模拟发生火灾",
+          "紧急情况处置培训",
+        ]) {
+          await search(term);
+          assert.equal(await p.locator(".urgent,.no-matches .tip").count(), 0);
+          assert.equal(await actions.count(), apply ? 2 : 0);
+          assert.match(await p.locator(".footnote").innerText(), /报警或急救/);
+        }
+        for (const term of [
+          "求救",
+          "救命",
+          "报名时有人昏倒了",
+          "防溺水培训现场有人落水",
+          "非紧急求助咨询，有人掉水里了",
+          "防溺水培训现场有人晕倒了",
+          "急救培训现场急需帮助",
+          "help me",
+          "S.O.S.",
+          "培训中发生火灾",
+          "训练时摔伤了",
+          "培训中发生紧急情况",
+        ]) {
           await search(term);
           assert.match(await p.locator(".urgent").innerText(), /报警或急救/);
           assert.match(await p.locator(".urgent").innerText(), /不受理紧急求助/);

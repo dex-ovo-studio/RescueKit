@@ -32,27 +32,51 @@ function matches(item, words, activity) {
 
 // Keep guidance independent of matching. An article is never an emergency channel.
 function searchIntent(words, hasMatches) {
-  const term = words
-    .join("")
+  // Keep word boundaries for English calls for help, including a spaced SOS.
+  const spaced = words
+    .join(" ")
     .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
-    .replace(/[，。！？、,!?：:·.‐–—-]/g, "");
+    .replace(/[，。！？、,!?：:·.‐–—-]/g, " ");
+  const term = spaced.replace(/ /g, "");
   // Remove only named topics followed by a course format. A separate report
   // of danger anywhere else in the same query must still take precedence.
-  const report = term.replace(
+  const outsideCourses = term.replace(
     /(?:防溺水|溺水预防|人员走失搜救|防走失|失温预防|防失温|心梗预防|心肺复苏|心脏骤停急救|急救)(?:急救|安全|知识)?(?:培训|讲座|课程|演练|课堂|课)/g,
     "",
   );
-  const course = report !== term;
+  const course = outsideCourses !== term;
+  // Exclude just the routine phrase, never the rest of a mixed query.
+  const report = outsideCourses
+    .replace(/非紧急(?:救援|求助|帮助|帮忙|援助|救助)咨询(?:热线)?/g, "")
+    .replace(/防溺水(?:安全)?(?:知识|宣传|科普|教育)/g, "");
+  // A simulated incident may be followed by a real one during the same drill.
+  const incident = report
+    .replace(
+      /(?:模拟|假设|如果|预防|防止|避免)(?:发生|出现|有人摔伤|训练时摔伤|山洪暴发)/g,
+      " ",
+    )
+    .replace(/(?:火灾|紧急情况)时(?:如何|怎么|应对)/g, " ")
+    .replace(
+      /(?:火灾|紧急情况)(?:疏散|处置|应急|应对)(?:演练|培训|预案)/g,
+      " ",
+    );
   // Ignore each administrative hotline separately so a second, urgent one wins.
   const remaining = report.replace(/(?:入队|报名|招募|咨询|办公)热线/g, "");
   if (
-    /求救|救命|呼救|求助|求援|遇险|被困|报警|救护车|\bsos\b/.test(report) ||
-    /昏倒|昏迷|失踪|失联|走散|走失|溺水|落水|被淹|被埋|受伤|失温|流血|出血|不省人事|失去意识|心梗|心肌梗/.test(
+    /\b(?:s *o *s|help +me)\b/.test(spaced) ||
+    /求救|救命|呼救|求助|求援|遇险|被困|报警|救护车/.test(report) ||
+    /(?:发生|出现)了?(?:火灾|紧急情况)|(?:有人|训练时)摔伤|摔伤了|山洪暴发/.test(
+      incident,
+    ) ||
+    /昏倒|晕倒|昏迷|失踪|失联|走散|走失|溺水|落水|被淹|被埋|受伤|失温|流血|出血|不省人事|失去意识|心梗|心肌梗/.test(
       report,
     ) ||
-    /心(?:脏|跳)?骤停|呼吸(?:停止|困难|骤停)|没(?:有)?呼吸|掉(?:进|入|到)水里/.test(
+    /[掉落跌坠][进入到下]?了?[水江河湖海][里中]|掉下水/.test(report) ||
+    /[水江河湖海][里中]挣扎|淹死/.test(report) ||
+    /心(?:脏|跳)?骤停|呼吸(?:停止|困难|骤停)|(?:没(?:有)?|无(?:法)?)呼吸/.test(
       report,
     ) ||
+    /(?:紧急|急需|急求|亟需)(?:帮助|帮忙|援助|救助)/.test(report) ||
     /(?:紧急|申请|需要|急需|急求|亟需|寻求|呼叫|请求)(?:救援|急救)|(?:救援队?|急救)电话/.test(
       report,
     ) ||

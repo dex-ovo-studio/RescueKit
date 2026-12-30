@@ -8,6 +8,7 @@ The Mini Program has a separate prerelease series. Website and Mini Program buil
 
 | Build | What changed / 变更 | Verification / 记录 |
 | --- | --- | --- |
+| [0.2.0-rc.14](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.14) | Help during an activity and routine enquiries | [Report](rc.14.md) |
 | [0.2.0-rc.13](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.13) | Personal record search guidance | [Report](rc.13.md) |
 | [0.2.0-rc.12](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.12) | Training topics and urgent reports | [Report](rc.12.md) |
 | [0.2.0-rc.11](https://github.com/dex-ovo-studio/RescueKit/releases/tag/mini-v0.2.0-rc.11) | Record confirmation and exact event dates | [Report](rc.11.md) |
@@ -26,9 +27,9 @@ The Mini Program has a separate prerelease series. Website and Mini Program buil
 
 ## Open the tour / 直接看导览
 
-[Download the offline HTML / 下载离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.13/RescueKit-Mini-0.2.0-rc.13-guide.html) · [Checksums / 校验值](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.13/SHA256SUMS.txt)
+[Download the offline HTML / 下载离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.14/RescueKit-Mini-0.2.0-rc.14-guide.html) · [Checksums / 校验值](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.14/SHA256SUMS.txt)
 
-Open the downloaded file in a current desktop browser. Choose an activity, filter notices, follow the application prompts and view the sample record. The controls move between examples and never accept text. Follow Next from an activity to compare an emergency query with a training enquiry. The notice tour illustrates application and record searches. Back or Escape restores the selected result when returning from a detail page. The file includes the sample media, captions and licenses. No service or WeChat account is required.
+Open the downloaded file in a current desktop browser. Choose an activity, filter notices, follow the application prompts and view the sample record. The controls move between examples and never accept text. Follow Next from an activity to compare a course search, an incident during a class and a routine enquiry. The notice tour illustrates application and record searches. Back or Escape restores the selected result when returning from a detail page. The file includes the sample media, captions and licenses. No service or WeChat account is required.
 
 保存文件后，核对 SHA-256，用新版浏览器打开。点左边的章节或画面中的按钮即可体验，手机上章节在顶部。点击空表的保存按钮查看纠错提示，再点输入框显示虚构资料。切换深色和大字，按 Esc 或“返回”回到上一步。导览只切换样例，关闭后没有保存记录。微信运行环境和真实投递仍需单独核对。
 
