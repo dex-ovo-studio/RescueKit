@@ -159,13 +159,25 @@ try {
           step("errors", "wx-form .primary");
           if (document.querySelectorAll(".error").length !== 4) throw Error("Field errors");
           step("sample", "wx-input");
+          if (
+            document.querySelectorAll(".progress-step.done").length !== 3 ||
+            !get(".progress-next").textContent.includes("资料使用说明")
+          )
+            throw Error("Progress before consent");
           if (!get(".leave-hint")?.textContent.includes("离开")) throw Error("Missing fallback text");
           if (get(".error")) throw Error("Stale error");
           step("missing", "wx-form .primary");
           step("agreed", ".agree");
+          if (
+            document.querySelectorAll(".progress-step.done").length !== 4 ||
+            !get(".progress-next").textContent.includes("尚未保存")
+          )
+            throw Error("Completion boundary");
           step("sample", ".agree");
+          if (document.querySelectorAll(".progress-step.done").length !== 3) throw Error("Stale consent");
           step("agreed", ".agree");
           step("saved", "wx-form .primary");
+          if (get(".progress-area")) throw Error("Stale progress");
           if (get(".leave-hint")) throw Error("Unexpected warning after local confirmation");
           step("me", "#preview .primary");
           step("confirm", "#preview .secondary");

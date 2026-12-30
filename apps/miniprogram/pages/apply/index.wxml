@@ -25,7 +25,16 @@
   </view>
 
   <form wx:else bindsubmit="submit" class="sheet card">
-    <text class="title">{{cfg.nav.apply}}</text>
+    <view class="form-top row">
+      <text class="title">{{cfg.nav.apply}}</text>
+      <text wx:if="{{!uncertain && !busy}}" class="progress-count">必填项 {{progress.count}} / {{progress.checks.length}}</text>
+    </view>
+    <view class="progress-area" wx:if="{{!uncertain && !busy}}">
+      <view class="progress-rail" aria-hidden="true">
+        <view wx:for="{{progress.checks}}" wx:key="key" class="progress-step {{item.ok?'done':''}}"></view>
+      </view>
+      <text class="progress-next" aria-live="polite">{{progress.next?'待核对 · '+progress.next:(connected?'已填妥，尚未提交':'已填妥，尚未保存')}}</text>
+    </view>
     <text class="tip">{{connected?cfg.recruit:'本机演示，不会向组织发送申请。'}}</text>
 
     <view class="field">

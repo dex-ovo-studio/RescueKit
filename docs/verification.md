@@ -34,6 +34,14 @@ Run `pnpm run test:browser` after building. The check allows the loopback servic
 
 提交后没有拿到有效回执时，组织仍可能已收到申请。请先核实，避免重复提交。点击「返回填写」只会恢复提交按钮。当前页面保留已填内容，刷新或离开后不会恢复。服务明确拒绝申请时，可直接修改。请勿公开个人资料或回执。
 
+## Application progress / 必填项核对
+
+Run `node --test tests/mini-progress.test.mjs` after building. The adapter checks all 16 combinations of the four required items in both the offline and connected modes. It verifies the first remaining item, corrections, hidden results and consent changes. The same local validation rules run again on the actual values delivered by the submit event.
+
+For the offline example, enter a made-up nickname and a valid example.org email, select a direction, then confirm the notice. A count of four means the form passes local checks. Nothing is saved until you choose the save action. Remove consent or erase a field and verify that the count decreases. The read-only guide uses prepared values for these steps.
+
+必填项由昵称、邮箱、服务方向及同意选项组成。进度只表示当前填写情况。线上受理以成功回执为准，结果不明时先向组织核实，不要重复提交。
+
 ## General enquiries / 日常咨询
 
 After building, run `node --test tests/mini-contact.test.mjs`. It checks the contact switch independently of applications and the three information modules. In the Mini Program choose the second cover, expand the public contact and collapse it. The selected cover should remain in view. Change pages and return to confirm that the row is collapsed. With contact disabled there should be no contact action. No app-initiated copy, message or call is needed. A public setting is still part of the distributed configuration.
