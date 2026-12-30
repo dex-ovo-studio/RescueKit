@@ -43,7 +43,7 @@ export function sampleDigest(load = read) {
 }
 
 export function checkSample(load) {
-  if (sampleDigest(load) !== "c5c4a94caba1fb1bd730ba24b5980601fa9a3bff0c04b65c5c287c058bf4d8fe")
+  if (sampleDigest(load) !== "2a0e7e3efa6a8934284ac86764d465296c018eef34b17615597caa535e3d8404")
     throw Error(
       "This tour requires the reviewed public sample. Rebuild an unmodified copy with pnpm run build:mini.",
     );
@@ -189,6 +189,20 @@ async function scenes(draw) {
         "event-course",
         "查找培训活动",
         "这是课程查询。请在活动说明中查找报名方式，团队入队申请不能代替课程报名。",
+        "event-incident",
+      );
+      page.search(input("防溺水培训，有人掉水里了"));
+      list(
+        "event-incident",
+        "培训中发生险情",
+        "同一句话里还有人落水的描述，页面优先显示报警和急救提示。不要等候搜索结果或留言回复。",
+        "event-enquiry",
+      );
+      page.search(input("非紧急救援咨询"));
+      list(
+        "event-enquiry",
+        "非紧急咨询",
+        "普通咨询会保留常规入口。遇险时请立即拨打当地报警或急救电话。",
         "event-records",
       );
       page.search(input("志愿服务时长申请进度"));

@@ -26,6 +26,11 @@
 - The website can play an optional local background film with a separate portrait crop. Visitors can pause it, and the original cover stays available for reduced motion, data saving and playback errors. Existing configurations and the Mini Program need no changes. [Setup](docs/customization/README.md)
 - [Try the website and review the checks](docs/website/rc.1.md)
 
+## Mini 0.2.0-rc.14
+
+- Events and News show urgent guidance for more reports of danger during a course. A routine enquiry keeps ordinary catalogue actions and the safety reminder. The offline tour demonstrates both situations.
+- The generated Mini Program now requests on-demand component loading. The four page routes stay the same. [Issue #62](https://github.com/dex-ovo-studio/RescueKit/issues/62) · [Report](docs/mini/rc.14.md)
+
 ## Mini 0.2.0-rc.13
 
 - Unmatched searches for personal hours, service records and proof now explain what the public catalogue can find. Application and enrollment shortcuts are hidden for those requests.

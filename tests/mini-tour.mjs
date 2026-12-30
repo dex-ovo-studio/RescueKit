@@ -9,6 +9,7 @@ checkSample();
 const guardedInputs = [
   "configs/brand.json",
   "configs/media/mark.png",
+  "dist/miniprogram/app.json",
   "dist/miniprogram/brand.js",
   "dist/miniprogram/assets/training.jpg",
   "dist/miniprogram/pages/home/index.wxml",
@@ -209,6 +210,19 @@ try {
             get(".story-actions")?.querySelectorAll("wx-button").length !== 2
           )
             throw Error("Expected course guidance and ordinary actions");
+          step("event-incident", "#next");
+          if (
+            !get('.urgent[role="alert"]')?.textContent.includes("报警或急救") ||
+            get(".story-actions,.course-note")
+          )
+            throw Error("An incident during a class must keep the safety guidance");
+          step("event-enquiry", "#next");
+          if (
+            get(".urgent,.course-note") ||
+            !get(".footnote")?.textContent.includes("报警或急救") ||
+            get(".story-actions")?.querySelectorAll("wx-button").length !== 2
+          )
+            throw Error("A routine enquiry must retain the standard reminder");
           if (get("#next").dataset.go !== "event-records")
             throw Error("Missing records example");
           step("event-records", "#next");
@@ -267,6 +281,8 @@ try {
     "event-class",
     "event-urgent",
     "event-course",
+    "event-incident",
+    "event-enquiry",
     "event-records",
     "news",
     "news-filter",
