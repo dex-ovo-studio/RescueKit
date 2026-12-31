@@ -8,8 +8,8 @@ If RescueKit saved you time building a website or WeChat Mini Program, you can t
 
 <a href="https://ifdian.net/a/dexstudio"><img src="afdian.png" width="222" height="222" alt="Scan to open D.E.X Studio on Afdian · 扫码打开工作室爱发电主页"></a>
 
-Choose **🍗 投喂鸡腿** on the D.E.X Studio page. Afdian shows the amount and duration before payment.<br>
-扫码或点击链接，确认主页名称为 **D.E.X Studio**，选择「🍗 投喂鸡腿」并核对金额与时长。
+Choose **🍗 投喂鸡腿** on the D.E.X Studio page. Check the amount, duration, and payment options shown by Afdian before paying.<br>
+扫码或点击链接，在 **D.E.X Studio** 主页选择「🍗 投喂鸡腿」，按爱发电页面提示核对金额、时长和可用的支付方式。
 
 ---
 
