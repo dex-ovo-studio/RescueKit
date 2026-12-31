@@ -9,6 +9,7 @@ The single source for both clients is [configs/brand.json](../../configs/brand.j
 | `name`, `english`, `motto`, `region` | Display name, Latin wordmark, slogan and service area / 名称、副标题、口号与服务区域 |
 | `color` | Six-digit CSS hex color with at least 4.5:1 contrast against white / 六位十六进制主色，需保证白字对比度 |
 | `logo`, `hero`, `teamImage` | Filenames under `configs/media/`. Square PNG and two JPGs. Use letters, digits, hyphens or underscores. / 方形标志、宽幅主图、横版介绍图 |
+| `webImages` | Optional website JPG overrides with a cover caption and team image alternative text. The Mini Program keeps the shared images. |
 | `heroVideo` | Optional local website clips. See below. / 可选官网横竖版短片，见下文 |
 | `intro`, `recruit`, `privacy` | Introduction, application guidance and consent notice / 组织介绍、申请指引、资料用途与同意说明 |
 | `contact` | Public contact email / 对外邮箱 |
@@ -83,9 +84,11 @@ The desktop navigation and mobile menu also use `nav.status` for receipt lookup.
 
 桌面导航和手机菜单也可直接进入回执查询，名称读取 `nav.status`。关闭 `features.apply` 会同时隐藏菜单中的申请和查询入口。
 
-The website hero reads `nav.apply` and `nav.status` for its two buttons. With `features.apply` off, both buttons are hidden. Keep the labels short and distinct. Test the two destinations after changing them.
+The website service bar uses `nav.about`, `nav.apply`, `nav.status` and `nav.contact`. Each follows its feature switch. Turning off applications removes both the form and lookup actions. The links to the team and contact sections work without the application service.
 
-官网首页主图上的两个按钮分别使用 `nav.apply` 和 `nav.status`。例如，将这两项改成「报名志愿服务」和「查看申请结果」，重新构建后，点击按钮应分别进入申请表和回执查询页。关闭 `features.apply` 会同时隐藏这两个按钮。
+The optional `webImages` block in `configs/brand.json` selects two local JPGs from `configs/media/`. Place the main subject in the right third of the wide cover and leave space for text on the left. Set `caption` to describe the still and `alt` to describe the team image. Check both desktop and mobile crops. A configured film uses the organization wordmark in place of the still caption. Remove the entire block to use the shared `hero` and `teamImage` files on both clients. Do not reuse the sample's fictional scenes as evidence of field operations.
+
+官网的公众服务栏跟随栏目名称和开关。关闭 `features.apply` 会同时隐藏报名和查询，介绍与联系仍可独立使用。`webImages` 可单独设置官网宽幅主图、图注、队伍介绍图及替代文字，删除整个字段即可在两端共用原图。示例为 AI 生成的演练场景。
 
 ### Mini Program display / 小程序显示
 

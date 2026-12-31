@@ -1,12 +1,16 @@
 :root {
   color-scheme: only light;
+  --navy: #0a2942;
+  --ink: #122d45;
 }
 body {
-  color: #182f42;
-  background: #f6f7f9;
-  --line: #e0e6ea;
+  color: var(--ink);
+  background: #f5f7f9;
+  --line: #dae3e9;
   --gold: #916126;
   overflow-wrap: anywhere;
+  font-family:
+    "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
 }
 #root {
   min-height: 100svh;
@@ -15,23 +19,42 @@ body {
 }
 footer {
   margin-top: auto;
-  background: #122c40;
+  background: var(--navy);
   color: white;
-  padding: 30px 0;
+  padding: 38px 0;
+  border-top: 4px solid var(--brand);
 }
 footer a,
 footer small {
   color: #e1edf4;
 }
+footer a:hover {
+  text-decoration: underline;
+}
 footer .wrap,
 .row {
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 16px 28px;
+}
+.footerIdentity {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font-size: 19px;
+}
+.contactDetails h2 {
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+footer small {
+  flex-basis: 100%;
+  padding-top: 18px;
+  border-top: 1px solid #fff3;
 }
 .bar {
-  background: #102f46;
-  letter-spacing: 0.6px;
-  color: #eff6fa;
+  background: var(--navy);
+  letter-spacing: 0.45px;
+  color: #edf4f8;
   padding: 7px 0;
 }
 .bar span,
@@ -42,37 +65,52 @@ footer a,
   align-items: center;
   gap: 9px;
 }
+.bar svg,
+.cta svg,
+.next svg,
+.brand img {
+  flex: none;
+}
 .brand {
-  color: #132d44;
-  font-size: 20px;
-  gap: 10px;
+  color: var(--ink);
+  font-size: clamp(21px, 1.85vw, 28px);
+  letter-spacing: 0.06em;
+  gap: 12px;
+  line-height: 1.34;
+  min-width: 0;
 }
 .brand small {
-  color: #647787;
-  font-size: 10px;
-  letter-spacing: 1.9px;
+  color: #486078;
+  font:
+    700 11px/1.35 Arial,
+    sans-serif;
+  margin-top: 5px;
+  letter-spacing: 0.17em;
 }
 .brand img {
-  width: 48px;
-  height: 48px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
 }
 header {
   position: relative;
   z-index: 3;
+  border: 0;
 }
 header .wrap {
-  padding: 14px 0;
+  padding: 15px 0;
   gap: 16px;
 }
 nav {
-  gap: clamp(4px, 1.3vw, 22px);
+  gap: clamp(5px, 1.35vw, 24px);
   flex-wrap: wrap;
   justify-content: flex-end;
+  font-size: clamp(15px, 1.1vw, 17px);
+  min-width: 0;
 }
 nav .link {
-  font-weight: 550;
-  color: #243747;
+  font-weight: 650;
+  color: #193046;
   position: relative;
   transition-property: color, background-color;
 }
@@ -86,38 +124,41 @@ nav .link[aria-current]:after {
   height: 3px;
   background: var(--brand);
   position: absolute;
-  bottom: -2px;
+  bottom: -5px;
   left: 10px;
   right: 10px;
-  border-radius: 4px;
 }
 .cta {
   background: var(--brand);
   padding: 11px 21px;
-  border-radius: 7px;
+  border-radius: 4px;
   color: white;
-  font-weight: 600;
+  font-weight: 650;
+}
+.cta:is(:hover, :focus-visible) {
+  filter: brightness(0.92);
 }
 .mobile {
   display: none;
 }
 .hero {
-  position: relative;
-  isolation: isolate;
-  /* Keep the name and bottom caption legible as the image and film alternate. */
   --hero-shade:
     linear-gradient(
       90deg,
-      #081f35c0,
-      #081f35ba max(47%, 330px),
-      transparent 70%
+      #021a30b8,
+      #041b32ae max(39%, 320px),
+      transparent 65%
     ),
-    linear-gradient(0deg, #061d36d9, #061d36ad 12%, transparent 28%);
-  --cover-position: center 48%;
+    linear-gradient(0deg, #031a30db, #04192eb8 12%, transparent 32%);
+  --cover-position: 57% top;
+  color: white;
+}
+.heroScene {
+  position: relative;
+  isolation: isolate;
   background:
     var(--hero-shade),
-    url(/ridge.jpg) var(--cover-position) / cover;
-  color: white;
+    url(/ridge.jpg) var(--cover-position) / cover var(--navy);
 }
 .heroFilm,
 .heroFilm video,
@@ -161,28 +202,132 @@ nav .link[aria-current]:after {
   box-shadow: 0 0 0 6px #071d34;
 }
 .hero .wrap {
-  padding: clamp(78px, 7.6vw, 150px) 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: clamp(350px, 30.5vw, 600px);
+  padding: 68px 0 78px;
 }
 .hero h1 {
-  font-size: clamp(40px, 4.5vw, 78px);
-  max-width: 68%;
-  line-height: 1.2;
-  margin: 22px 0 14px;
+  font-size: clamp(38px, 4.8vw, 86px);
+  font-weight: 800;
+  max-width: 59%;
+  line-height: 1.28;
+  letter-spacing: 0.052em;
+  text-wrap: balance;
+  margin: 20px 0 18px;
 }
 .hero .eyebrow {
-  letter-spacing: 3px;
-  font-size: 13px;
+  color: #f4f7fb;
+  letter-spacing: 0.18em;
+  font-size: 16px;
+  line-height: 1.45;
+  max-width: 49%;
+  gap: 18px;
+  font-weight: 600;
+}
+.hero .eyebrow i {
+  width: 7px;
+  height: 1em;
+  margin: 0 11px 0 3px;
+  flex: none;
+  background: var(--brand);
+  box-shadow:
+    10px 0 var(--brand),
+    20px 0 #fff;
+  transform: skewX(-22deg);
 }
 .hero p {
-  letter-spacing: 5px;
-  font-size: 21px;
+  margin: 0;
+  max-width: 50%;
+  color: white;
+  letter-spacing: 0.24em;
+  font-weight: 500;
+  font-size: clamp(19px, 1.8vw, 30px);
+  text-wrap: balance;
 }
-.hero button {
-  font-size: 16px;
-  min-height: 54px;
+.hero .caption {
+  position: absolute;
+  bottom: 20px;
+  right: 0;
+  gap: 7px;
+  max-width: 40%;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  font-weight: 500;
 }
-.glass {
-  background: #0b2c4380;
+.hero .caption svg {
+  flex: none;
+}
+.serviceBand {
+  background: #092942;
+  border-top: 1px solid #ffffff40;
+}
+.serviceItems {
+  width: min(1170px, 90%);
+  margin: 0 auto;
+  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(22%, 225px), 1fr));
+  align-items: stretch;
+}
+.serviceItems :is(a, button) {
+  position: relative;
+  display: flex;
+  gap: clamp(12px, 1.15vw, 21px);
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 100px;
+  padding: 18px clamp(13px, 2.25vw, 45px);
+  font: inherit;
+  color: white;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: background-color 0.15s;
+}
+.serviceItems > * + *::before {
+  content: "";
+  position: absolute;
+  inset: 26% auto 26% 0;
+  width: 1px;
+  background: #ffffff40;
+}
+.serviceItems svg {
+  flex: none;
+}
+.serviceItems span {
+  min-width: 0;
+}
+.serviceItems strong {
+  display: block;
+  font-weight: 650;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+.serviceItems small {
+  display: block;
+  color: #d1dfe9;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.serviceItems svg:last-child {
+  color: #c9d9e7;
+  margin-left: auto;
+}
+.serviceItems :is(a, button):is(:hover, :focus-visible) {
+  background: #fff1;
+  box-shadow: inset 0 -4px var(--brand);
+  filter: none;
+}
+.serviceItems :focus-visible {
+  outline-offset: -4px;
 }
 .headlines {
   background: white;
@@ -190,7 +335,7 @@ nav .link[aria-current]:after {
 }
 .headlines .wrap {
   display: flex;
-  column-gap: 6vw;
+  column-gap: 5vw;
 }
 .headlines a,
 .headlines strong {
@@ -201,21 +346,23 @@ nav .link[aria-current]:after {
 .headlines a {
   flex: 1;
   min-width: 0;
-  min-height: 66px;
+  min-height: 68px;
   padding: 10px 0;
-  gap: 14px;
+  gap: 16px;
   font-weight: 550;
 }
 .headlines span {
   flex: 1;
-  color: #132d44;
+  color: var(--ink);
 }
 .headlines a:is(:hover, :focus-visible) span {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .headlines small {
-  color: #43576a;
+  color: #506477;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 .headlines svg {
   flex: none;
@@ -224,18 +371,42 @@ nav .link[aria-current]:after {
 .headlines small {
   max-width: 30%;
 }
-details {
+.headlines strong {
+  font-weight: 700;
+}
+.headlines a > svg {
+  color: #486078;
+}
+details,
+.updates section {
   scroll-margin-top: 16px;
 }
 .block {
-  padding: 64px 0;
+  padding: 66px 0;
+}
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px;
+  font-size: clamp(24px, 2vw, 34px);
+  line-height: 1.3;
+  letter-spacing: 0.035em;
+}
+.sectionHeading::before {
+  content: "";
+  display: block;
+  background: var(--brand);
+  width: 5px;
+  height: 0.93em;
+  flex: none;
 }
 .about {
   align-items: center;
 }
 .about figure {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 4px;
 }
 .about img {
   display: block;
@@ -244,18 +415,32 @@ details {
   object-fit: cover;
 }
 .lead {
-  color: #43576a;
+  color: #374f62;
+}
+.tags {
+  gap: 12px 0;
 }
 .tags span {
-  background: #eaf0f3;
-  color: #214764;
+  background: none;
+  color: #1e415c;
   border: 0;
-  font-size: 14px;
+  border-radius: 0;
+  padding: 0 15px;
+  line-height: 1.2;
+  font-size: 15px;
+  font-weight: 650;
+}
+.tags span:first-child {
+  padding-left: 0;
+}
+.tags span + span {
+  border-inline-start: 1px solid #bacbd8;
 }
 .next {
   font-weight: 650;
-  margin-top: 10px;
+  margin-top: 14px;
 }
+
 .updates {
   background: white;
 }
@@ -727,7 +912,43 @@ main:focus-visible {
     padding-inline: 14px;
   }
 }
+@media (max-width: 1100px) {
+  .serviceItems :is(a, button) {
+    padding-inline: 18px;
+    gap: 12px;
+  }
+  .serviceItems svg:last-child {
+    display: none;
+  }
+  .serviceItems strong {
+    font-size: 17px;
+  }
+  .serviceItems small {
+    font-size: 12px;
+  }
+}
 @media (max-width: 900px) {
+  .hero {
+    --cover-position: 65% top;
+  }
+  .serviceItems {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .serviceItems :is(a, button) {
+    min-height: 80px;
+    padding: 14px 7%;
+  }
+  .serviceItems > :nth-child(odd)::before {
+    display: none;
+  }
+  .serviceItems > :nth-child(n + 3) {
+    border-top: 1px solid #ffffff30;
+  }
+  .serviceItems > :last-child:nth-child(odd) {
+    grid-column: 1/-1;
+  }
+
   .mobile {
     display: flex;
     background: none;
@@ -789,7 +1010,7 @@ main:focus-visible {
     gap: 4px;
   }
   .brand {
-    font-size: 17px;
+    font-size: 19px;
   }
   .brand img {
     width: 40px;
@@ -805,41 +1026,85 @@ main:focus-visible {
   .hero {
     --hero-shade: linear-gradient(
       0deg,
-      #081e34f5,
-      #0a213ccc 28%,
-      #0a213cba 54%,
-      transparent 76%
+      #031e35 0%,
+      #031e35da 21%,
+      #041c33c8 max(42%, 100% - 172px),
+      transparent max(62%, 100% - 92px)
     );
-    --cover-position: 76% 50%;
+    --cover-position: 80% top;
   }
   .hero .wrap {
-    padding: 190px 0 38px;
+    justify-content: flex-end;
+    min-height: clamp(355px, 94vw, 465px);
+    padding: 172px 0 31px;
   }
   .hero h1 {
     max-width: 100%;
-    font-size: clamp(29px, 8vw, 44px);
-    margin: 14px 0 6px;
+    font-size: clamp(29px, 8.5vw, 47px);
+    margin: 13px 0 8px;
+    letter-spacing: 0.04em;
   }
   .hero .eyebrow {
-    font-size: 10px;
-    letter-spacing: 2px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    max-width: 100%;
+    gap: 12px;
+  }
+  .hero .eyebrow i {
+    width: 5px;
+    margin-right: 10px;
+    box-shadow:
+      7px 0 var(--brand),
+      14px 0 #fff;
   }
   .hero p {
+    max-width: 100%;
     font-size: 16px;
-    letter-spacing: 3px;
+    letter-spacing: 0.2em;
   }
-  .hero .buttons {
-    gap: 12px;
-    margin-top: 22px;
-  }
-  .hero button {
-    padding: 10px 17px;
-    font-size: 15px;
-    min-height: 47px;
-  }
-  .caption {
+  .hero .caption {
     display: none;
   }
+  .serviceItems {
+    width: 100%;
+  }
+  .serviceItems :is(a, button) {
+    min-height: 77px;
+    padding: 14px 12px 14px 5vw;
+    gap: 11px;
+  }
+  .serviceItems strong {
+    font-size: 16px;
+  }
+  .serviceItems small {
+    font-size: 12px;
+  }
+  .serviceItems svg:first-child {
+    width: 24px;
+    height: 24px;
+  }
+  .headlines span {
+    text-wrap: pretty;
+  }
+  .headlines strong {
+    font-size: 13px;
+  }
+  .headlines a {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .headlines strong svg {
+    width: 16px;
+  }
+  .sectionHeading {
+    margin-bottom: 16px;
+    gap: 11px;
+  }
+  .tags span {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+
   .headlines small {
     display: none;
   }
@@ -909,9 +1174,16 @@ main:focus-visible {
   .bar svg {
     display: none;
   }
-  .hero button {
-    padding: 10px;
-    font-size: 14px;
+  .serviceItems :is(a, button) {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .serviceItems svg:first-child {
+    width: 21px;
+    height: 21px;
+  }
+  .serviceItems small {
+    font-size: 11px;
   }
   .bar {
     font-size: 10px;

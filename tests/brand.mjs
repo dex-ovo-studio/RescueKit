@@ -38,6 +38,7 @@ try {
     process.platform === "win32" ? "junction" : "dir",
   );
   const cfg = config();
+  delete cfg.webImages;
   Object.assign(cfg, {
     name: "溪谷志愿社",
     english: "VALLEY VOLUNTEERS",
@@ -157,6 +158,7 @@ try {
   testWebsite();
   // The remaining column must fill the row even when its list is empty.
   cfg.features.events = false;
+  cfg.features.contact = false;
   cfg.nav.news = "社区公告";
   cfg.news[0].title = "周末社区志愿者交流会及下月服务方向说明会安排";
   cfg.news[0].detail =
@@ -166,6 +168,7 @@ try {
     " <示例>";
   testWebsite();
   cfg.news = [];
+  cfg.features.about = false;
   // Exercise literal entity text, a closing tag and a replacement token.
   cfg.name = "Oak &amp; </title> $&";
   testWebsite();

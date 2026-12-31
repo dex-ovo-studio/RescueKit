@@ -151,7 +151,7 @@ try {
     await ready();
   };
   assert.deepEqual(
-    await hero.locator(".buttons").getByRole("button").allInnerTexts(),
+    await hero.locator(".buttons button strong").allInnerTexts(),
     cfg.features.apply ? [cfg.nav.apply, cfg.nav.status] : [],
   );
   assert.equal(
@@ -169,6 +169,31 @@ try {
     ),
     cfg.color,
   );
+  const services = hero.locator(".serviceItems");
+  const labels = ["about", "apply", "status", "contact"].filter(
+    (id) => cfg.features[id === "status" ? "apply" : id],
+  );
+  assert.deepEqual(
+    await services.locator("strong").allInnerTexts(),
+    labels.map((id) => cfg.nav[id]),
+  );
+  assert.equal(await services.count(), Number(labels.length > 0));
+  const firstService = cfg.heroVideo
+    ? ".heroPlayback"
+    : labels.length
+      ? ".serviceItems > :first-child"
+      : null;
+  for (const id of ["about", "contact"]) {
+    const link = services.locator('a[href="#' + id + '"]');
+    assert.equal(await link.count(), Number(cfg.features[id]));
+    if (!cfg.features[id]) continue;
+    await link.press("Enter");
+    await p.locator("#" + id + " h2:focus").waitFor();
+    assert.equal(new URL(p.url()).hash, "#" + id);
+    await visit("home");
+    await homeReady();
+  }
+
   const feeds = ["news", "events"].filter((id) => cfg.features[id]);
   const columns = p.locator(".updates > .cols > :is(#news, #events)");
   const join = p.locator("#join");
@@ -213,6 +238,34 @@ try {
           );
       if (cfg.features.apply) await checkContrast(steps, ":is(b, small)", 6);
     }
+    if (labels.length) {
+      const items = await services.locator(":scope > *").evaluateAll((nodes) =>
+        nodes.map((el) => {
+          const { width, height, top, left, right, bottom } =
+            el.getBoundingClientRect();
+          return {
+            width,
+            height,
+            top,
+            left,
+            right,
+            bottom,
+            fit: el.scrollWidth <= el.clientWidth + 1,
+          };
+        }),
+      );
+      for (const [i, a] of items.entries()) {
+        assert.ok(
+          a.height >= 44 && a.width >= 44 && a.fit,
+          "Service target must fit at " + width,
+        );
+        for (const b of items.slice(i + 1))
+          assert.ok(
+            a.right <= b.left + 1 || a.bottom <= b.top + 1,
+            "Service overlap at " + width,
+          );
+      }
+    }
     if (!cfg.heroVideo && [320, 390, 640, 641, 960, 1440].includes(width))
       await checkCover(p);
     if (width === 390) {
@@ -243,8 +296,8 @@ try {
   await press("Tab");
   await nav.waitFor({ state: "hidden" });
   assert.equal(await menu.getAttribute("aria-expanded"), "false");
-  if (cfg.features.apply) {
-    assert.ok(await focused(".hero button"));
+  if (firstService) {
+    assert.ok(await focused(firstService));
     assert.ok(
       await p.evaluate(() => {
         const button = document.activeElement;
@@ -506,7 +559,7 @@ try {
     if (cfg.features.admin) await skip("admin", "[name=key]");
   }
   await p.setViewportSize({ width: 1440, height: 900 });
-  await skip("", cfg.features.apply ? ".hero button" : null);
+  await skip("", firstService);
   await p.goto(root);
   await p.locator("main").waitFor();
   await ready();

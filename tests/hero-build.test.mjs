@@ -5,6 +5,32 @@ import { join } from "node:path";
 import { config, validate } from "../tools/config.mjs";
 import { prepareClips } from "../tools/hero.mjs";
 
+test("Website stills fall back to shared media and reject invalid overrides", () => {
+  const { webImages, ...shared } = config();
+  assert.deepEqual(validate(shared), shared);
+  const valid = {
+    hero: "group.jpg",
+    teamImage: "map.jpg",
+    alt: "Training",
+    caption: "Practice",
+  };
+  assert.deepEqual(validate({ ...shared, webImages: valid }).webImages, valid);
+  for (const images of [
+    null,
+    {},
+    { ...valid, alt: "" },
+    { ...valid, caption: " " },
+    { ...valid, hero: "../track.jpg" },
+    { ...valid, teamImage: "https://example.org/other.jpg" },
+    { ...valid, teamImage: ["map.jpg"] },
+  ]) {
+    assert.throws(
+      () => validate({ ...shared, webImages: images }),
+      /Invalid public configuration/,
+    );
+  }
+});
+
 test("Optional website films use plain, local filenames and keep the old config valid", () => {
   const { heroVideo, ...brand } = config();
   const configure = (video) => validate({ ...brand, heroVideo: video });

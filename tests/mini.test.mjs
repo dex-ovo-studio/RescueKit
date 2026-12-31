@@ -38,7 +38,20 @@ test("build matches shared brand; each registered page has markup, logic and sty
     "touristappid",
   );
   assert.match(read(root + "app.wxss", "utf8"), new RegExp(cfg.color, "i"));
-  const { heroVideo, ...mobile } = cfg;
+  const { heroVideo, webImages, ...mobile } = cfg;
+  for (const [field, name] of [
+    ["hero", "ridge.jpg"],
+    ["teamImage", "training.jpg"],
+  ]) {
+    assert.ok(
+      read(root + "assets/" + name).equals(read("configs/media/" + cfg[field])),
+    );
+    assert.ok(
+      read("dist/website/" + name).equals(
+        read("configs/media/" + (webImages ?? cfg)[field]),
+      ),
+    );
+  }
   assert.deepEqual(mobileBrand(), mobile);
 });
 test("home → detail, offline application, personal record and local clearing", async () => {

@@ -7,12 +7,12 @@ const cfg = config();
 const variant = process.argv[2] || "all";
 if (!["web", "mini", "all"].includes(variant))
   throw Error("Unknown build target");
-function media(dir) {
+function media(dir, images = cfg) {
   mkdirSync(dir, { recursive: true });
   for (const [name, file] of [
     ["mark.png", cfg.logo],
-    ["ridge.jpg", cfg.hero],
-    ["training.jpg", cfg.teamImage],
+    ["ridge.jpg", images.hero],
+    ["training.jpg", images.teamImage],
   ]) {
     const data = readFileSync("configs/media/" + file);
     if (
@@ -47,7 +47,7 @@ if (variant !== "mini") {
       "process.env.NODE_ENV": '"production"',
     },
   });
-  media("dist/website");
+  media("dist/website", cfg.webImages);
   clips("dist/website");
   thanks.write("dist/website");
   // Encode text for the initial document, before the client reads the route.
@@ -69,6 +69,6 @@ if (variant !== "mini") {
 }
 if (variant !== "web") {
   const { buildMini } = await import("./mini.mjs");
-  const { heroVideo, ...mobile } = cfg;
+  const { heroVideo, webImages, ...mobile } = cfg;
   buildMini(mobile, media);
 }

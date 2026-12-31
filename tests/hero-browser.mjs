@@ -86,6 +86,8 @@ const executablePath =
 let browser, server;
 try {
   const cfg = config();
+  // Exercise the original shared stills when no website overrides are configured.
+  delete cfg.webImages;
   cfg.demo = true;
   cfg.features.apply = true;
   cfg.heroVideo = { wide: "coast.webm", portrait: "tall.webm" };
@@ -208,7 +210,7 @@ try {
       );
       assert.match(
         await p
-          .locator(".hero")
+          .locator(".heroScene")
           .evaluate((el) => getComputedStyle(el).backgroundImage),
         /\/ridge\.jpg/,
       );

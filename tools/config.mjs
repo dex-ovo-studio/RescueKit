@@ -23,11 +23,19 @@ function words(o, keys) {
 }
 export function validate(c) {
   const withVideo = !!c && Object.hasOwn(c, "heroVideo");
+  const withImages = !!c && Object.hasOwn(c, "webImages");
   shape(
     c,
     "name english motto region color logo hero teamImage contact intro recruit directions nav features apiPath miniOrigin demo privacy news events" +
-      (withVideo ? " heroVideo" : ""),
+      (withVideo ? " heroVideo" : "") +
+      (withImages ? " webImages" : ""),
   );
+  if (withImages) {
+    shape(c.webImages, "hero caption teamImage alt");
+    words(c.webImages, "hero caption teamImage alt");
+    for (const file of [c.webImages.hero, c.webImages.teamImage])
+      if (!/^[\w-]+\.jpg$/.test(file)) fail("webImages");
+  }
   if (withVideo) {
     const clips = c.heroVideo;
     shape(
