@@ -12,6 +12,7 @@ import { checkCover } from "./cover-contrast.mjs";
 import { checkAcknowledgments } from "./web-acknowledgments.mjs";
 import { checkReading } from "./web-reading.mjs";
 import { checkFooter } from "./web-footer.mjs";
+import { checkReviewVisit } from "./web-review.mjs";
 import { watchResources } from "./web-resources.mjs";
 
 async function checkContrast(scope, selector, expected) {
@@ -614,9 +615,11 @@ try {
         });
         assert.equal(res.status, 200);
       }
+      await checkReviewVisit(b, root, key, cfg.apiPath);
       await visit("admin");
       await p.locator("[name=key]").fill(key);
-      await btn("进入后台").click();
+      await btn("进入审核工作台").click();
+      await p.locator(".reviewDesk h1:focus").waitFor();
       await p.locator("article").first().waitFor();
       p.on("dialog", (d) => d.accept());
       await p
@@ -626,9 +629,10 @@ try {
         .click();
       await p.locator(".accepted").waitFor();
       await p
-        .locator("#toast")
-        .filter({ hasText: "审核结果已保存" })
-        .waitFor({ state: "hidden", timeout: 6500 });
+        .locator(".reviewDesk [role=status]")
+        .filter({ hasText: "已标记为「已通过」" })
+        .waitFor();
+      await p.locator("article h3:focus").waitFor();
       await snap("admin");
       await p.setViewportSize({ width: 355, height: 810 });
       await check();

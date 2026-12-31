@@ -1,0 +1,243 @@
+/* The review visit is opt-in and only uses public configuration colors. */
+#main-content.reviewEntry,
+#main-content.reviewDesk {
+  color: #122e48;
+  --line: #d9e2eb;
+}
+.panel.reviewEntry {
+  width: min(92%, 560px);
+  min-height: 0;
+  border-block-start: 4px solid var(--brand);
+  border-radius: 6px;
+}
+.reviewDesk .reviewHeading {
+  background: none;
+  position: static;
+}
+.reviewEntry h1,
+.reviewDesk h1 {
+  font-size: clamp(26px, 2.5vw, 36px);
+  font-weight: 720;
+  margin: 0;
+}
+.reviewEntry h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reviewEntry h1 svg {
+  color: var(--brand);
+}
+.reviewEntry > p,
+.reviewDesk small {
+  color: #45596e;
+}
+.reviewEntry label {
+  display: block;
+  margin: 0 0 6px;
+}
+.reviewEntry .reviewField {
+  position: relative;
+  display: flex;
+  margin-bottom: 18px;
+}
+.reviewEntry .reviewField input {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 52px 10px 13px;
+  font-size: 16px;
+  min-height: 48px;
+  border: 1px solid #8498ad;
+  color: #102c45;
+  background: white;
+}
+.reviewEntry .reviewField button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: #364d65;
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+.reviewEntry button[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+}
+.reviewDesk .reviewHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.reviewDesk .reviewHeading .row {
+  flex-wrap: wrap;
+}
+.reviewDesk button,
+.reviewEntry button {
+  min-height: 44px;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.reviewDesk :focus-visible,
+.reviewEntry :focus-visible {
+  outline: 3px solid #1b5c90;
+  outline-offset: 3px;
+}
+.reviewDesk :is(h1, h2, h3) {
+  scroll-margin-block: 100px 20px;
+}
+.reviewDesk :is(.desk, .queue, article, .row) {
+  min-width: 0;
+}
+.reviewDesk .desk {
+  margin-top: 24px;
+  align-items: start;
+}
+.reviewDesk .desk aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px;
+  background: white;
+}
+.reviewDesk aside button {
+  border-radius: 4px;
+  padding: 10px 12px;
+  gap: 6px;
+}
+.reviewDesk aside button[aria-pressed="true"] {
+  background: var(--brand);
+  color: white;
+}
+.reviewDesk aside small {
+  display: block;
+  text-align: center;
+  margin: 4px 0;
+}
+.reviewDesk .queue h2 {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 20px;
+  color: #122e48;
+}
+.reviewDesk article {
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+}
+.reviewDesk .row.between {
+  gap: 12px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.reviewDesk .row.between h3 {
+  font-size: 18px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.reviewDesk .badge {
+  flex: none;
+  border-radius: 4px;
+}
+.reviewDesk dl {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.reviewDesk dl > div {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  gap: 8px;
+}
+.reviewDesk dt {
+  color: #45596e;
+}
+.reviewDesk dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.reviewDesk article .row.between:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.reviewDesk .emptyQueue,
+.reviewDesk .reviewNote,
+.reviewEntry .reviewNote {
+  background: #e9f2fa;
+  color: #193751;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin: 0 0 12px;
+}
+.reviewDesk .reviewNote[role="alert"],
+.reviewEntry .reviewNote[role="alert"] {
+  color: #981c21;
+  background: #fff2f1;
+}
+.reviewDesk .queue {
+  align-content: start;
+}
+@media (max-width: 900px) {
+  .reviewDesk .desk {
+    display: grid;
+    grid-template-columns: 100%;
+    margin: 16px 0;
+    gap: 16px;
+  }
+  .reviewDesk .desk aside {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+    padding: 6px;
+  }
+  .reviewDesk aside small {
+    grid-column: 1/-1;
+  }
+  .reviewDesk aside button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 2px;
+    font-size: 14px;
+    gap: 0;
+  }
+  .reviewDesk aside b {
+    font-size: 17px;
+  }
+}
+@media (max-width: 535px) {
+  .reviewDesk article {
+    padding: 16px;
+  }
+  .reviewDesk .reviewHeading .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .reviewDesk article .row.between > .row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .reviewDesk article button {
+    padding: 8px 4px;
+    gap: 6px;
+  }
+}
+@media (max-width: 330px) {
+  .reviewDesk .desk aside {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reviewDesk .desk aside button {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-inline: 12px;
+  }
+}

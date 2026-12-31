@@ -34,8 +34,9 @@ export async function api<T>(
   path: string,
   body: object = {},
   key?: string,
+  signal?: AbortSignal,
 ): Promise<T> {
-  const { response, result } = await post(path, body, { key });
+  const { response, result } = await post(path, body, { key, signal });
   if (!response.ok) throw Error(result.error || "服务暂时不可用");
   return result;
 }
