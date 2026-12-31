@@ -8,6 +8,8 @@ A website, a native WeChat Mini Program and an optional application queue for re
 
 **Starter 0.1.0-rc.1 · Pre-release** · [Apache License 2.0](LICENSE)
 
+🍗 **Sponsor D.E.X Studio** · <https://ifdian.net/a/dexstudio> · [QR code](docs/sponsor.md)
+
 [Website prerelease and verification](docs/website/rc.2.md) · [Mini Program builds and verification](docs/mini/README.md) · [Download the offline Mini Program tour](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.14/RescueKit-Mini-0.2.0-rc.14-guide.html)
 
 Use fictional data in the demo. The website uses AI-generated training scenes for a fictional team. This project does not handle emergency calls or dispatch.
