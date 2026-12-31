@@ -4,37 +4,37 @@ The pinned lockfile has 39 distinct package versions including platform-specific
 
 | Package | Version | Declared terms | Scope | Evidence |
 | --- | --- | --- | --- | --- |
-| @esbuild/aix-ppc64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/android-arm | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/android-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/android-x64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/darwin-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/darwin-x64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/freebsd-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/freebsd-x64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-arm | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-ia32 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-loong64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-mips64el | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-ppc64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-riscv64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-s390x | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/linux-x64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/netbsd-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/netbsd-x64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/openbsd-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/openbsd-x64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/openharmony-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/sunos-x64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/win32-arm64 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/win32-ia32 | 0.27.3 | MIT | Optional platform binary | Registry + lock integrity |
-| @esbuild/win32-x64 | 0.27.3 | MIT | Optional platform binary | Installed manifest |
+| @esbuild/aix-ppc64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/android-arm | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/android-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/android-x64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/darwin-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/darwin-x64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/freebsd-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/freebsd-x64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-arm | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-ia32 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-loong64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-mips64el | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-ppc64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-riscv64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-s390x | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/linux-x64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/netbsd-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/netbsd-x64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/openbsd-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/openbsd-x64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/openharmony-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/sunos-x64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/win32-arm64 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/win32-ia32 | 0.28.2 | MIT | Optional platform binary | Registry + lock integrity |
+| @esbuild/win32-x64 | 0.28.2 | MIT | Optional platform binary | Installed manifest |
 | @types/node | 24.10.1 | MIT | Build / tests | Installed manifest |
 | @types/react | 19.2.7 | MIT | Build / tests | Installed manifest |
 | @types/react-dom | 19.2.3 | MIT | Build / tests | Installed manifest |
 | csstype | 3.2.4 | MIT | Build / tests | Installed manifest |
-| esbuild | 0.27.3 | MIT | Build / tests | Installed manifest |
+| esbuild | 0.28.2 | MIT | Build / tests | Installed manifest |
 | lucide-react | 0.575.0 | ISC + MIT (Feather) | Web bundle | Installed manifest |
 | playwright-core | 1.58.2 | Apache-2.0 | Build / tests | Installed manifest |
 | prettier | 3.8.1 | MIT | Build / tests | Installed manifest |

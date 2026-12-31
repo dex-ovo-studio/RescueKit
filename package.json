@@ -28,7 +28,7 @@
     "lucide-react": "0.575.0"
   },
   "devDependencies": {
-    "esbuild": "0.27.3",
+    "esbuild": "0.28.2",
     "playwright-core": "1.58.2",
     "typescript": "5.9.3",
     "@types/node": "24.10.1",
