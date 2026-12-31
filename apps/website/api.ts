@@ -40,6 +40,44 @@ export async function api<T>(
   return result;
 }
 
+export type LookupResult =
+  | { kind: "found"; item: Progress }
+  | { kind: "error"; message: string };
+
+export async function lookupReceipt(
+  receipt: string,
+  signal: AbortSignal,
+): Promise<LookupResult> {
+  if (!/^[0-9a-f]{48}$/.test(receipt))
+    return {
+      kind: "error",
+      message: "请粘贴完整的 48 位回执，仅含数字和小写字母 a 至 f。",
+    };
+  const unavailable: LookupResult = {
+    kind: "error",
+    message: "暂时无法查询，请稍后重试。",
+  };
+  const reply = await post("status", { receipt }, { signal }).catch(() => null);
+  if (!reply || signal.aborted) return unavailable;
+  const { response, result } = reply;
+  // An unavailable endpoint can also return 404. Only the service knows a record is missing.
+  if (response.status === 404 && result?.error === "未找到该回执")
+    return { kind: "error", message: "未找到该回执，请核对后重试。" };
+  if (response.status === 429)
+    return { kind: "error", message: "查询过于频繁，请稍后再试。" };
+  if (
+    response.status !== 200 ||
+    typeof result?.state !== "string" ||
+    !Object.hasOwn(states, result.state) ||
+    typeof result.direction !== "string" ||
+    !result.direction.trim() ||
+    !Number.isSafeInteger(result.created) ||
+    !Number.isFinite(new Date(result.created).getTime())
+  )
+    return unavailable;
+  return { kind: "found", item: result };
+}
+
 // Losing the response does not tell us whether the server saved the application.
 export async function submitApplication(body: object): Promise<string | null> {
   const controller = new AbortController();
