@@ -27,6 +27,16 @@ export async function checkReviewVisit(browser, root, key, apiPath) {
       const endpoint = root + apiPath + "/review/list";
       await page.route(
         endpoint,
+        (r) => r.fulfill({ status: 401, body: "Unavailable" }),
+        { times: 1 },
+      );
+      await button("进入审核工作台").click();
+      await page.getByRole("alert").filter({ hasText: "重新输入" }).waitFor();
+      await page.locator("[name=key]:focus").waitFor();
+      assert.equal(await field.inputValue(), "");
+      await field.fill(key);
+      await page.route(
+        endpoint,
         async (r) => {
           await held.promise;
           try {
@@ -112,6 +122,44 @@ export async function checkReviewVisit(browser, root, key, apiPath) {
         .first()
         .waitFor();
       assert.equal(sent, 1);
+
+      // A denied refresh or decision closes just this visit. Do not replay
+      // a decision or carry a filter into a newly authorized visit.
+      for (const action of ["刷新列表", "通过"]) {
+        const target =
+          action === "刷新列表" ? endpoint : root + apiPath + "/review/decide";
+        let attempts = 0;
+        await page.route(
+          target,
+          (r) => {
+            attempts++;
+            return r.fulfill({
+              status: 401,
+              json: { error: "Access expired" },
+            });
+          },
+          { times: 1 },
+        );
+        await button(action).first().click();
+        await page.locator("[name=key]:focus").waitFor();
+        assert.equal(await field.inputValue(), "");
+        assert.equal(await field.getAttribute("type"), "password");
+        assert.equal(await page.locator(".reviewDesk,.queue").count(), 0);
+        assert.match(
+          await page.locator(".reviewEntry [role=alert]").innerText(),
+          /重新输入/,
+        );
+        assert.equal(await page.locator("#toast").innerText(), "");
+        await field.fill(key);
+        await field.press("Enter");
+        await page.locator(".reviewDesk h1:focus").waitFor();
+        assert.match(
+          await page.locator(".desk aside [aria-pressed=true]").innerText(),
+          /全部/,
+        );
+        assert.equal(attempts, 1);
+        assert.equal(sent, 1);
+      }
       await button("退出").click();
       await page.locator("[name=key]:focus").waitFor();
       assert.equal(await field.inputValue(), "");
