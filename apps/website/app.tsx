@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   Copy,
   ShieldCheck,
+  TriangleAlert,
+  UserRoundPlus,
 } from "lucide-react";
 import cfg from "./config.ts";
 import {
@@ -52,6 +54,8 @@ function Header({ page }: { page: string }) {
     desktop.addEventListener("change", () => setMenu(false), { signal });
     document.addEventListener("pointerdown", dismissOutside, { signal });
     document.addEventListener("focusin", dismissOutside, { signal });
+    // With no enabled service or feed links, Tab can move to the browser UI.
+    window.addEventListener("blur", () => setMenu(false), { signal });
     document.addEventListener(
       "keydown",
       (event) => {
@@ -94,7 +98,10 @@ function Header({ page }: { page: string }) {
             <ShieldCheck size={15} />{" "}
             {cfg.demo ? "虚构演示 · 仅限模拟资料" : "志愿者服务"}
           </span>
-          <span>本平台不受理紧急求助</span>
+          <span>
+            <TriangleAlert size={14} aria-hidden />
+            本平台不受理紧急求助
+          </span>
         </div>
       </div>
       <header>
@@ -146,7 +153,7 @@ function Header({ page }: { page: string }) {
                 onClick={revisit}
                 aria-current={page === "apply" ? "page" : undefined}
               >
-                {n.apply} <ArrowRight size={16} />
+                <UserRoundPlus size={17} aria-hidden /> {n.apply}
               </a>
             )}
           </nav>
@@ -155,17 +162,7 @@ function Header({ page }: { page: string }) {
     </>
   );
 }
-function Title({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return (
-    <>
-      <div className="eyebrow">
-        <i />
-        {eyebrow}
-      </div>
-      <h2>{title}</h2>
-    </>
-  );
-}
+
 function navigationPage(id: string) {
   const [feed, entry] = id.split("/", 2);
   if (feed !== "news" && feed !== "events") return id;
@@ -196,7 +193,7 @@ function showDestination(id: string, changed = false) {
     target.querySelector("summary")?.focus({ preventScroll: true });
   } else if (
     page !== id ||
-    (changed && ["news", "events", "join"].includes(page))
+    (changed && ["about", "news", "events", "join", "contact"].includes(page))
   ) {
     // Give keyboard users a stable starting point after a section jump.
     // Removed entries still lead to the feed without opening a replacement.
@@ -368,12 +365,12 @@ function Headlines() {
 function Home({ hint }: { hint: string }) {
   return (
     <main id="main-content" tabIndex={-1} onClickCapture={rememberApplicant}>
-      <Hero />
+      <Hero revisit={revisit} />
       <Headlines />
       {f.about && (
         <section id="about" className="wrap block cols about">
           <div>
-            <Title eyebrow="OUR TEAM" title={n.about} />
+            <h2 className="sectionHeading">{n.about}</h2>
             <p className="lead">{cfg.intro}</p>
             <div className="tags">
               {cfg.directions.map((d) => (
@@ -387,7 +384,7 @@ function Home({ hint }: { hint: string }) {
             )}
           </div>
           <figure>
-            <img src="/training.jpg" alt="志愿者一同学习读图的插画" />
+            <img src="/training.jpg" alt={cfg.webImages?.alt ?? ""} />
           </figure>
         </section>
       )}
@@ -396,7 +393,7 @@ function Home({ hint }: { hint: string }) {
           <div className="wrap block cols">
             {f.news && (
               <section id="news" aria-label={n.news}>
-                <Title eyebrow="NOTICES" title={n.news} />
+                <h2 className="sectionHeading">{n.news}</h2>
                 {cfg.news.map((x) => (
                   <details key={x.id} id={"news/" + x.id}>
                     <summary>
@@ -415,7 +412,7 @@ function Home({ hint }: { hint: string }) {
             )}
             {f.events && (
               <section id="events" aria-label={n.events}>
-                <Title eyebrow="CALENDAR" title={n.events} />
+                <h2 className="sectionHeading">{n.events}</h2>
                 {cfg.events.map((x) => (
                   <details key={x.id} id={"events/" + x.id}>
                     <summary>
@@ -444,7 +441,7 @@ function Home({ hint }: { hint: string }) {
       {f.apply && (
         <section className="wrap block cols" id="join">
           <div>
-            <Title eyebrow="JOIN THE TEAM" title={recruitmentTitle} />
+            <h2 className="sectionHeading">{recruitmentTitle}</h2>
             <p className="lead">{cfg.recruit}</p>
             <div className="joinActions">
               <div>
@@ -827,11 +824,17 @@ function App() {
       )}
       <footer id="contact">
         <div className="wrap">
-          <strong>{cfg.name}</strong>
+          <div className="footerIdentity">
+            <img src="/mark.png" alt="" width="42" height="42" />
+            <strong>{cfg.name}</strong>
+          </div>
           {f.contact && (
-            <a href={"mailto:" + cfg.contact}>
-              <Mail size={17} /> {cfg.contact}
-            </a>
+            <div className="contactDetails">
+              <h2>{n.contact}</h2>
+              <a href={"mailto:" + cfg.contact}>
+                <Mail size={17} aria-hidden /> {cfg.contact}
+              </a>
+            </div>
           )}
           {directory && (
             <a href="#thanks" className="thanksLink" onClick={followFooter}>
@@ -843,7 +846,7 @@ function App() {
               管理后台
             </a>
           )}
-          <small>本平台不受理紧急求助</small>
+          <small>本平台不受理紧急求助，遇险请联系当地紧急服务。</small>
         </div>
       </footer>
     </>

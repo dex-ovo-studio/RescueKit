@@ -147,47 +147,12 @@ header .wrap {
   font-size: 11px;
   color: #92622a;
 }
-.hero .wrap {
-  position: relative;
-  padding: clamp(80px, 8vw, 136px) 0;
-}
-.hero h1 {
-  font-size: clamp(44px, 5vw, 78px);
-  letter-spacing: 2px;
-  margin: 18px 0 8px;
-}
-.hero p {
-  color: #fff;
-  font-size: 22px;
-  letter-spacing: 8px;
-  font-weight: 500;
-}
-.hero button {
-  padding: 14px 28px;
-  font-size: 17px;
-}
-.hero button:first-child {
-  background: var(--brand);
-}
-.glass {
-  background: #ffffff13;
-  border: 1px solid #fff9;
-}
-.caption {
-  position: absolute;
-  right: 0;
-  bottom: 24px;
-  font-size: 13px;
-  letter-spacing: 2px;
-}
+
 .eyebrow {
   font-weight: 700;
   font-size: 12px;
   color: var(--gold);
   letter-spacing: 2px;
-}
-.gold {
-  color: #ffdc99;
 }
 .eyebrow i {
   height: 2px;

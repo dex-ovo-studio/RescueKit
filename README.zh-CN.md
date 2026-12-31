@@ -10,7 +10,7 @@
 
 [官网独立预发布包与验收记录](docs/website/rc.2.md) · [小程序独立预发布包与验收记录](docs/mini/README.md) · [下载小程序离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.14/RescueKit-Mini-0.2.0-rc.14-guide.html)
 
-演示组织和数据均属虚构，请勿输入真实个人信息。本项目不受理紧急求助，也不承担救援调度。
+演示组织和数据均属虚构。官网演练示意图由 AI 生成，请勿输入真实个人信息。本项目不受理紧急求助，也不承担救援调度。
 
 ![桌面官网运行画面](docs/screenshots/website.jpg)
 
