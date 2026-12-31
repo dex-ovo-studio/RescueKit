@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Updated the website and historical example bundler to esbuild 0.28.2. The runtime dependencies are unchanged.
+
 - The website now pairs a team masthead with a responsive service bar for the team profile, volunteering, receipt lookup and enquiries. The sample uses two fictional training scenes. [Website stills](docs/customization/README.md) can be replaced independently of the Mini Program.
 
 - Website receipt lookup keeps feedback next to the field, distinguishes missing records from service outages and cancels unfinished lookups when the visitor leaves.
