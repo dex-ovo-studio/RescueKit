@@ -23,7 +23,7 @@ import { Hero } from "./Hero.tsx";
 import { ReadLink, ReadingView, readingEntry } from "./ReadingView.tsx";
 import { Admin } from "./admin.tsx";
 import { Form, flash, time } from "./common.tsx";
-import { api, states, type Progress } from "./api.ts";
+import { lookupReceipt, states, type LookupResult } from "./api.ts";
 import { useApplication } from "./useApplication.ts";
 import "./base.css";
 import "./site.css";
@@ -683,17 +683,40 @@ function Apply({
   );
 }
 function Status({ hint }: { hint: string }) {
-  const [item, setItem] = useState<Progress>();
+  const [lookup, setLookup] = useState<LookupResult | { kind: "loading" }>();
+  const item = lookup?.kind === "found" ? lookup.item : undefined;
   const field = useRef<HTMLInputElement>(null);
+  const request = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      request.current?.abort();
+      request.current = null;
+    },
+    [],
+  );
   return (
     <ApplicantPage mode="status" hint={hint}>
       <p id="receipt-help">
         输入保存的 48 位申请回执查看审核结果。请勿转发回执。
       </p>
       <Form
-        send={async (v) => {
-          setItem(undefined);
-          setItem(await api<Progress>("status", v));
+        pending={lookup?.kind === "loading"}
+        send={async ({ receipt }) => {
+          if (request.current) return;
+          const controller = new AbortController();
+          request.current = controller;
+          setLookup({ kind: "loading" });
+          const timer = setTimeout(() => controller.abort(), 15000);
+          try {
+            const next = await lookupReceipt(
+              String(receipt),
+              controller.signal,
+            );
+            if (request.current === controller) setLookup(next);
+          } finally {
+            clearTimeout(timer);
+            if (request.current === controller) request.current = null;
+          }
         }}
       >
         <div className="receiptLookup">
@@ -705,16 +728,25 @@ function Status({ hint }: { hint: string }) {
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
-              aria-describedby="receipt-help"
+              aria-describedby={
+                lookup?.kind === "error"
+                  ? "receipt-help lookup-feedback"
+                  : "receipt-help"
+              }
               placeholder="粘贴申请回执"
               required
               maxLength={48}
-              onChange={() => setItem(undefined)}
+              onChange={() => setLookup(undefined)}
             />
           </label>
-          <button>查询</button>
+          <button>{lookup?.kind === "loading" ? "查询中…" : "查询"}</button>
         </div>
       </Form>
+      {lookup?.kind === "error" && (
+        <p id="lookup-feedback" className="info" role="alert">
+          {lookup.message}
+        </p>
+      )}
       {item && (
         <section className="receiptResult" aria-label="申请记录" role="status">
           <dl>
@@ -736,7 +768,7 @@ function Status({ hint }: { hint: string }) {
             className="link"
             onClick={() => {
               field.current?.form?.reset();
-              setItem(undefined);
+              setLookup(undefined);
               field.current?.focus();
             }}
           >

@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/main.ts";
 import { checkContinuity } from "./web-continuity.mjs";
 import { checkApplicants } from "./web-applicants.mjs";
+import { checkReceiptLookup } from "./web-lookup.mjs";
 import { checkSubmission } from "./web-submission.mjs";
 import { checkCover } from "./cover-contrast.mjs";
 import { checkAcknowledgments } from "./web-acknowledgments.mjs";
@@ -609,6 +610,7 @@ try {
   if (cfg.features.apply) {
     await checkApplicants(p, root, cfg, checkContrast);
     await checkSubmission(b, root, cfg);
+    await checkReceiptLookup(b, root, cfg);
     await checkContinuity(b, root, cfg);
   }
   assert.deepEqual(errors, []);

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Website receipt lookup keeps feedback next to the field, distinguishes missing records from service outages and cancels unfinished lookups when the visitor leaves.
+
 - Browser Back now returns keyboard focus to the website footer link that opened the [thank-you note](docs/website/acknowledgments.md) or the review desk. The next Tab after opening either page reaches its first control.
 - The [website title](docs/customization/README.md) uses the configured name before scripts load, including names containing special characters. Browser Back now returns keyboard focus to the header link that opened an application or receipt lookup, or to the menu button on small screens.
 - [Website applications](docs/customization/README.md#applicant-pages) now stay locked during submission, even across section changes in the same tab. A late receipt waits for the applicant to reveal it. Browser Back restores focus to the home button or recruitment link that opened the form or lookup.

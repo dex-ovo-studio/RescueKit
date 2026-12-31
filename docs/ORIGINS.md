@@ -6,6 +6,8 @@ The website also adapts the skip link and menu dismissal behavior from an older 
 
 An earlier website handled interrupted submissions by asking visitors to check the outcome first. RescueKit applies this guidance to its own receipt format and service. It does not import the earlier account or draft system.
 
+The website adapts an earlier public interface pattern that distinguishes empty results from loading failures. The receipt lookup uses the standalone service and its own page-local feedback.
+
 The [offline examples](../examples/history/README.md) preserve the early recruitment screen and public Mini Program home as a separate source import. The page controls open local sample content. No archived API, deployment or original Git data is needed.
 
 The maintainer keeps the source paths, content hashes and rights checklist outside the public tree. No original commit objects, personnel records, deployments, emblems or team photographs are included. The API, storage and review policy are new. The template handles expressions of interest. It does not coordinate emergency responses.

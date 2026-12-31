@@ -26,6 +26,12 @@ The guide generator checks the sample configuration, licensed media, notices and
 
 在干净的公开样例中生成导览，打开 HTML 即可离线查看。导览拒绝未经核对的配置与素材。定制小程序照常使用 `pnpm run build:mini`，无需更改导览的检查值。导览模拟原生控件和交互，不会调用微信或保存填写内容。
 
+## Website receipt lookup
+
+A well-formed receipt with no matching record gets a different message from a service failure. Editing the field clears the old result or message. A lookup stops after 15 seconds or when the visitor leaves the page. Retrying a lookup does not submit an application.
+
+After building, run `pnpm run test:browser`. The [lookup checks](../tests/web-lookup.mjs) use the local service for a missing record, simulate interrupted and invalid responses, and check that feedback stays on the lookup page. Use synthetic receipts only.
+
 ## Website application replies / 官网申请回执
 
 The website waits up to 15 seconds for the application response. A timeout, lost connection, gateway error or malformed receipt can follow a successful write. Check with the organization before submitting again. The warning follows a visitor back to the form during same-tab section changes. Returning to the form does not send a request. The page stores no persistent draft and the service does not deduplicate separate requests.
