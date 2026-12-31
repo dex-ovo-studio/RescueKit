@@ -5,21 +5,25 @@ import test from "node:test";
 const read = (path) =>
   readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("the README links and GitHub sponsor button point to the same page", () => {
-  const path = "docs/sponsor.md";
+test("GitHub and both READMEs link to the public D.E.X Studio profile", () => {
+  const profile = "https://ifdian.net/a/dexstudio";
+  const funding = read(".github/FUNDING.yml").trim();
+  assert.equal(funding, `custom: ["${profile}"]`);
+
   for (const file of ["README.md", "README.zh-CN.md"]) {
-    const link = read(file).match(/\[🍗 [^\]]+\]\(([^)]+)\)/u);
-    assert.equal(link?.[1], path, file);
+    const line = read(file)
+      .split("\n")
+      .find((l) => l.includes("🍗"));
+    assert.ok(line?.includes("D.E.X Studio"), file);
+    assert.ok(line.includes(profile), file);
+    assert.ok(line.includes("(docs/sponsor.md)"), file);
   }
 
-  const funding = read(".github/FUNDING.yml").trim();
-  const location = funding.match(/^custom:\s*"([^"]+)"$/)?.[1];
-  assert.equal(
-    location,
-    "https://github.com/dex-ovo-studio/RescueKit/blob/main/" + path,
-  );
-  const page = read(path);
-  assert.match(page, /D\.E\.X Studio/);
-  assert.match(page, /\(\.\.\/README\.md\)/);
-  assert.match(page, /\(\.\.\/README\.zh-CN\.md\)/);
+  const page = read("docs/sponsor.md");
+  assert.ok(page.includes(`](${profile})`));
+  assert.ok(page.includes(`href="${profile}"`));
+  assert.ok(page.includes('src="afdian.png"'));
+  const qr = readFileSync(new URL("../docs/afdian.png", import.meta.url));
+  assert.equal(qr.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(qr.readUInt32BE(16), qr.readUInt32BE(20));
 });

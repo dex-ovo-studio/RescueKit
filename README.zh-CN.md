@@ -2,11 +2,13 @@
 
 # RescueKit
 
-[English](README.md) · [独立部署](docs/deployment/README.md) · [品牌定制](docs/customization/README.md) · [安全报告](SECURITY.md) · [🍗 投喂鸡腿](docs/sponsor.md)
+[English](README.md) · [独立部署](docs/deployment/README.md) · [品牌定制](docs/customization/README.md) · [安全报告](SECURITY.md)
 
 面向公益组织、民间救援队和志愿者团队的官网、原生微信小程序及志愿申请管理工具。两端读取同一份公开配置。公众可以了解团队、查阅公告与活动、提交志愿意向，并用私人回执查询进度。
 
 **整套项目 0.1.0-rc.1 预发布版** · [Apache License 2.0](LICENSE)
+
+🍗 **给 D.E.X Studio 投喂鸡腿** · [前往爱发电](https://ifdian.net/a/dexstudio) · [扫码赞助](docs/sponsor.md)
 
 [官网独立预发布包与验收记录](docs/website/rc.2.md) · [小程序独立预发布包与验收记录](docs/mini/README.md) · [下载小程序离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.14/RescueKit-Mini-0.2.0-rc.14-guide.html)
 
