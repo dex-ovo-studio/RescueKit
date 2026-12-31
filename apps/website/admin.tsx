@@ -8,7 +8,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
-import { api, states, type Progress } from "./api.ts";
+import { api, ReviewAccessDenied, states, type Progress } from "./api.ts";
 import { Form, time } from "./common.tsx";
 
 type Row = Progress & { id: number; nickname: string; email: string };
@@ -47,11 +47,26 @@ export function Admin() {
   }, []);
   useLayoutEffect(() => {
     if (key) heading.current?.focus();
-    else if (returnToField.current) {
-      returnToField.current = false;
-      field.current?.focus();
-    }
   }, [key]);
+  useLayoutEffect(() => {
+    if (!key && !busy && returnToField.current) {
+      returnToField.current = false;
+      if (field.current) {
+        field.current.value = "";
+        field.current.focus();
+      }
+    }
+  }, [key, busy]);
+
+  function leave(message?: string) {
+    returnToField.current = true;
+    auth("");
+    reveal(false);
+    set(empty);
+    select("all");
+    report(message ? { error: true, text: message } : undefined);
+    block(undefined);
+  }
 
   // Ignore late results from a previous visit. Aborting a browser request
   // cannot reverse an accepted decision. Only a fresh read can confirm it.
@@ -69,13 +84,15 @@ export function Admin() {
       await action(controller.signal);
     } catch (err) {
       if (request.current !== controller) return;
+      if (err instanceof ReviewAccessDenied) {
+        leave("管理密钥无效，请重新输入。");
+        return;
+      }
       if (decision !== undefined) block(decision);
       const message =
         decision !== undefined
           ? "暂时无法确认审核结果。请刷新列表核对后再操作。"
-          : err instanceof Error && err.message === "管理密钥无效"
-            ? "管理密钥无效，请核对后重试。"
-            : "暂时无法读取申请，请检查网络后重试。";
+          : "暂时无法读取申请，请检查网络后重试。";
       report({
         error: true,
         text: message,
@@ -232,19 +249,7 @@ export function Admin() {
             <RefreshCw size={16} aria-hidden="true" />
             刷新列表
           </button>
-          <button
-            className="link"
-            disabled={busy}
-            onClick={() => {
-              returnToField.current = true;
-              auth("");
-              reveal(false);
-              set(empty);
-              select("all");
-              report(undefined);
-              block(undefined);
-            }}
-          >
+          <button className="link" disabled={busy} onClick={() => leave()}>
             <LogOut size={16} aria-hidden="true" />
             退出
           </button>

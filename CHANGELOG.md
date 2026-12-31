@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The website [review desk](docs/website/review-desk.md) returns to the empty key field when access expires. Reopening the desk starts with a fresh list and the default filter.
+
 - The [website review desk](docs/website/review-desk.md) keeps late replies off public pages, restores keyboard focus on entry and exit, and identifies the current status filter. A missing decision confirmation now prompts a list refresh before further decisions.
 
 - Linked the GitHub Sponsor button and both READMEs to D.E.X Studio on Afdian. The README footers now show the QR code and a direct link for mobile users. No payment code runs in either client.

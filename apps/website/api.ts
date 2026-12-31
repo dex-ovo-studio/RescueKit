@@ -9,6 +9,8 @@ export type Progress = {
   direction: string;
   created: number;
 };
+export class ReviewAccessDenied extends Error {}
+
 async function post(
   path: string,
   body: object,
@@ -25,6 +27,8 @@ async function post(
     },
     body: JSON.stringify(body),
   });
+  // Check the status before decoding a response that may not contain JSON.
+  if (key && response.status === 401) throw new ReviewAccessDenied();
   if (!response.headers.get("content-type")?.includes("application/json"))
     throw Error("请检查服务地址");
   return { response, result: await response.json() };
