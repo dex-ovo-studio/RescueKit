@@ -30,6 +30,7 @@ import { useApplication } from "./useApplication.ts";
 import "./base.css";
 import "./site.css";
 import "./acknowledgments.css";
+import "./review.css";
 
 const { features: f, nav: n } = cfg;
 const recruitmentTitle = "志愿者招募";

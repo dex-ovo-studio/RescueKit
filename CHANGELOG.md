@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The [website review desk](docs/website/review-desk.md) keeps late replies off public pages, restores keyboard focus on entry and exit, and identifies the current status filter. A missing decision confirmation now prompts a list refresh before further decisions.
+
 - Updated the website and historical example bundler to esbuild 0.28.2. The runtime dependencies are unchanged.
 
 - The website now pairs a team masthead with a responsive service bar for the team profile, volunteering, receipt lookup and enquiries. The sample uses two fictional training scenes. [Website stills](docs/customization/README.md) can be replaced independently of the Mini Program.
