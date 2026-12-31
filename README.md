@@ -8,7 +8,7 @@ A website, a native WeChat Mini Program and an optional application queue for re
 
 **Starter 0.1.0-rc.1 · Pre-release** · [Apache License 2.0](LICENSE)
 
-🍗 **Sponsor D.E.X Studio** · <https://ifdian.net/a/dexstudio> · [QR code](docs/sponsor.md)
+🍗 **Sponsor D.E.X Studio** · <https://ifdian.net/a/dexstudio> · [QR code](#sponsor)
 
 [Website prerelease and verification](docs/website/rc.2.md) · [Mini Program builds and verification](docs/mini/README.md) · [Download the offline Mini Program tour](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.14/RescueKit-Mini-0.2.0-rc.14-guide.html)
 
@@ -80,3 +80,27 @@ This candidate supports one reviewer key and one SQLite instance. It has no acco
 Read [CONTRIBUTING](CONTRIBUTING.md) before proposing changes. Follow [SECURITY](SECURITY.md) for private disclosures. See [changes](CHANGELOG.md) and [release notes](docs/RELEASE.md).
 
 RescueKit is available under the [Apache License 2.0](LICENSE). Retain [NOTICE](NOTICE), [third-party notices](THIRD_PARTY_NOTICES.txt) and applicable attribution when redistributing. See the [dependency inventory](docs/dependencies.md).
+
+<a name="sponsor"></a>
+
+<h2 align="center">🍗 Buy us a drumstick</h2>
+
+<p align="center">
+  If RescueKit saved you time, help D.E.X Studio fix bugs, test updates, and improve the guides.
+</p>
+
+<p align="center">
+  <strong><a href="https://ifdian.net/a/dexstudio">Sponsor on Afdian · CNY 5/month</a></strong>
+</p>
+
+<p align="center">
+  <a href="https://ifdian.net/a/dexstudio"><img src="docs/drumstick.jpg" width="185" height="185" alt="Support D.E.X Studio on Afdian"></a>
+  <a href="https://ifdian.net/a/dexstudio"><img src="docs/afdian.png" width="185" height="185" alt="Scan to open the D.E.X Studio sponsorship page"></a>
+</p>
+
+<p align="center">
+  <a href="docs/afdian.png">Full-size QR code</a>
+  &nbsp; · &nbsp; <a href="docs/sponsor.md">How it works</a>
+</p>
+
+<p align="center"><sub>Tips go to D.E.X Studio for software maintenance only. RescueKit remains free to use.</sub></p>

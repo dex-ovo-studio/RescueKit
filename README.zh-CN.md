@@ -8,7 +8,7 @@
 
 **整套项目 0.1.0-rc.1 预发布版** · [Apache License 2.0](LICENSE)
 
-🍗 **给 D.E.X Studio 投喂鸡腿** · [前往爱发电](https://ifdian.net/a/dexstudio) · [扫码赞助](docs/sponsor.md)
+🍗 **给 D.E.X Studio 投喂鸡腿** · [前往爱发电](https://ifdian.net/a/dexstudio) · [扫码赞助](#sponsor)
 
 [官网独立预发布包与验收记录](docs/website/rc.2.md) · [小程序独立预发布包与验收记录](docs/mini/README.md) · [下载小程序离线导览](https://github.com/dex-ovo-studio/RescueKit/releases/download/mini-v0.2.0-rc.14/RescueKit-Mini-0.2.0-rc.14-guide.html)
 
@@ -80,3 +80,27 @@ pnpm run demo
 请按[贡献指南](CONTRIBUTING.md)提交改进。涉及安全或隐私的问题请按[安全报告](SECURITY.md)私下反馈。另见[变更记录](CHANGELOG.md)和[发布说明](docs/RELEASE.md)。
 
 RescueKit 采用 [Apache License 2.0](LICENSE)。分发时请遵守许可条件，保留 [NOTICE](NOTICE)、[第三方声明](THIRD_PARTY_NOTICES.txt)和适用的版权信息。详见[依赖清单](docs/dependencies.md)。
+
+<a name="sponsor"></a>
+
+<h2 align="center">🍗 给开发者加只鸡腿</h2>
+
+<p align="center">
+  如果 RescueKit 帮你省了时间，欢迎支持 D.E.X Studio 修复问题、测试新版本和完善文档。
+</p>
+
+<p align="center">
+  <strong><a href="https://ifdian.net/a/dexstudio">爱发电投喂 · 5 元/月</a></strong>
+</p>
+
+<p align="center">
+  <a href="https://ifdian.net/a/dexstudio"><img src="docs/drumstick.jpg" width="185" height="185" alt="给 D.E.X Studio 投喂鸡腿"></a>
+  <a href="https://ifdian.net/a/dexstudio"><img src="docs/afdian.png" width="185" height="185" alt="扫码打开 D.E.X Studio 爱发电主页"></a>
+</p>
+
+<p align="center">
+  <a href="docs/afdian.png">二维码原图</a>
+  &nbsp; · &nbsp; <a href="docs/sponsor.md">赞助说明</a>
+</p>
+
+<p align="center"><sub>赞助由 D.E.X Studio 接收，仅用于开源软件维护，不涉及救援募捐。使用 RescueKit 无需赞助。</sub></p>
