@@ -2,7 +2,7 @@
 
 # RescueKit
 
-[简体中文](README.zh-CN.md) · [Deployment](docs/deployment/README.md) · [Branding](docs/customization/README.md) · [Security](SECURITY.md)
+[简体中文](README.zh-CN.md) · [Deployment](docs/deployment/README.md) · [Branding](docs/customization/README.md) · [Security](SECURITY.md) · [🍗 Sponsor D.E.X Studio](docs/sponsor.md)
 
 A website, a native WeChat Mini Program and an optional application queue for rescue associations, community groups and volunteer teams. One public configuration supplies both clients. Visitors can learn about a team, read notices, choose a volunteer role and check an application with a private receipt.
 

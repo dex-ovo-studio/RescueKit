@@ -2,7 +2,7 @@
 
 # RescueKit
 
-[English](README.md) · [独立部署](docs/deployment/README.md) · [品牌定制](docs/customization/README.md) · [安全报告](SECURITY.md)
+[English](README.md) · [独立部署](docs/deployment/README.md) · [品牌定制](docs/customization/README.md) · [安全报告](SECURITY.md) · [🍗 投喂鸡腿](docs/sponsor.md)
 
 面向公益组织、民间救援队和志愿者团队的官网、原生微信小程序及志愿申请管理工具。两端读取同一份公开配置。公众可以了解团队、查阅公告与活动、提交志愿意向，并用私人回执查询进度。
 
