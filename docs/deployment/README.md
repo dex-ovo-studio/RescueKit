@@ -6,6 +6,12 @@ Set `features.apply` and `features.admin` to false. Run `pnpm install --frozen-l
 
 关闭申请和审核功能，按上述命令构建。仅将 `dist/website/` 放在独立站点根目录。保留第三方声明。不要把仓库、数据库或 `dist/` 整体映射到公网。
 
+## Starting the local demo
+
+If the demo reports an incomplete website build, run `pnpm install --frozen-lockfile` and `pnpm run build:web` from the source root, then retry `pnpm run demo`. Building only the Mini Program does not create the website. For a prebuilt demo, extract the complete website archive into a new directory and run `node tools/demo.mjs` there.
+
+For review access, use a private interactive terminal. Redirected output omits the temporary key. Restarting creates a new in-memory session, so finish any test reviews before stopping the demo.
+
 ## Website and API / 官网与服务
 
 Build once in a clean checkout. A runtime needs Node 24.14+ on 24.x, `package.json`, `server/main.ts`, `dist/runtime.json`, `dist/website/`, the license, NOTICE and third-party notices. Run `node server/main.ts` in that root. Node strips the TypeScript annotations. No runtime npm install is required for this build.
